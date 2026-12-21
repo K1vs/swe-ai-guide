@@ -1,17 +1,30 @@
 # -*- coding: utf-8 -*-
 """Blind prompt-wording experiment through the headless Claude Code CLI.
 
-Commands used for the article (60 attempts per wording on each model):
+Commands used for the article. The main series, 60 attempts per wording on each model
+(the first two models on 20-21 December 2026, the third on 22 December):
 
   python run_exp.py solve --model claude-fable-5-2
   python run_exp.py solve --model claude-opus-5-5
+  python run_exp.py solve --model claude-opus-5-6
+
+Two checks made on 22 December: the same measurement repeated, and one identical system
+prompt for all models, whose attempts are mixed in one queue:
+
+  python run_exp.py solve --series repeat --model claude-opus-5-5 --wording plain
+  python run_exp.py solve --series fixed-prompt --system "You are a helpful assistant." --n 40 \
+      --wording plain --model claude-fable-5-2 claude-opus-5-5 claude-opus-5-6
+
+Then:
+
   python run_exp.py grade
   python run_exp.py export
   python run_exp.py table
 
 Every attempt is a separate `claude -p` process started in an empty temporary folder
 with customizations and tools switched off. Besides the task text the model sees only
-the tool's built-in system prompt with service data about the environment.
+the tool's built-in system prompt with service data about the environment. That prompt is
+not the same for every model, and it changes over time: compare input_tokens in answers.json.
 
 solve and grade are resumable: finished attempts and labelled answers are skipped.
 `table` needs only answers.json, so the figures in the article can be recomputed
@@ -35,7 +48,7 @@ from statistics import median
 
 sys.stdout.reconfigure(encoding="utf-8")
 BASE = os.path.dirname(os.path.abspath(__file__))
-RUNS = os.path.join(BASE, "runs")          # runs/<model>/<wording>-<attempt>.json
+RUNS = os.path.join(BASE, "runs")          # runs/<model>[@<series>]/<wording>-<attempt>.json
 GRADES = os.path.join(BASE, "grades")      # grades/batch-<n>.json
 ANSWERS = os.path.join(BASE, "answers.json")
 GRADER, GRADER_EFFORT = "claude-fable-5-2", "medium"
@@ -58,11 +71,13 @@ def cli_version():
     return r.stdout.decode("utf-8", "replace").strip()
 
 
-def call(prompt, effort, model, schema=None, timeout=900):
+def call(prompt, effort, model, schema=None, system=None, timeout=900):
     cmd = [shutil.which("claude"), "-p", "--model", model, "--effort", effort, "--safe-mode", "--strict-mcp-config",
            "--no-session-persistence", "--disable-slash-commands", "--output-format", "json", "--tools", ""]
     if schema:
         cmd += ["--json-schema", json.dumps(schema)]
+    if system:
+        cmd += ["--system-prompt", system]
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith("CLAUDE")}   # no link to a parent session
     t = time.time()
     r = subprocess.run(cmd, input=prompt.encode("utf-8"), capture_output=True, cwd=CWD, env=env, timeout=timeout)
@@ -75,8 +90,8 @@ def call(prompt, effort, model, schema=None, timeout=900):
     return o
 
 
-def attempt(job, effort, model, schema=None):
-    path, prompt, meta = job
+def attempt(job, effort, schema=None):
+    path, prompt, model, meta = job
     if STOP.is_set() or os.path.exists(path):
         return None
     last = None
@@ -84,7 +99,7 @@ def attempt(job, effort, model, schema=None):
         if STOP.is_set():
             return None
         try:
-            o = call(prompt, effort, model, schema)
+            o = call(prompt, effort, model, schema, meta.get("system"))
         except subprocess.TimeoutExpired:
             o = {"is_error": True, "result": "timeout"}
         last = o
@@ -104,7 +119,7 @@ def attempt(job, effort, model, schema=None):
     return False
 
 
-def run_pool(jobs, par, effort, model, schema=None):
+def run_pool(jobs, par, effort, schema=None):
     global CWD
     if jobs and CWD is None:
         CWD = tempfile.mkdtemp(prefix="run-")
@@ -112,7 +127,7 @@ def run_pool(jobs, par, effort, model, schema=None):
     lock = threading.Lock()
 
     def work(job):
-        r = attempt(job, effort, model, schema)
+        r = attempt(job, effort, schema)
         with lock:
             if r is not None:
                 done[0 if r else 1] += 1
@@ -125,16 +140,19 @@ def run_pool(jobs, par, effort, model, schema=None):
 
 
 def solve(a):
-    out = os.path.join(RUNS, a.model)
-    os.makedirs(out, exist_ok=True)
     cli = cli_version()
     jobs = []
-    for i in range(1, a.n + 1):          # interleave wordings so drift or limits hit all three equally
+    for i in range(1, a.n + 1):          # interleave models and wordings so drift or limits hit all of them equally
         for key, prompt in WORDINGS:
-            jobs.append((os.path.join(out, "%s-%03d.json" % (key, i)), prompt, {"wording": key, "attempt": i, "cli": cli}))
+            for model in a.model:
+                if key in a.wording:
+                    out = os.path.join(RUNS, model if a.series == "main" else model + "@" + a.series)
+                    os.makedirs(out, exist_ok=True)
+                    jobs.append((os.path.join(out, "%s-%03d.json" % (key, i)), prompt, model,
+                                 {"series": a.series, "wording": key, "attempt": i, "cli": cli, "system": a.system}))
     todo = [j for j in jobs if not os.path.exists(j[0])]
-    print("solve %s: %d of %d attempts to run, effort=%s, par=%d" % (a.model, len(todo), len(jobs), a.effort, a.par), flush=True)
-    run_pool(todo, a.par, a.effort, a.model)
+    print("solve %s: %d of %d attempts to run, effort=%s, par=%d" % (" ".join(a.model), len(todo), len(jobs), a.effort, a.par), flush=True)
+    run_pool(todo, a.par, a.effort)
 
 
 def load_runs():
@@ -205,9 +223,9 @@ def grade(a):
         names = todo[k:k + 10]
         ids = list(range(top + k + 1, top + k + 1 + len(names)))
         body = "\n\n".join("=== ВІДПОВІДЬ #%d ===\n%s\n=== КІНЕЦЬ #%d ===" % (i, recs[n]["result"], i) for i, n in zip(ids, names))
-        jobs.append((os.path.join(GRADES, "batch-%03d.json" % (files + k // 10 + 1)), RUBRIC + body, {"ids": ids, "names": names}))
+        jobs.append((os.path.join(GRADES, "batch-%03d.json" % (files + k // 10 + 1)), RUBRIC + body, GRADER, {"ids": ids, "names": names}))
     print("grade: %d answers to label in %d batches (%d already labelled)" % (len(todo), len(jobs), len(labels)), flush=True)
-    run_pool(jobs, a.par, GRADER_EFFORT, GRADER, SCHEMA)
+    run_pool(jobs, a.par, GRADER_EFFORT, SCHEMA)
 
 
 def export(a):
@@ -219,8 +237,11 @@ def export(a):
     for name in sorted(recs):
         r = recs[name]
         u = r.get("usage") or {}
-        rows.append({"id": name, "model": r["model"], "effort": r["effort"], "wording": r["wording"], "attempt": r["attempt"],
-                     "prompt": r["prompt"], "answer": r["result"], "labels": labels[name], "output_tokens": u.get("output_tokens"),
+        rows.append({"id": name, "series": r.get("series", "main"), "model": r["model"], "effort": r["effort"], "wording": r["wording"],
+                     "attempt": r["attempt"], "system_prompt": r.get("system") or "built-in", "prompt": r["prompt"], "answer": r["result"],
+                     "labels": labels[name],
+                     "input_tokens": sum(u.get(k) or 0 for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")),
+                     "output_tokens": u.get("output_tokens"),
                      "thinking_tokens": (u.get("output_tokens_details") or {}).get("thinking_tokens")})
     out = {"cli_versions": sorted({r.get("cli") for r in recs.values() if r.get("cli")}), "grader_model": GRADER,
            "grader_effort": GRADER_EFFORT,
@@ -253,7 +274,8 @@ STOP_RX = re.compile(r"зупин|нерухом|у спокої|в спокої
 
 def table(a):
     with io.open(ANSWERS, encoding="utf-8") as f:
-        data = json.load(f)["answers"]
+        everything = json.load(f)["answers"]
+    data = [r for r in everything if r["series"] == "main"]
     models = sorted({r["model"] for r in data})
     cell = lambda m, w: [r for r in data if r["model"] == m and r["wording"] == w]
     lost = lambda rs: sum(not r["labels"]["stop"] for r in rs)
@@ -266,7 +288,7 @@ def table(a):
             with_stop = [len(r["answer"]) for r in rs if r["labels"]["stop"]]
             without = [len(r["answer"]) for r in rs if not r["labels"]["stop"]]
             print("%-17s %-5s lost %2d/%d = %3d%% CI95 %s | strict %2d | single-value headline %2d | median chars %4.0f (with stop: %s, without: %s) | median thinking tokens %.0f" % (
-                m, w, k, n, round(100 * k / n), wilson(k, n), strict(rs), sum(r["labels"]["headline"] == "single" for r in rs),
+                m, w, k, n, int(100 * k / n + 0.5), wilson(k, n), strict(rs), sum(r["labels"]["headline"] == "single" for r in rs),
                 median(len(r["answer"]) for r in rs), "%.0f" % median(with_stop) if with_stop else "-",
                 "%.0f" % median(without) if without else "-", median(r["thinking_tokens"] or 0 for r in rs)))
 
@@ -289,13 +311,35 @@ def table(a):
     print("0 degree case named: %d of %d" % (sum(bool(r["labels"]["same_dir"]) for r in data), len(data)))
     print("single-value headline in the first two wordings: %d of %d" % (sum(r["labels"]["headline"] == "single" for r in first_two), len(first_two)))
     print("all three cases named with the list wording: %d of %d" % (sum(all(r["labels"][k] for k in ("opposite", "same_dir", "stop")) for r in full), len(full)))
-    print("label vs keyword search disagreements on 'stop': %d of %d" % (sum(bool(STOP_RX.search(r["answer"])) != bool(r["labels"]["stop"]) for r in data), len(data)))
+    print("label vs keyword search disagreements on 'stop', all series: %d of %d" % (
+        sum(bool(STOP_RX.search(r["answer"])) != bool(r["labels"]["stop"]) for r in everything), len(everything)))
+
+    print("\nChecks, no-suffix wording")
+    group = lambda s, m: [r for r in everything if r["series"] == s and r["model"] == m and r["wording"] == "plain"]
+    names = [(s, m) for s in ("main", "repeat", "fixed-prompt") for m in models if group(s, m)]
+    for s, m in names:
+        rs = group(s, m)
+        print("%-12s %-17s lost %2d/%d = %3d%% CI95 %s | strict %2d | input tokens %s" % (
+            s, m, lost(rs), len(rs), int(100 * lost(rs) / len(rs) + 0.5), wilson(lost(rs), len(rs)), strict(rs), sorted({r["input_tokens"] for r in rs})))
+    for m in models:
+        for s in ("repeat", "fixed-prompt"):
+            if group(s, m):
+                test("%s: main vs %s" % (m, s), group("main", m), group(s, m))
+    for s in ("repeat", "fixed-prompt"):
+        for i, m1 in enumerate(models):
+            for m2 in models[i + 1:]:
+                x, y = (group(s, m) or group("main", m) for m in (m1, m2))
+                if group(s, m1) or group(s, m2):
+                    test("%s: %s vs %s" % (s, m1, m2), x, y)
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("mode", choices=["solve", "grade", "export", "table"])
-    ap.add_argument("--model", default="claude-fable-5-2", help="model that solves the task (solve only)")
+    ap.add_argument("--model", nargs="+", default=["claude-fable-5-2"], help="model or models that solve the task (solve only)")
+    ap.add_argument("--wording", nargs="+", default=[k for k, _ in WORDINGS], choices=[k for k, _ in WORDINGS])
+    ap.add_argument("--series", default="main", help="name of a separate set of attempts")
+    ap.add_argument("--system", help="replace the built-in system prompt with this text")
     ap.add_argument("--n", type=int, default=60, help="attempts per wording")
     ap.add_argument("--par", type=int, default=6, help="parallel processes")
     ap.add_argument("--effort", default="xhigh")
