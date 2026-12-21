@@ -9,7 +9,7 @@ Short, practical notes on using AI in software development.
 
 ## Series Overview
 
-This series consists of 9 articles covering AI in software development:
+This series consists of 10 articles covering AI in software development:
 
 0. **Introduction** - [English](en/ai_0.md) | [Українська](ukr/ai_0.md)  
    Current state of AI in development, why it works, and adoption strategies
@@ -38,6 +38,9 @@ This series consists of 9 articles covering AI in software development:
 8. **Specification Driven Development** - [English](en/ai_8.md) | [Українська](ukr/ai_8.md)  
    Building living specifications, decomposing work for AI, and keeping implementation within model context
 
+9. **Software factory** - [Українська](ukr/ai_9.md)  
+   Light and dark factories as one spectrum, three flows (regular development, prototyping, maintenance), a reference-first strategy for critical increments, and an overview of formal verification
+
 ## Updates
 
 - **Update on models and capabilities (Nov 2025)** - [English](en/upd_ai_1.md) | [Українська](ukr/upd_ai_1.md)  
@@ -45,7 +48,7 @@ This series consists of 9 articles covering AI in software development:
 - **Update on AI automation state (Mar 2026)** - [English](en/upd_ai_2.md) | [Українська](ukr/upd_ai_2.md)  
    Incremental update to the series: current state of AI automation, agents, context management, and enterprise adoption
 - **Update on the state of AI in development (Dec 2026)** - [Українська](ukr/upd_ai_3.md)  
-   Main articles rewritten: autonomy with verification, the review bottleneck, task statement instead of prompting, SDD critique, tools and security practices
+   Main articles rewritten: autonomy with verification, the review bottleneck, task statement instead of prompting, SDD critique, tools and security practices; plus a new article on software factories
 
 
 ## Warnings
