@@ -44,6 +44,9 @@ This series consists of 9 articles covering AI in software development:
   Current state of models, quantitative improvements, and practical impact on development
 - **Update on AI automation state (Mar 2026)** - [English](en/upd_ai_2.md) | [Українська](ukr/upd_ai_2.md)  
    Incremental update to the series: current state of AI automation, agents, context management, and enterprise adoption
+- **Update on the state of AI in development (Dec 2026)** - [Українська](ukr/upd_ai_3.md)  
+   Main articles rewritten: autonomy with verification, the review bottleneck, task statement instead of prompting, SDD critique, tools and security practices
+
 
 ## Warnings
 
