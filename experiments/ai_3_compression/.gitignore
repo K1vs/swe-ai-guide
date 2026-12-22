@@ -1,0 +1,4 @@
+# raw output of a local run of run_exp.py
+runs/
+grades/
+__pycache__/

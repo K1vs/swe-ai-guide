@@ -1,6 +1,6 @@
 # 2. Basic ideas of modern language models
 
-_This article was updated for spring 2026. Updates are marked with italic notes._
+_This article was updated as of December 2026. Claims that are no longer current are collected at the end, with an explanation of what changed._
 
 ## Historical context and basic concepts
 
@@ -14,7 +14,7 @@ For a long time, recurrent networks (RNN) and their variants LSTM/GRU dominated.
 
 ## Fundamental principles of transformers
 
-First of all, a transformer is an autocompletion model: given a sequence of tokens, it estimates the probability distribution of the next token and chooses the most likely one. Then this predicted token is appended to the sequence, and the process repeats step by step until we get a complete result. How does it guess the next token? The key is the attention mechanism, which lets the model focus on relevant parts of the context.
+First of all, a transformer is an autocompletion model: given a sequence of tokens, it estimates the probability distribution of the next token and chooses the next token from it, usually not simply the most likely one but with an element of randomness. Then this token is appended to the sequence, and the process repeats step by step until we get a complete result. How does it guess the next token? The key is the attention mechanism, which lets the model focus on relevant parts of the context.
 
 Before each new step, every word in the sentence looks at all the others and decides whom to consider and by how much. The word formulates its “question”: what do I need right now? This is the query (Q). Each other word has a “label” that says what it is about - the key (K). And it has “content” it can contribute - the value (V). Attention computes “how much” weights between the current word’s question and the labels of the others, and then mixes their content according to these weights. The result is a new representation of the word that has taken relevant context into account.
 
@@ -38,19 +38,36 @@ The key advantage of the transformer is full parallelization over tokens during 
 
 The cost of self-attention grows quadratically with context length: twice the window is roughly four times the compute and memory. Therefore, extending context needs engineering: relative positional encodings, caching/buffering, and sparse or local attention. This can be improved only partly with approximate algorithms, for example sliding-window or local attention, sparse attention in the style of Longformer or BigBird, and different variants of linear attention such as Performer. FlashAttention is also worth mentioning separately: it is not an approximate algorithm, but a very effective IO-aware way to compute exact attention with lower overhead on memory and memory access. But even that does not remove the core problem completely. All of these are only partial compromises, not a full solution. In applied systems this is complemented by external knowledge search (RAG - Retrieval-Augmented Generation) and caching so we do not push everything into the model at once.
 
-_Update as of spring 2026:_ this problem is still very serious. Models are still classic transformers without native STM and LTM, and they are still trying to compensate for that with context length, which is still hard to increase in a major way.
+As of the end of 2026, context windows on the order of a million tokens have become typical for flagship models, but the problem itself has not gone away: the model reliably uses only part of the declared window, and quality drops on long context. So the main compensation comes not from the window size but from the scaffolding around the model: compressing the history (compaction), splitting work between subagents, external file-based memory.
+
+## What was added on top of the basic scheme
+
+The architecture has not changed in principle since 2017, but the way models are trained and used has changed noticeably.
+
+- **Reasoning before answering.** Modern models first generate intermediate reasoning and only then the answer. The mechanism is the same, the next token from the previous ones, but part of the generated text serves as a draft for the model itself. The amount of such reasoning can usually be adjusted (the effort level): more reasoning gives a better result on complex tasks at the cost of time and tokens.
+- **Training on agentic tasks.** Models are further trained not only on texts but also on carrying out multi-step tasks with tools: editing code, running commands, searching. This is where their ability to work long and consistently as an agent comes from.
+- **Multimodality.** Most flagship models accept not only text but also images, which matters for working with mockups and screenshots.
+
+It is these changes, together with the scaffolding, that gave most of the growth in capability in recent years, although there was no architectural breakthrough.
 
 ## Limitations and future directions
 
-Despite breakthrough abilities with language, LLMs have systemic limits. They are prone to "hallucinations" - confidently generating falsehoods in zones of uncertainty; they are sensitive to prompt wording; they lack built-in fact-checking. The most noticeable limitation is a lack of true long-term memory: anything beyond the context window is lost, so the model does not "remember" the user or a long process in a strict sense.
+Despite breakthrough abilities with language, LLMs have systemic limits. They are prone to "hallucinations" - confidently generating falsehoods in zones of uncertainty; they are still very sensitive to an unclear problem statement (although sensitivity to the form of the request itself has dropped dramatically in recent years); they lack built-in fact-checking. The most noticeable limitation is a lack of true long-term memory: anything beyond the context window is lost, so the model does not "remember" the user or a long process in a strict sense.
 
-_Update as of spring 2026:_ at the model level, this remains almost unchanged: the problems caused by the lack of STM and LTM are still not solved, and bigger context alone did not become enough compensation. Cost and energy, bias, safety and privacy, and limited planning and reasoning without tools also matter.
+At the level of the models themselves, this remains unchanged: a model practically does not learn during inference, and everything it "learned" while working exists only in the context or in external files. Cost and energy, bias, safety and privacy also matter.
 
 Promising directions include integration of external memory and knowledge indexes (RAG, personal stores), new attention schemes with lower complexity, compression and recurrent memory over long ranges, more reliable validation of statements (source checking, self‑assessment of confidence). Critically important is post‑deploy learning: safe loops for continual learning, online updates of knowledge, and guided RLHF in production. Integration with tools and agents is also growing actively, allowing the model to act in the world and not only generate text.
 
 ## Summary
 
-Transformer LLMs are a technological breakthrough on the level of the first computers or the Internet. They learned to see long‑range dependencies, scale across clusters, and work with language in ways that seemed impossible not long ago. But this is likely not the last step on the path to real AGI (artificial general intelligence). To move from “large autocompletion” to broad reasoning ability, we need true long‑term memory, safe post‑deploy learning, and new inductive biases for reliable planning and reasoning. The breakthrough has already happened; now it is time for the next ones.
+Transformer LLMs are a technological breakthrough on the level of the first computers or the Internet. They learned to see long‑range dependencies, scale across clusters, and work with language in ways that seemed impossible not long ago. But this is likely not the last step on the path to real AGI (artificial general intelligence). To move from “large autocompletion” to broad reasoning ability, we need true long‑term memory, safe post‑deploy learning, and new inductive biases for reliable planning and reasoning. The breakthrough has already happened; now it is time for the next ones. And while they are not here yet, steady improvement of the existing architecture and of the scaffolding around it keeps opening new possibilities, and since the end of 2025 the pace of this improvement has also grown noticeably.
+
+## What is no longer current
+
+_For those who read earlier editions. The date is the last edition in which the claim was still presented as current. The struck-through text is the old claim; what follows it is what changed._
+
+- _Was current as of spring 2026:_ ~~Models are still trying to compensate for the lack of memory with context length, which is still hard to increase in a major way.~~ Windows have grown to the order of a million tokens. The limit is now not the window itself but how reliably the model uses it.
+- _Was current as of spring 2026:_ ~~LLMs are sensitive to prompt wording.~~ Sensitivity to the form of a request has dropped dramatically. What remains is sensitivity to the content: the model silently interprets an unclear statement in its own way.
 
 ## Sources and further reading
 

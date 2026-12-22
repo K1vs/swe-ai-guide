@@ -1,149 +1,167 @@
 # 5. LLM agents for software development: practical autonomy, not magic
 
-_This article was updated for spring 2026. Updates are marked with italic notes._
+_This article was rewritten as of December 2026. Claims that are no longer current are collected at the end, with an explanation of what changed._
 
-An LLM agent for software development is a tool built on top of a large language model. It reads repository context, plans small steps, and performs actions (edits files, runs commands, writes tests) on the engineer’s request.
+An LLM agent for software development is a tool built on top of a large language model. It reads repository context, plans the work, and performs actions (edits files, runs commands, writes and runs tests) until it reaches the goal or hits a boundary where a human is needed.
 
-Unlike a simple chat, an agent follows a process: it proposes changes, shows diffs, can repeat iterations, and follows acceptance criteria.
+Unlike a simple chat, an agent follows a process: it plans, executes, checks the result, corrects, and reports.
 
 ## Core characteristics of an agent
 
-- Context awareness: reads multiple files/modules, considers project structure, dependencies, and instructions in `README`/`Makefile`/CI.
-- Small‑step planning: decomposes a request into a series of small edits/runs and keeps a history of attempts.
-- Tool use: can call the compiler, tests, linters, package managers, scripts.
-- Multi-agent work: can delegate separate subtasks to other agents or specialized subprocesses and then merge the results back into one working flow.
-- Transparency: shows diffs/plans before applying; you can accept/decline parts.
-- Reproducibility: keeps intermediate artifacts (logs, errors) and can form a PR.
-- User control: any significant action only after confirmation; rollback is available.
+- Context awareness: reads code and documentation, considers project structure, dependencies, and instructions in README/Makefile/CI.
+- Planning: decomposes the task itself, keeps a plan and a progress log.
+- Tool use: calls the compiler, tests, linters, package managers, scripts, a browser.
+- Self-checking: runs checks and iterates on their results instead of stopping at the first plausible option.
+- Multi-agent work: delegates subtasks to other agents and merges the results back into one working flow.
+- Controlled autonomy: the level of independence is set by permissions, a sandbox, and rules, not by confirming every action.
+- Reproducibility: keeps intermediate artifacts (logs, reports, evidence of checks) and forms a PR.
 
-## Honest note on “full autonomy”
+## Autonomy: what has become the norm
 
-_Update as of spring 2026:_
+Autonomous work of an agent, where there is a clear goal and methods to verify it, has become the de facto standard of agentic development. Manual confirmation of every action is used less and less: agent tools have built-in systems for assessing the risk of actions and approving them automatically. As of December 2026, all the major tools have such a mode: auto mode in Claude Code, auto-review in Codex, Auto-review in Grok Build (formerly Cursor), assisted permissions in GitHub Copilot, and the Auto mode with a sandbox in Antigravity.
 
-Fully autonomous agents for complex development (multi-module systems, non-functional requirements, integrations, security) are still closer to fantasy than reality. In early spring 2026 this mode looks technically closer than before, but truly reliable autonomy is still very far away. Most end-to-end demos work only for narrow, controlled scenarios. The "autonomous developers" mentioned in media, such as Devin, use marketing language; in real conditions their quality and stability drop sharply outside trivial tasks. A newer hype example is OpenClawn: it shows well that such modes became technically closer, but it does not prove that they are already safe for real work. In practice we still need checks, reviews, tests/CI runs, and human supervision.
+There are three conditions for such work:
 
-**THE SAFETY PROBLEM OF THIS APPROACH IS ABSOLUTELY NOT SOLVED. YOU SHOULD EXPERIMENT WITH SUCH TOOLS ONLY USING PRACTICES SIMILAR TO WORKING WITH MALWARE. SEE [warn_1.md](warn_1.md).**
+1. **A clear goal.** The agent knows what exactly should come out.
+2. **A method of verification.** The agent can determine on its own whether the goal is reached.
+3. **Limited damage in case of an error.** A sandbox, narrow access, reversible actions.
 
-So the focus is on limited‑autonomy agents that work synchronously and “next to” the engineer.
+Built-in auto-approval covers convenience, not security. It is a probabilistic assessment, and the vendors themselves do not present it as a security boundary: Anthropic, for example, reports that its classifier missed 17% of dangerous actions on a small sample of real cases. The third condition must be ensured by deterministic measures. More on this is in [ai_6.md](ai_6.md) and [warn_1.md](warn_1.md).
 
-## A typical workflow in agent mode (Cursor / Copilot)
+People often build their own guardrails and verifiers for a specific task, and it is their combination that often determines whether the task can be solved autonomously. Two telling public examples from 2026:
 
-1) Define the task: select code and describe desired changes in natural language (e.g., “migrate library X from v4 to v5; update imports and tests”).
-2) Build a plan and choose files: the agent gathers context (imports, config, dependencies) and proposes a change plan.
-3) Propose diffs: it shows a series of edits per file; you accept or edit parts.
-4) Local checks: runs linters/tests/build; collects logs and refines the plan on failures.
-5) Wrap‑up: updates docs/scripts if needed; creates a commit or a PR draft.
+- OpenAI described a product of about a million lines where all the code was written by Codex. The main lesson: architectural rules must be checked mechanically, not described in words.
+- Anthropic described a 100-thousand-line C compiler written by a team of 16 agents. The author notes that most of the effort went into the environment around the agents (tests, feedback), and that the verifier must be nearly perfect, otherwise the agent will solve the wrong task.
 
-_Update as of spring 2026:_
+According to METR's measurements, the length of tasks that frontier agents complete with a 50% probability of success doubles roughly every 3-4 months, and at the end of 2026 it reaches about 24 hours of human work on some of the task sets. METR itself cautions that such a horizon does not mean that tasks of this length can be reliably delegated, that a longer horizon does not bring a proportional growth in automation, and that measurements on long tasks are becoming less and less reliable.
 
-In early spring 2026, multi-agent work became especially important. Earlier it looked more like a research scenario, but now it is much easier to use in practice. The idea is simple: instead of one agent pulling everything into one context window, it can delegate separate subtasks to subordinate agents - for example one for code analysis, one for plan building, one for result verification, sometimes even on other models. This saves context because each agent works only with its own local slice of the task. At the same time, it speeds up work because some subtasks can run in parallel, and it improves quality because instead of one overloaded context you get several narrowly focused passes that are merged afterward.
+## Where autonomy does not work
 
-## Brief overview of popular agents
+- The goal is unclear, or the completion criterion exists only in the customer's head.
+- The result cannot be checked automatically, or the check is too slow.
+- An error is irreversible: production data, public contracts, external communications.
+- The task affects the system as a whole. AI attention has significant limits: in complex systems it very often misses the transitive effects of elements on one another, and the result comes out locally coherent but globally wrong.
 
-_Update as of spring 2026:_ the comparison below already reflects the current practical state of these tools, not only their basic description.
+In such cases it is worth working interactively, or first building what is missing: clarify the goal, make a verifier, narrow the access.
 
-Cursor
+## Verification has become the bottleneck
 
-- Pros:
-  - As of early spring 2026, it still has a very good agent core, though no longer clearly the best: stable multi-file diffs and the "plan -> edits -> checks" loop; it appeared earlier and has more polished scenarios.
-  - Fast autocomplete with good retention of the active work context.
-  - A wider choice of models (OpenAI/Anthropic/Google/XAI), so you can pick for task, budget, and speed.
-  - Suitable as an agent: synchronous sessions, command execution, iterations on errors.
-- Cons:
-  - A separate IDE (a fork of VS Code): not all VS Code Marketplace extensions are available due to licensing; alternatives are often weaker - verify critical plugins.
-  - Habit factor: moving to another IDE can be painful for a team (shortcuts, configs, ecosystem).
+Highly autonomous agents produce a lot of code, and direct reading of it by a human no longer keeps up with generation. Besides, bugs in such code are hard to notice: locally every fragment is coherent.
 
-GitHub Copilot
+That is why checking the result is increasingly automated and combines two sources: deterministic verifiers where they are possible and worthwhile, and AI evaluations in independent contexts. The human reviews the criteria, the verifiers, and the evidence of the work, and reads the code selectively, by risk. This is covered in more detail in [ai_8.md](ai_8.md).
 
-- Pros:
-  - Almost “native” for VS Code; minimal friction in existing environments.
-  - Available in Visual Studio with helpful features during debugging (explanations, fix suggestions using collected variable values).
-  - Available in Xcode; also works in JetBrains/Neovim - covers most popular IDEs.
-  - As of early spring 2026, it can run external agents such as Claude Code or OpenAI Codex directly inside Copilot with unified billing, which is very convenient if you do not want to assemble a custom tool stack yourself.
-  - Strong for inline suggestions; convenient for small local edits.
-  - It also got its own CLI, so it can be used without an IDE.
-- Cons:
-  - As an agent for multi‑step/multi‑file changes, it lags behind Cursor; fewer tool‑based scenarios inside the IDE.
-  - Less control over model choice; harder to optimize for specific tasks/cost.
-  - Autocomplete quality depends more on the active file and sometimes looks more general.
+### An extreme example of a verifier's success: mathematics and Lean
 
-Windsurf
+This logic has gone furthest in mathematics. Lean is a language of formal proofs: a proof written in it is checked by a program, and it either passes the check or does not. Such a verifier does not need a reviewer's opinion, and a plausible but wrong text will not convince it. This allowed AI labs to let models search for proofs autonomously and at large scale, and allowed the rest of the world to trust results that nobody had read through.
 
-- Pros:
-  - Still interesting because of its focus on an agent-first way of working and reducing manual coding.
-  - Good as a transition option: you can start with integration into your usual IDE and later move into a separate environment if needed.
-  - In spring 2026 it remains a good candidate for teams that want a more agent-centered workflow.
-- Cons:
-  - Like before, a separate IDE based on VS Code still brings old compatibility problems with part of the extension ecosystem.
-  - In practice, the choice between Windsurf, Cursor, and Copilot is now more often defined not by absolute superiority, but by which flow fits the team better.
+- **2024.** AlphaProof from Google DeepMind proved three problems of the International Mathematical Olympiad in Lean, including the hardest one; together with AlphaGeometry 2 this is silver-medal level.
+- **January 2026.** Erdős problem #728 was solved by a combination of GPT-5.2 Pro from OpenAI and Aristotle from Harmonic. The result is a formal proof in Lean; it is the first Erdős problem considered to be solved by an AI system fully autonomously.
+- **August 2026.** OpenAI published ten results, each of which solves a long-standing open problem in mathematics or theoretical computer science or substantially advances it. For each one, the model prepared a Lean certificate.
+- **November 2026.** Levent Alpöge, a mathematician at Anthropic, made public a proof of the Riemann hypothesis obtained with an internal version of Claude: a Lean library of 17 million lines of code. The next day, the Lean FRO and the Mathlib Initiative confirmed in a joint statement that both the statement of the theorem and the proof are correct.
 
-Google Antigravity
+In December, the journal Science named the impact of AI on mathematics the breakthrough of 2026.
 
-- Pros:
-  - Interesting because of its agent capabilities and its approach to different levels of autonomy.
-  - Looks like a serious candidate in this niche, not just an experimental demo product.
-- Cons:
-  - Still very early by the standards of real daily development.
-  - Ecosystem, stability, and integration maturity still do not allow it to be treated as a default choice.
+Nobody will read through seventeen million lines, yet the Lean community declared full confidence in the result within a day. Four checks were enough for that, and none of them is reading the proof: the statement of the theorem is part of the Mathlib library and has been read by experts; the code builds, and dozens of people have reproduced this; the proven theorem exactly matches that statement, which was confirmed by two independent tools; the proof itself was accepted by several independent checkers. This is the same division of roles as in development: the human reviews the criterion and the verifier, not the artifact.
 
-## Console agents (e.g., Claude Code / OpenAI Codex / Gemini CLI)
+For comparison: the disproof of Erdős's unit distance conjecture, which an OpenAI model presented in May 2026 as an ordinary mathematical text, was checked by a group of invited mathematicians. Without a formal verifier, checking remains the manual work of a few experts.
 
-- Pros
-  - IDE-agnostic: complete independence from the development environment - just open a terminal in your favorite IDE and work with the agent.
-  - Remote execution: the CLI/API allows running tasks non-interactively, storing artifacts (logs, reports), outputting diffs/patches to files, and returning exit codes. This is convenient for embedding into GitHub Actions/GitLab CI for bulk lint/fix, test/doc generation, and audits with pipeline failure on violations.
-  - These tools often get useful new features among the first, because vendors usually develop their own native agent shells first.
-  - Very often the best pricing is here too, especially if you already prefer one specific model vendor.
+This success has its limits too. Lean guarantees that what was proven is exactly what was stated, but not that the statement matches the intent: the statement has to be read by people. Verified does not yet mean understood: as of December 2026, no complete human-readable exposition of the proof has been published in a scientific journal, and mathematicians are only starting to work through its ideas. And in software development, a verifier of such strength is rare. Still, the direction is the same: the more precise the criterion and the more reliable the verifier, the more work can be handed over to the agent.
 
-- Cons
-  - CLI flow is still not as comfortable for everyone as full IDE work.
-  - For some tasks, console mode is still worse in visibility and control over small local edits.
-  - At the same time, in early spring 2026 these disadvantages became much less important: such agents more and more often have IDE integrations instead of living fully separately.
-  - The need for Tab completion also dropped sharply, because manual code writing is less and less the main way to work with these tools.
+## Multi-agent work and decomposition
 
-More specifically, in early spring 2026 Claude Code and OpenAI Codex deserve special attention. Claude Code is one of the strongest console agents in practical use: it gets new capabilities fast, works well for iterative repository work, and is a very strong option if your main development model is Anthropic. OpenAI Codex is especially interesting for people who already live in the OpenAI ecosystem. Both tools show how much CLI agent workflows have grown as a class.
+Instead of one agent pulling everything into its context window at once, it delegates separate subtasks to subordinate agents: one for code analysis, others for implementing the parts, another for verifying the result, sometimes on other models. This saves the context window, speeds up work through parallel execution, and improves quality, because instead of one overloaded context you get several narrowly focused passes.
 
-## Non‑autonomous scenarios - autocomplete/inline chat in the IDE - are sometimes better than agent mode
+New models with new harnesses are often able to decompose a complex fragment of a plan on their own and split the work between subagents. Because of this, the reason to cut a task in advance is no longer its size but how easy it is to verify. If the result is easy to verify as a whole, there is no need to split it during planning. It is also worth remembering the other side: every handoff of a task to a subagent is the same kind of task statement as a request from a human, and ambiguity in it leads in the same way to misses, which accumulate without external checking. An example and the conclusions from it are in [ai_3.md](ai_3.md). But this is not a reason to give up delegation, because compressing the main context has the same problem of selecting the essentials.
 
-- Small local changes and the “hot” edit loop when the cost of plan/diffs exceeds the benefit.
-- High style/security demands: you want full control of every line.
-- Learning a new API: hints/snippets help wire up sample code faster without extra transformations.
+## Tools: capability tags instead of classes
 
-_Update as of spring 2026:_ in early spring 2026 it is important that the number of situations where this approach is truly better than agent mode keeps shrinking. Inline mode is still useful, but much less often the best default choice.
+The division into IDE extensions, separate AI IDEs, and console agents has lost its meaning. It is no longer a classification but capability tags of a specific tool:
 
-## More autonomous scenarios: asynchronous agents
+- surface: terminal, IDE, desktop app, web, mobile app, chat integrations;
+- place of execution: local or in the cloud;
+- mode: interactive or asynchronous;
+- multi-agent work;
+- models: from one vendor or a choice;
+- isolation and permissions: sandbox, risk assessment of actions;
+- payment: subscription or usage-based.
 
-- Cursor and Claude Code have async mode: long tasks (mass refactors, generating tests/docs, metrics, dependency inventory) run in the background; after completion you get a report and diffs for review. This is useful when work takes tens of minutes and should not block active editing.
-- There are “mostly async” products like Google Jules, aimed at longer, multi‑step tasks with minimal user involvement. Their strengths are planning, environment watching, and plan repair on failures; but quality and predictability are still far from what is acceptable for critical production without human control.
+_The overview below reflects the state as of December 2026 and ages faster than anything else in the series._
 
-_Update as of spring 2026:_ multi-agent scenarios also became much more accessible in practice. Earlier they often required custom orchestration, but now it is more and more common that you only need to start the right agent mode or delegate a subtask from the interface. That is what turns multi-agent work from a theoretical feature into a real daily tool.
+Tools from the model providers have come to the fore:
 
-Asynchronous modes in general-purpose products are used more and more often in spring 2026 and are becoming more practical. At the same time, products that are async-first by design are still relatively rare in real applied work: technically interesting, but not as broadly useful as general-purpose agents with a good async mode.
+- **Claude Code** (Anthropic): terminal, IDE extensions, desktop app, web.
+- **Codex** (OpenAI): terminal, IDE extensions, desktop app, cloud agents.
+- **Antigravity** (Google): a desktop app and a CLI on a shared harness. In June 2026, Antigravity CLI replaced Gemini CLI for individual plans.
 
-For specific tasks, for example upgrading dependencies with breaking changes using release notes, this can be useful. Or replacing one framework or library with an equivalent. In the future this may become useful for a wider set of tasks.
+There are several reasons for this lead:
 
-## Practical advice for choosing a mode
+- models are tuned for the vendor's own tools;
+- vendors make massive use of the newest models to develop their own tools;
+- a vendor can sell access to its models in a subscription at a better price than third-party tools that buy the same models through the API. Tellingly, GitHub Copilot moved to usage-based billing on June 1, 2026.
 
-- Minimal necessary autonomy: pick the level that solves the task with the least overhead.
-- Inline suggestions - for local edits, templates, and small functions.
-- Agent in the editor - for changes across several files, mechanical migrations, systemic refactorings.
-- Async agent - for long, noisy, resource‑intensive procedures that can be described unambiguously in one prompt and are easy to verify with reports/diffs.
-- Always demand transparency: preliminary plan, per‑file diffs, run logs, and repeatable steps.
+Other notable tools:
 
-The lower bound of truth is this: agents already save hours on routine, but without human engineering judgment - not a step. The best results come from combining clear task formulation, small iterations, test checks, and careful code review. This is how agents become a productivity multiplier rather than a source of hidden debt.
+- **Grok Build** (SpaceX, the developer of the Grok models): a desktop app that was called Cursor until November 2026, and a terminal agent. SpaceX bought Cursor in August 2026. Its own models are included in the subscription; models from other vendors are available starting from the Premium plan at API prices. So the most notable independent tool has also become a model vendor's tool.
+- **GitHub Copilot**: the broadest integration with popular IDEs and with GitHub itself; autocomplete remains unlimited in paid plans, the rest is billed by usage.
+- **Devin Desktop** (Cognition): the former Windsurf, renamed in June 2026.
+
+Two axes are worth distinguishing. In capabilities, the model vendors' tools are ahead. In adoption within enterprises, the picture is different: existing integration weighs a lot here, as with Copilot and GitHub. The downside of a vendor's tool is being tied to a single model provider. Multi-model tools reduce this dependency but do not remove it: their set of models depends on the relations between the tool's owner and the providers. After SpaceX bought Cursor, OpenAI announced that it would withdraw its models from it, and kept them there only after a new agreement in December 2026.
+
+## Modes of work
+
+- **Interactive.** The agent works next to you; the human sees the steps and directs them. Suitable for exploration, unclear tasks, and critical areas.
+- **Autonomous.** The agent works in a restricted environment until it reaches the goal; the human receives the result with evidence of checks.
+- **Asynchronous.** Tasks run in the background or in the cloud, often several at once; the result arrives as a PR with a report. Suitable for everything that has a clear goal and a check: migrations, dependency upgrades, generating tests and documentation, fixes from a defect description.
+- **Autocomplete and inline edits.** They remain for small local changes when a human writes the code. This is now rarely the main mode of work.
+
+## Practical advice
+
+- The level of autonomy is determined by three conditions: a clear goal, a method of verification, limited damage. If all three are there, let the agent work on its own. If at least one is missing, work interactively or first build what is missing.
+- Invest in verifiers and guardrails for the task. The result depends on their quality more than on the wording of the request.
+- Keep checks fast. A slow verifier eats up the gain from autonomy.
+- Demand evidence, not reports: test results, run logs, screenshots, a journal of the assumptions made.
+
+The lower bound of truth is this: agents already carry out whole tasks on their own, not only routine. Human engineering judgment has not disappeared because of this; it has moved: from checking every step to setting the goal, the criteria, and the boundaries. They determine whether the agent becomes a productivity multiplier or a source of hidden debt.
+
+## What is no longer current
+
+_For those who read earlier editions. The date is the last edition in which the claim was still presented as current. The struck-through text is the old claim; what follows it is what changed._
+
+- _Was current as of spring 2026:_ ~~Fully autonomous agents for complex development are still closer to fantasy than reality; truly reliable autonomy is still very far away.~~ The estimate of the distance is outdated: autonomous work with a clear goal, a method of verification, and limited damage has become a normal mode, including on large tasks. Without these conditions, autonomy in complex development still does not work.
+- _Was current as of spring 2026:_ ~~User control: any significant action only after confirmation.~~ Confirming every action was replaced by permissions, sandboxes, and automatic risk assessment.
+- _Was current as of spring 2026:_ ~~Minimal necessary autonomy: pick the level that solves the task with the least overhead.~~ What limits autonomy is not caution just in case, but whether there is a goal, a check, and bounds on the damage.
+- _Was current as of spring 2026:_ ~~The safety problem of this approach is absolutely not solved; you should experiment only using practices for working with malware.~~ Fundamentally the problem is not solved, but for many situations practices have been found that balance risk and benefit. The old rule still holds for tools with broad access by default, see [warn_1.md](warn_1.md).
+- _Was current as of spring 2026:_ ~~An overview by class: Cursor, Copilot, Windsurf, Antigravity, console agents.~~ The classes blurred into capability tags. After being bought by SpaceX, Cursor became Grok Build; Windsurf became Devin Desktop; Gemini CLI was replaced by Antigravity CLI for individual plans; Claude Code and Codex have long been more than console tools.
+- _Was current as of spring 2026:_ ~~Copilot: less control over model choice.~~ The choice of models in Copilot is broad; the difference now is usage-based billing.
+- _Was current as of spring 2026:_ ~~Products that are async-first by design are still relatively rare in real applied work.~~ The separate class of "asynchronous tools" has dissolved: asynchronous and cloud runs have become a normal mode of general-purpose tools.
 
 ## Sources and further reading
 
+- [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) - Anthropic, basic patterns for building agents.
+- [Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/) - OpenAI, 2026.
+- [Building a C compiler with a team of parallel Claudes](https://www.anthropic.com/engineering/building-c-compiler) - Anthropic, 2026.
+- [AI R&D-relevant model capabilities are improving rapidly and are getting harder to measure](https://metr.org/blog/2026-11-20-q4-2026-capability-update/) - METR, November 2026.
+- [Clarifying limitations of time horizon](https://metr.org/notes/2026-01-22-time-horizon-limitations/) - METR, on the limits of applicability of these measurements.
+- [Lean verification of the Riemann Hypothesis](https://leanprover-community.github.io/blog/posts/riemann-hypothesis/) - joint statement of the Lean FRO and the Mathlib Initiative, November 2026.
+- [Science's 2026 Breakthrough of the Year: AI transforms math](https://www.science.org/content/article/breakthrough-2026) - Science, December 2026.
+- [Ten advances in mathematics and theoretical computer science](https://openai.com/index/ten-advances-in-mathematics/) - OpenAI, August 2026.
+- [An OpenAI model has disproved a central conjecture in discrete geometry](https://openai.com/index/model-disproves-discrete-geometry-conjecture/) - OpenAI, May 2026.
+- [Resolution of Erdős Problem #728: a writeup of Aristotle's Lean proof](https://arxiv.org/abs/2601.07421) - January 2026.
+- [Olympiad-level formal mathematical reasoning with reinforcement learning](https://www.nature.com/articles/s41586-025-09833-y) - Google DeepMind on AlphaProof, Nature, 2025.
 - [LLM Powered Autonomous Agents](https://lilianweng.github.io/posts/2023-06-23-agent/) - Lilian Weng, overview of approaches.
 - [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629) - S. Yao et al., 2022.
-- [Toolformer: Language Models Can Teach Themselves to Use Tools](https://arxiv.org/abs/2302.04761) - T. Schick et al., 2023.
-- [Reflexion: Language Agents with Verbal Reinforcement Learning](https://arxiv.org/abs/2303.11366) - N. Shinn et al., 2023.
-- [LangGraph](https://langchain-ai.github.io/langgraph/) - LangChain, 2024: graph agents and orchestration.
-- [LangChain - Agents](https://python.langchain.com/docs/concepts/agents/) - concepts and examples.
-- [LlamaIndex - Agents](https://docs.llamaindex.ai/en/stable/understanding/agent/) - overview and guides.
-- [Microsoft AutoGen](https://microsoft.github.io/autogen/) - multi-agent scenarios and coordination.
-- [Anthropic Claude - Tool Use / Function Calling](https://docs.anthropic.com/claude/docs/tool-use)
-- [OpenAI - Assistants API and tools](https://platform.openai.com/docs/assistants/overview)
-- [AgentBench](https://github.com/THUDM/AgentBench) - comparative evaluation of agents.
-- [SWE-bench](https://github.com/princeton-nlp/SWE-bench) - benchmark for software engineering agents.
-- [Cursor documentation](https://docs.cursor.com)
+- [Windsurf is now Devin Desktop](https://devin.ai/blog/windsurf-is-now-devin-desktop) - Cognition, 2026.
+- [Transitioning Gemini CLI to Antigravity CLI](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/) - Google, 2026.
+- [GitHub Copilot is moving to usage-based billing](https://github.blog/news-insights/company-news/github-copilot-is-moving-to-usage-based-billing/) - GitHub, 2026.
+- [SpaceX renames Cursor as Grok Build](https://thenextweb.com/news/grok-build-cursor-rename-spacexsi-agents-window) - TNW, December 2026.
+- [Our decision on Cursor following its acquisition by SpaceX](https://openai.com/index/our-decision-on-cursor-following-its-acquisition-by-spacex/) - OpenAI, August-December 2026.
+- [Claude Code: auto mode](https://www.anthropic.com/engineering/claude-code-auto-mode) - Anthropic, how automatic approval works and how much it misses.
+- [Codex: auto-review](https://learn.chatgpt.com/docs/sandboxing/auto-review) - OpenAI, automatic approval of actions.
+- [Cursor: Auto-review](https://cursor.com/blog/agent-autonomy-auto-review) - description of the automatic approval mode, 2026.
+- [GitHub Copilot assisted permissions generally available](https://github.blog/changelog/2026-10-26-github-copilot-assisted-permissions-generally-available) - GitHub, October 2026.
+- [Antigravity: agent permissions](https://antigravity.google/docs/permissions/) - Google.
+- [Claude Code documentation](https://code.claude.com/docs)
+- [Codex documentation](https://developers.openai.com/codex)
+- [Google Antigravity](https://antigravity.google/)
+- [Grok Build documentation (formerly Cursor)](https://docs.grok.com/build)
 - [GitHub Copilot documentation](https://docs.github.com/en/copilot)
