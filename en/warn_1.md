@@ -1,12 +1,25 @@
-# Warning About Autonomous Agent Tools (OpenClawn as an Example)
+# Warning About Autonomous Agent Tools With Broad Access by Default
+
+_This text was updated as of December 2026. Claims that are no longer current are collected at the end, with an explanation of what changed._
 
 ## TL;DR
 
-OpenClawn (ex. ClawdBot, Moltbot) is a highly autonomous agent with elevated permissions by default, built-in web search, and additional modules — thousands of which have already been created.
+This is about a class of tools: highly autonomous agents with broad access by default, built-in web search, and third-party add-on modules, thousands of which quickly appear for any popular tool.
 
-Despite the hype (and buying of the tool by OpenAI), it is **not recommended** for any real-world tasks, as the current risk level is unacceptable. In its present form, it is more of a dangerous "toy" that should only be experimented with using approaches similar to malware research.
+Whatever hype accompanies the next such tool, in its typical configuration it is **not recommended** for any real-world tasks, because the level of risk is unacceptable. Such tools should only be experimented with using approaches similar to malware research.
 
-**Important:** although this text uses OpenClawn as an example, the risks described apply to **any** highly autonomous agent with broad permissions. This is a problem of the solution class, not a specific product.
+_The first edition of this text came out in February 2026 as a response to the hype around OpenClaw (formerly ClawdBot, Moltbot). The hype around the specific product has passed, while the class of tools and its risks remain, so the text now describes the class and not the product._
+
+## What changed by the end of 2026
+
+The fundamental security problem of autonomous agents is not solved: a model still cannot reliably tell an instruction from data. But for many situations practices have been found that balance the risk against the considerable benefit, and autonomous work of agents in a controlled environment has become common.
+
+The difference between a dangerous and a workable setup is not the level of autonomy but what limits the possible damage:
+
+- **Deterministic measures:** a sandbox, a limited set of tools, narrow short-lived access, control of outbound network traffic. They work regardless of the model's behavior.
+- **Probabilistic measures:** models that assess the risk of actions, a strong emphasis on safety when the provider trains the models. They reduce the frequency of incidents but give no guarantee and cannot be the only barrier where the damage is irreversible.
+
+Everything described below still holds for agents that do not have these limits or have them turned off by default.
 
 ## Risk Categories
 
@@ -33,11 +46,11 @@ Practical takeaway: everything you give such an agent access to can be ruined si
 
 You can run the agent in a VM without personal data or credentials, with limited internet access (only to the model provider). But if you **don't give the agent "hands"** (tools/access for actions in the system, network, repositories, cloud), it essentially becomes a **regular chatbot**, and the practical value of an autonomous agent disappears.
 
-Between the extremes of "full autonomy" and "chatbot without hands" there is a spectrum of intermediate options: human-in-the-loop (confirmation for each dangerous action), read-only modes, sandboxed execution with a limited set of allowed operations. While this does not guarantee safety, having a human as a validator can eliminate most of the most powerful and destructive errors and attacks. This is currently the recommended way to apply AI in real-world tasks.
+Between the extremes of "full autonomy" and "chatbot without hands" there is a spectrum of intermediate options, and this is where real work happens now: a sandbox with a limited set of allowed operations, narrow access for a specific task, automatic assessment of the risk of actions, human confirmation for irreversible operations. This does not guarantee safety, but it eliminates most of the most destructive errors and attacks.
 
-Separately: even in a well-isolated environment, **artifacts created by the agent can be compromised** (code, scripts, configs, IaC, containers, documents, etc.). Therefore, everything you take out of the VM should be treated as untrusted and verified (change audits, scanning, reproducible builds, manual review of critical sections).
+Separately: even in a well-isolated environment, **artifacts created by the agent can be compromised** (code, scripts, configs, IaC, containers, documents, etc.). Therefore, everything you take out of the isolated environment should be treated as untrusted and verified (change audits, scanning, reproducible builds, review of critical sections).
 
-If you give the agent full authority for real tasks without additional confirmations, there is a risk that everything will be botched in the worst-case scenario.
+If you give the agent full authority for real tasks without restricting its environment, there is a risk that everything will be botched in the worst-case scenario.
 
 ---
 
@@ -74,7 +87,7 @@ Countermeasures typically lag behind attack tools:
 - spread across different parts of a site or across multiple sites;
 - the attack can be multi-step, where each step appears safe to LLM filters.
 
-In fresh, hyped tools like OpenClawn, even primitive attacks can work.
+Model providers have noticeably increased the resistance of models to such attacks, but this is a probabilistic defense: it lowers the share of successful attacks rather than eliminating them. In fresh, hyped tools of this class, even primitive attacks can work.
 
 ### Potential Consequences
 
@@ -90,9 +103,19 @@ Even if the agent "only collects data from the web," this too can be used agains
 
 ## Recommendations
 
-- Don't fall for the hype — do not use such agents for production tasks with real data, credentials, and consequences until the risks become manageable.
-- For research and educational purposes, treat them as potentially malicious software:
+- Assess not the agent's level of autonomy but what limits the possible damage. An agent in one session must not have access to private data, read untrusted content, and have a channel to the outside, all at the same time.
+- Do not rely on probabilistic defense (risk assessment by models, the model's own resistance) where the damage is irreversible. Such actions must be technically impossible or require human confirmation.
+- Do not use agents with broad access by default and third-party modules for production tasks with real data, credentials, and consequences.
+- For research and educational purposes, treat such agents as potentially malicious software:
   - in a non-personalized virtual machine;
   - with constant monitoring and analysis;
   - with restricted actions and traffic;
   - with detailed analysis of artifacts created by the agent.
+
+## What is no longer current
+
+_For those who read the previous edition. The date is the last edition in which the claim was still presented as current. The struck-through text is the old claim; what follows it is what changed. "Correction" marks a claim that was inaccurate already at the time of writing._
+
+- _Was current as of spring 2026:_ ~~OpenClawn (ex. ClawdBot, Moltbot) is a highly autonomous agent with elevated permissions by default, built-in web search, and additional modules, thousands of which have already been created.~~ The text is no longer tied to one product: the hype around it has passed, and the risks described apply to the whole class of such agents.
+- _Correction:_ ~~OpenClawn; buying of the tool by OpenAI.~~ The tool is called OpenClaw. OpenAI did not buy it but hired its author; the project was handed over to an independent foundation.
+- _Was current as of spring 2026:_ ~~Human-in-the-loop (confirmation for each dangerous action), read-only modes, and sandboxed execution are the recommended way to apply AI in real-world tasks; having a human as a validator eliminates most destructive errors.~~ The measures themselves remain, but the center of gravity has moved from the human validator to deterministic limits on the environment and automatic risk assessment; a human confirms only what is irreversible.
