@@ -105,7 +105,7 @@ This is one task, one language, one tool, models from one vendor, and one effort
 - **The loss is not the price of brevity.** The correct answer here is no longer than the one with the gap: "180°, 0°, or does not exist" fits on the same line as "180°". The data show this too: with no addition, the answers that mentioned the third case are practically the same length as those that lost it (a median of 1330 and 1324 characters for Fable 5.2, 1701 and 1678 for Opus 5.5, 1933 and 1961 for Opus 5.6). Opus 5.6 answers are 9-15% longer than Opus 5.5 answers overall, but within each model length here is not related to the loss. The model loses the case not for lack of space but because it wrongly decides what is essential here.
 - **Naming the criterion solved the problem on this task.** The three words "list all options" gave a complete answer in 180 attempts out of 180. This has a price: answers became 11-27% longer, and 1.5-1.9 times more reasoning was spent.
 
-For now, it is not possible to train a model to be this meticulous in general: it would become too slow and heavy on tasks where the list is non-trivial and not worth the effort. And models often lack the general "common sense" a human relies on for truly correct compression to the essentials. That is why completeness has to be set by the task statement.
+For now, training a model to be this meticulous in general is not a workable option: it would become too slow and heavy on tasks where the list is non-trivial and not worth the effort. And models often lack the general "common sense" a human relies on for truly correct compression to the essentials. That is why completeness has to be set by the task statement.
 
 Hence a distinction that is important to keep clear. There are practices that usually no longer improve accuracy on modern models: roles like "imagine you are a senior developer", "magic" wording. And there is a good task statement, like "list all options" in this example. The former tries to control how the model works; the latter names which result counts as complete.
 
@@ -113,7 +113,7 @@ The CAVEWOMAN study (see the sources) gives a similar picture on other tasks: co
 
 So wherever a result is compressed, countermeasures are needed:
 
-- name explicitly what must not be shortened: the list of cases, the assumptions made, the constraints, the checks that failed;
+- name explicitly what must not be shortened: the list of cases, the assumptions made, the constraints, the checks that were not passed;
 - do not compress the statement when handing a task to a subagent: the goal, the criteria, and the boundaries must arrive in full;
 - compress the presentation, not the content: the full result must stay in a file or a log, even if a short summary goes into the answer, and the next step must read the file, not the summary;
 - check completeness with an independent verifier against an explicit list of what the result must contain, instead of relying on a condensed report.
@@ -148,7 +148,7 @@ _For those who read earlier editions. The date is the last edition in which the 
 - _Was current as of spring 2026:_ ~~Prompt engineering techniques appeared in response to the high sensitivity of models to the wording and structure of the request, and it is worth using them regularly.~~ Sensitivity to the form of a request has dropped dramatically, and the techniques themselves are built into agents. Sensitivity to the content of the statement remains: a single ambiguity in the goal leads to a miss even on the newest model. What remains hard is the statement itself: what to do, how to tell that it is done, and how to verify it.
 - _Was current as of spring 2026:_ ~~Give the AI a role: "You are a senior .NET developer with 10+ years of experience. Write production-ready code."~~ This gives no noticeable gain in quality: that was already the case on the models of 2023-2024 (see the study on roles in the sources). And manually overriding a role on top of an agent's system prompt can contradict it. Specialization is set through custom agents and skills.
 - _Was current as of August 2025:_ ~~Explicitly ask to create a plan before doing the task and to verify the cause-and-effect relationships.~~ Planning is built into agents as a separate mode.
-- _Was current as of spring 2026:_ ~~If the task meets a large codebase, ask to explore the seam line.~~ Agents explore the code before a change themselves.
+- _Was current as of spring 2026:_ ~~If the task touches a large body of existing code, ask to explore the integration points.~~ Agents explore the code before a change themselves.
 - _Was current as of spring 2026:_ ~~To reduce hallucinations, it sometimes helps to ask for a confidence level from 1 to 10.~~ A model's numeric self-assessment is not a reliable indicator of answer quality.
 - _Was current as of spring 2026:_ ~~The best prompt structure: context, task, notes.~~ The form of the request no longer matters. What matters is that it contains the task with its intent, the criteria, the way to verify, and the boundaries.
 - _Was current as of spring 2026:_ ~~Modern models often generate non-existing or inaccurate links.~~ Agents with web search cite real sources. Invented links remain a problem where there is no search.
@@ -158,7 +158,7 @@ _For those who read earlier editions. The date is the last edition in which the 
 - [Claude Code Best Practices](https://code.claude.com/docs/en/best-practices) - Anthropic, including why an agent needs a way to verify its own work.
 - [Prompt engineering overview](https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview) - Anthropic, overview.
 - [Prompt engineering best practices](https://platform.openai.com/docs/guides/prompt-engineering) - OpenAI, guide.
-- [Prompt Engineering Guide](https://www.promptingguide.ai) - DAIR‑AI, ongoing.
+- [Prompt Engineering Guide](https://www.promptingguide.ai) - DAIR‑AI, continuously updated.
 - [When "A Helpful Assistant" Is Not Really Helpful: Personas in System Prompts Do Not Improve Performances of Large Language Models](https://arxiv.org/abs/2311.10054) - a study on 2023-2024 models showing that roles in the system prompt do not improve answer quality.
 - [CAVEWOMAN: How Large Language Models Behave Under Linguistic Input and Output Compression](https://arxiv.org/abs/2606.24083) - a 2026 study of what is lost when the input text and the model's answers are compressed.
 

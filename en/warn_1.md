@@ -40,7 +40,7 @@ The tool may be raw and buggy. Combined with auto-approvals, this can lead to se
 - deploying a flawed product to the cloud with reputational or financial losses;
 - other scenarios where the result looks plausible but is wrong.
 
-Practical takeaway: everything you give such an agent access to can be ruined simply due to a bug.
+Practical takeaway: everything you give such an agent access to can be ruined simply because of a mistake.
 
 ### Why Running in a VM Doesn't Always Help
 
@@ -50,7 +50,7 @@ Between the extremes of "full autonomy" and "chatbot without hands" there is a s
 
 Separately: even in a well-isolated environment, **artifacts created by the agent can be compromised** (code, scripts, configs, IaC, containers, documents, etc.). Therefore, everything you take out of the isolated environment should be treated as untrusted and verified (change audits, scanning, reproducible builds, review of critical sections).
 
-If you give the agent full authority for real tasks without restricting its environment, there is a risk that everything will be botched in the worst-case scenario.
+If you give the agent authority for real tasks without restricting its environment, there is a risk that everything will be botched in the worst possible way.
 
 ---
 
