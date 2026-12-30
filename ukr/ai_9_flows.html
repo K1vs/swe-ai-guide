@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Три флоу software factory</title>
+<style>
+:root{color-scheme:light;--day:#fff;--ink:#1e1828;--soft:#625a73;--night:#1e1828;--steel:#332a45;--rim:#6f6389;--pale:#efeaf8;--mist:#b9afcd;--go:#f56200;--ok:#1ea583;--lit:#5fd9b8;--no:#ff4d77;
+--sign:Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",system-ui,sans-serif;--text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--night);color:var(--ink);font:16px/1.45 var(--text);overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px;border-radius:4px}
+/* --p - піксель, що росте разом зі схемою, --h - розмір тексту вступу */
+:root{--p:clamp(1px,min(.0694vw,.105vh),1.6px);--h:clamp(15px,.55vw + 1.04vh,27px);}
+main{height:100vh;height:100dvh;min-height:720px;display:grid;grid-template-rows:auto auto minmax(350px,1fr) auto;background:var(--day)}
+.pad{padding-inline:max(20px,3vw)}
+
+header{background:var(--day);padding-block:calc(14*var(--p)) 8px;display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,2.7fr);gap:12px 36px;align-items:center}
+h1{font:600 clamp(24px,1.85vw,calc(27*var(--p)))/1.05 var(--sign);margin:0}
+header p{margin:6px 0 0;color:var(--soft);font-size:15px;max-width:52ch}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tabs button{display:flex;flex-direction:column;text-align:left;padding:10px 13.5px 12px;border:1.5px solid #d6d0e2;border-radius:6px;min-height:64px;transition:background .2s,color .2s}
+.tabs button:hover{border-color:var(--ink)}
+.tabs button[aria-pressed=true]{border-color:var(--go);box-shadow:inset 0 0 0 2px var(--go)}
+.tabs b{display:block;font:600 calc(17*var(--p))/1.15 var(--sign)}
+.tabs small{display:block;font-size:calc(13*var(--p));color:var(--soft);margin:2px 0 9px}
+
+.dial{display:block;position:relative;height:6px;border-radius:3px;margin-top:auto;flex:none;background:linear-gradient(90deg,#fff,#b9afcd 45%,#1e1828);box-shadow:0 0 0 1px #8c82a0}
+.dial i{transition:left .9s;position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--go);border:2px solid #fff}
+
+.sub{background:var(--day);display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;padding-block:6px 10px;min-height:58px}
+.sub p{margin:0;font-size:calc(15*var(--p));line-height:1.35;flex:1 1 340px}
+.age{display:flex;align-items:center;gap:12px}
+.age>span{font:600 calc(15*var(--p))/1.1 var(--sign)}
+#age,.scen{display:flex;flex:none;border:2px solid var(--ink);border-radius:6px;overflow:hidden}
+#age button,.scen button{padding:3px 13px;min-height:calc(40*var(--p));font:600 calc(15*var(--p))/1.1 var(--sign);text-align:left;border-left:2px solid var(--ink)}
+#age button:first-child,.scen button:first-child{border-left:0}
+#age button:nth-child(1){background:#fff}#age button:nth-child(2){background:#ded7ea}#age button:nth-child(3){background:#b9afcd}
+#age button:hover:not(:disabled),.scen button:hover{background:#ffd9c2}
+#age button[aria-pressed=true],.scen button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--go)}
+#age button:focus-visible,.scen button:focus-visible{outline-offset:-4px;outline-color:var(--ink)}
+.age.off{opacity:.4}.age.off button{cursor:default}
+.scen:empty{display:none}
+
+.wide{overflow-x:auto;overflow-y:hidden;background:linear-gradient(var(--day) 0 20%,var(--night) 60%)}
+.clip{overflow:hidden;height:100%;min-width:1190px}
+#more{display:contents}#more button{grid-row:3;grid-column:1;z-index:1;width:72px;display:grid;place-items:center;pointer-events:none;--to:90deg;background:linear-gradient(var(--to),#fff,#fff0) 0 0/100% var(--cut,40%) no-repeat,linear-gradient(var(--to),#1e1828,#1e182800) 0 100%/100% calc(100% - var(--cut,40%)) no-repeat}#more button+button{justify-self:end;--to:270deg}#more button{align-items:start}#more svg{margin-top:calc(var(--cut,40%) - 16px);pointer-events:auto;width:36px;height:36px;padding:9px;border-radius:50%;margin-inline:-16px;background:#fff;box-shadow:0 0 0 1.5px var(--ink);fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+header{grid-row:1}.sub{grid-row:2}.wide{grid-row:3;grid-column:1}.panel{grid-row:4}
+#map{display:block;width:100%;height:100%;overflow:visible;font-family:var(--sign)}
+.edge path{fill:none;stroke:#9a90b0;stroke-linejoin:round}
+.belt{stroke-width:2;stroke-opacity:.5}
+.roll{display:none}
+.edge .tip{stroke-width:2;stroke-linecap:round;stroke-opacity:.6}
+.used .belt{stroke-width:6;stroke-opacity:.55}.used .tip{stroke-width:2.5;stroke-opacity:1}
+.now .belt{stroke:var(--go);stroke-width:13;stroke-opacity:.26}.now .tip{stroke:var(--go);stroke-width:4;stroke-opacity:1}
+.add .belt{stroke:var(--ok);stroke-width:13;stroke-opacity:.26}.add .tip{stroke:var(--ok);stroke-width:4;stroke-opacity:1}
+.now .roll,.add .roll{display:inline;stroke:var(--go);stroke-width:13;stroke-opacity:.75;stroke-dasharray:3 15}.add .roll{stroke:var(--ok)}
+.go .now .roll,.go .add .roll{animation:roll .5s linear infinite}.held .roll{animation-play-state:paused!important}
+@keyframes roll{to{stroke-dashoffset:-18}}
+.go .edge:not(.now):not(.add):not(.kept){opacity:.5}.kept .belt{stroke:var(--go);stroke-width:5;stroke-opacity:1}.kept .tip{stroke:var(--go);stroke-width:3.5;stroke-opacity:1}.node.kept .body,.node.day.kept .body{stroke:var(--go);stroke-width:2.5}.go .now:has(+.twin.now) .roll{animation:none}
+#way,#way2{fill:none;stroke-width:7;stroke-linejoin:round}#way{stroke:var(--go)}#way2{stroke:var(--ok)}
+.look{fill:none;stroke:var(--mist);stroke-width:1.5;stroke-dasharray:3 5}
+.lab{font-size:15.5px;fill:var(--mist)}.lab.d{fill:#4a4259}
+.node .body{fill:var(--steel);stroke:var(--rim);stroke-width:1.5}
+.node .sh{fill:#140f1c;stroke:none}
+.man .sh{display:none}.man .body{stroke-width:2}
+.av .bg{fill:#fff}.av .me{fill:var(--night)}.day .av .bg{fill:var(--ink)}.day .av .me{fill:#fff}.node.on .av .bg{fill:var(--go)}.node.on .av .me{fill:#fff}
+.cap{font-size:16.5px;font-weight:600;fill:#fff}
+.floor{stroke:var(--mist);stroke-width:2;fill:none}
+.slot rect{fill:none;stroke:#54496c;stroke-width:1;stroke-dasharray:3 4}
+.slot.full rect{fill:#453a5e;stroke:none}.slot text{font-size:15.5px;fill:#fff}
+.slot.new rect{fill:var(--ok)}.slot.new text{fill:var(--ink);font-weight:700}
+.slot.wait rect{fill:none;stroke:var(--lit);stroke-width:1.5;stroke-dasharray:7 4}.slot.wait text{fill:#bfeee0}
+.fresh .cap{fill:var(--lit)}
+.use .slot.full:not(.wait):not(.new) rect{fill:#5a4c79;stroke:var(--go);stroke-width:1.5;stroke-dasharray:none}.use .cap{fill:var(--go)}
+.gone .cap{fill:var(--go)}.gone .slot.full rect{fill:none;stroke:var(--go);stroke-width:1.5;stroke-dasharray:4 5}.gone .slot text{fill:var(--mist)}.gone .slot:not(.full){opacity:.5}
+.col circle{fill:#fff}.col .me{fill:var(--ink)}.col .me circle,.col.old .me circle{fill:var(--ink)}.col path{fill:none;stroke:var(--ok);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.col .wip{stroke:var(--go)}
+.col .say{fill:#fff;stroke:none}.col.old circle,.col.old .say{fill:#8a79b3}.col.old path:not(.say):not(.qm):not(.me path){opacity:.55}.col .qm{stroke:var(--ink);stroke-width:3.4}#age b,#age small{display:block;font-weight:600}#age small{font:500 calc(12.5*var(--p))/1.15 var(--text);color:#4a4259}#age [aria-pressed=true] small{color:var(--ink)}.slot .o{font-size:13.5px;font-weight:700;fill:var(--mist)}.slot.new .o{fill:var(--ink)}
+.dock{fill:#d5cde4}.dockt{font-size:18px;font-weight:600;fill:var(--ink)}.risk{fill:none;stroke:#c2275a;stroke-width:2;stroke-dasharray:7 6}.risky{fill:#a11746;font-weight:600}
+.zone{font-size:15.5px;text-anchor:end}
+.node text{fill:#fff;font-size:18px;font-weight:600}
+.node .s{fill:var(--mist);font-size:15.5px;font-weight:400}
+.node .ic{fill:none;stroke:var(--mist);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.node.day .body{fill:#fff;stroke:var(--ink)}.node.day .sh{fill:#d9d3e6;stroke:none}
+.node.day text{fill:var(--ink)}.node.day .s{fill:var(--soft)}.node.day .ic{stroke:var(--ink)}
+.node.on .body{stroke:var(--go);stroke-width:4;animation:hit .5s ease-out}@keyframes hit{from{stroke-width:14}}
+.node.src .body{stroke:var(--go);stroke-width:2.5;stroke-dasharray:6 5}
+.node.on .ic{stroke:var(--go)}.node.gave:not(.day):not(.wait):not(.kept) .body{stroke:#fff;stroke-width:2.2}.node.gave:not(.day):not(.wait) .ic{stroke:#fff}
+.box{fill:#2a2139;stroke:var(--mist);stroke-width:2;stroke-dasharray:9 7}
+.wall{stroke:var(--mist);stroke-width:5}
+.badge circle{stroke:var(--night);stroke-width:3}.badge path{fill:none;stroke:var(--night);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#tok rect{fill:var(--go);stroke:#fff;stroke-width:2}
+#tok2 rect{fill:var(--ok);stroke:#fff;stroke-width:2}
+#tok3 rect{fill:#fff;stroke:var(--go);stroke-width:3}.pass .about b{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--go)}
+#tok text,#tok2 text,#tok3 text{fill:var(--ink);font-size:16px;font-weight:700;text-anchor:middle}
+
+.panel{background:var(--night);color:#fff;padding-block:12px 18px;border-top:1px solid #3b3150}
+.read{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:16px 40px;min-height:calc(136*var(--p));align-items:start}
+.who{font:600 calc(14*var(--p))/1 var(--sign);display:flex;align-items:center;gap:8px;color:var(--mist)}
+.who::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--mist)}
+.who.human{color:#fff}.who.human::before{background:#fff;border-color:#fff}
+h2{font:600 clamp(20px,1.7vw,calc(25*var(--p)))/1.15 var(--sign);margin:7px 0 4px}
+#txt{margin:0;text-wrap:pretty;font-size:calc(16*var(--p));color:var(--pale);max-width:88ch}
+.jump{color:var(--go);text-decoration:underline;text-underline-offset:3px}.jump+.jump{margin-left:12px}
+.pass{display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:4px;font:600 calc(14*var(--p))/1.3 var(--sign);color:var(--pale);min-height:calc(20*var(--p))}
+.pass b{background:var(--go);color:var(--ink);border-radius:3px;padding:2px 8px;margin-right:7px}.pass .gain b{background:var(--ok)}
+dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}
+dt{font-size:calc(13*var(--p));color:var(--mist)}dd{margin:1px 0 0;font:600 calc(16*var(--p))/1.2 var(--sign)}
+dd.new{animation:new 1.6s ease-out}@keyframes new{0%,45%{color:var(--go)}}
+
+.line{display:flex;gap:3px;margin-top:8px}
+.line button{flex:1;height:30px;display:grid;align-items:center}
+.line i{display:block;height:8px;border-radius:2px;background:#4b4061;overflow:hidden;position:relative;transition:height .15s}
+.line .human i{background:#fff}
+.line button:hover i{height:14px}
+.line [aria-current] i{height:14px;margin-inline:3px;outline:2px solid var(--go);outline-offset:1px}
+.line u{position:absolute;inset:0 auto 0 0;width:0;background:var(--go)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:4px}.main4,.rest{display:contents}
+.ctl button{min-width:44px;height:calc(44*var(--p));border-radius:6px;border:1.5px solid var(--rim);display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;font:600 calc(15*var(--p))/1 var(--sign)}
+.ctl button:hover{border-color:#fff}
+.ctl button:disabled{opacity:.35;cursor:default;border-color:var(--rim)}
+.ctl svg{width:18px;height:18px;fill:currentColor;flex:none}
+#play{background:var(--go);border-color:var(--go);color:var(--ink);min-width:calc(136*var(--p))}
+.ctl [aria-pressed=true]{border-color:var(--go);box-shadow:inset 0 0 0 1.5px var(--go)}.spd [aria-pressed=true]{position:relative}
+.spd{display:flex}.spd button{border-radius:0;margin-left:-1.5px}.spd button:first-child{border-radius:6px 0 0 6px;margin:0}.spd button:last-child{border-radius:0 6px 6px 0}
+#num{font:600 calc(15*var(--p))/1.15 var(--sign);font-variant-numeric:tabular-nums;color:var(--mist);margin-left:4px;min-width:10.6em;white-space:nowrap}
+.keys{flex:1 1 0;text-align:right;font-size:calc(13*var(--p));line-height:1.35;color:var(--mist)}
+
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+dialog{border:0;border-radius:10px;padding:0 26px;max-width:min(880px,calc(100vw - 24px));max-height:calc(100dvh - 32px);color:var(--ink);background:#fff}
+dialog::backdrop{background:rgba(20,15,28,.72)}
+[hidden]{display:none!important}
+header{align-items:stretch}.top p{margin-top:3px;font-size:calc(14*var(--p));line-height:1.35}.top{position:relative;display:flex;flex-direction:column;justify-content:center;border:1.5px solid #d6d0e2;border-radius:6px;padding:10px 13.5px;transition:background .2s,color .2s}.top:hover{border-color:var(--ink)}
+.top button{text-align:left}.top button::after{content:"";position:absolute;inset:0;border-radius:5px}.top button:focus-visible{outline:0}.top button:focus-visible::after{outline:3px solid var(--go);outline-offset:2px}
+.home .top{border-color:transparent;padding-block:0;cursor:default}.toin{color:var(--ink);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.home .toin,main:not(.home) .one{display:none}.top:hover .toin{text-decoration-thickness:2px}
+main:not(.home) #home,.home .sub,.home .wide,.home .panel{display:none}
+main.home{height:auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+#home{flex:1;display:flex;flex-direction:column;background:var(--day);font-size:var(--h);line-height:1.45}#home p{margin:0}#home a{color:inherit;text-underline-offset:3px}#home a:hover,.end a:hover{text-decoration-thickness:2px}#home h2{margin:0 0 5px;font:600 1.14em/1.2 var(--sign)}#home h3{font:600 1.14em/1.2 var(--sign);margin:0 0 5px}
+.what,.why{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,2.7fr);gap:14px 36px}.what>div:first-child,.why>div:first-child{padding-left:15px}
+.what{padding-block:4px 0}.what>div:first-child{padding-top:16px}.why{padding-block:clamp(14px,2.5vh,48px) clamp(8px,1.7vh,26px)}
+.pickf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.pickf>div{padding:11px 15px 12px;border-radius:6px;background:#efeaf8;cursor:pointer}.pickf>div:hover{box-shadow:0 0 0 2.5px var(--go)}.pickf>div:nth-child(2){background:var(--night);color:#fff}.pickf>div:nth-child(3){background:#51466a;color:#fff}
+.pickf>div{display:flex;flex-direction:column}.pickf p{margin-bottom:18px!important}.pickf button{align-self:start;margin-top:auto;min-height:44px;padding:0 13px;border:1.5px solid;border-radius:6px;font:600 max(14px,.86em)/1 var(--sign)}.pickf small,.pickf .dial{display:none}.pickf b{display:none;font:600 1.14em/1.2 var(--sign);margin-bottom:5px}
+.two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.two>div{padding-inline:15px}.two>div:first-child{grid-column:span 2}
+.begin{display:flex;flex-wrap:wrap;gap:10px;position:sticky;bottom:0;padding-block:8px 12px;background:var(--day)}.begin button{border:1.5px solid var(--ink);border-radius:6px;min-height:44px;padding:0 16px;font:600 max(15px,.86em)/1 var(--sign)}.begin button:hover{box-shadow:0 0 0 1.5px var(--ink)}#back{background:var(--ink);color:#fff}
+.path .lab{fill:var(--mist)}.path.cur .lab{fill:#fff;font-weight:700}.path .solo{fill:none;stroke:var(--ok);stroke-width:4}.path .try{fill:#5a4c79;stroke:var(--mist);stroke-width:1.5}.path .half{fill:#5a4c79;stroke:var(--ok);stroke-width:2.5}.path .base{stroke:var(--mist);stroke-width:2}.path .stub{fill:none;stroke:var(--mist);stroke-width:2}.path .got{fill:var(--ok)}.path .tick{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.path .got+.tick{stroke:var(--ink);stroke-width:2.6}.path .say{fill:#fff}.path .qm{fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round}
+.age.off{opacity:1;color:#7a68a6}.age.off #age{border-color:#c3b7dc}.age.off #age button{color:#7a68a6;border-color:#c3b7dc;background:#fff}.age.off #age small{color:#7a68a6}
+.pair .self{transition:transform .7s cubic-bezier(.6,0,.2,1)}.pair .role{opacity:0;transition:opacity .3s}.pair .role.off{opacity:1}.man .body,.man .bg,.man text{transition:fill .4s,stroke .4s}.node.idle .body{stroke:#a695cc}.node.idle .ic{stroke:#7a68a6}.node.idle .sh{fill:#ebe6f4}.node.idle .av .bg{fill:#9c8ac4}.node.idle text{fill:#5d4b8a}.pair:not(.idle) .s.now,.pair.free .s.now{fill:var(--ink)}.track{fill:none;stroke:#cfc7de;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:.1 9}.node.wait .body{stroke-dasharray:4 5}.node.wait .ic{opacity:.45}@media(prefers-reduced-motion:reduce){.pair *{transition:none!important}}
+.edge.fed .belt{stroke:var(--ok);stroke-width:7;stroke-opacity:1}.begin.over{box-shadow:0 -1px 0 #cfc7de}.begin.over::before{content:"";position:absolute;inset:auto 0 calc(100% + 1px);height:28px;background:linear-gradient(#fff0,#fff);pointer-events:none}
+.col .moved{stroke:var(--mist)}.use.pick .slot.full:not(.hit) rect{fill:#453a5e;stroke:none}.use .slot.new.ran rect{stroke:var(--go);stroke-width:2.5;stroke-dasharray:none}.use .slot.full.hit.bad rect{stroke:#ff4d77;stroke-width:3.5}.use .slot.full.hit.doubt rect{stroke:#ffd34d;stroke-width:2.5}dialog h2{margin:0;font-size:24px}.bar{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0 -26px 12px;padding:14px 26px 10px;background:#fff;border-bottom:1px solid #e2dcec}#shutx{border:1.5px solid var(--ink);border-radius:6px;min-height:36px;padding:0 14px;font:600 15px/1 var(--sign);white-space:nowrap}dialog::after{content:"";display:block;position:sticky;bottom:0;height:34px;background:linear-gradient(#fff0,#fff 85%);pointer-events:none}dialog h2:focus-visible{outline:0}.node.out .body{fill:#1e1828;stroke:var(--go);stroke-dasharray:4 5}.node.out text{fill:var(--mist)}.node.out .ic{opacity:.5}.node.out .sh{display:none}
+.lead{margin:0 0 16px;padding:10px 14px;border-radius:6px;background:var(--pale);font-size:15px;line-height:1.45}.line i{background:#7565a0}.ctl button[aria-disabled=true]{color:#8c7db0;border-color:#4d4168;cursor:default}
+dialog h3{font:600 17px/1.2 var(--sign);margin:0 0 8px}
+.key{columns:2;column-gap:36px;font-size:15px;line-height:1.4}.key section{break-inside:avoid;padding-bottom:24px}
+.key ul{list-style:none;margin:0;padding:0;display:grid;gap:11px}.key li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start}
+.key .row{display:flex;flex-wrap:wrap;gap:4px 18px}.key .row span{white-space:nowrap}.key .row span:last-child{white-space:normal}.key svg.in{width:18px;height:18px;vertical-align:-4px;margin-right:6px}.key .terms li{display:block}.key .words{column-span:all}.key .words ul{display:block;columns:2;column-gap:36px}.key .words li{break-inside:avoid;padding-bottom:11px}.key svg{width:34px;height:22px}
+.end{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-top:0;font-size:15px}
+.end a{color:var(--ink)}#shut{background:var(--ink);color:#fff;border-radius:6px;min-height:44px;padding:0 20px;font:600 15px/1 var(--sign)}
+/* Екрани: низькі, вужчі, планшет, телефон. Стоять після загальних правил, інакше ті їх перекриють */
+@media(min-width:1001px) and (max-height:800px){main{min-height:600px}header{padding-block:10px 6px}h1{font-size:23px}main:not(.home) .tag{display:none}main:not(.home) .top{padding-block:7px}.tabs button{padding:6px 13.5px 9px;min-height:0}.tabs b{font-size:16px}.tabs small{margin-bottom:7px}.sub{padding-block:0 5px;min-height:46px}#age button,.scen button{min-height:36px}.panel{padding-block:10px 12px}.read{min-height:118px}#ttl{font-size:20px}.pass{margin-top:5px;font-size:13px;column-gap:14px}.sub p{font-size:14px}.line{margin-top:2px}.ctl button{height:40px}}
+@media(min-width:1001px) and (max-height:700px){header{padding-block:8px 6px}main:not(.home) .top{padding-block:0}main:not(.home) .top p,main:not(.home) .tabs small{display:none}main:not(.home) .tabs b{margin-bottom:8px}main:not(.home) #top::before{content:"← "}main:not(.home) h1{font-size:21px}.sub{padding-bottom:4px;min-height:40px}#age button,.scen button{min-height:32px}.panel{padding-block:8px 10px}.line{margin-top:0}.line button{height:24px}.ctl{margin-top:2px}.ctl button{height:36px}}
+@media(min-width:1001px) and (max-height:700px){main #home{line-height:1.34}#home .why{padding-top:16px}}
+@media(min-width:1280px) and (max-height:800px){#cap{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:16px}#ttl{margin:0}.who{order:1}.pass,#txt{order:2;width:100%}}
+@media(min-width:1001px) and (max-width:1339px) and (max-height:800px){.read{min-height:128px}}
+@media(min-width:1340px) and (max-height:700px){.read{min-height:104px}}
+@media(min-width:1700px) and (min-height:860px){#txt{font-size:max(19px,calc(18.5*var(--p)))}.pass{font-size:max(16px,calc(15.5*var(--p)))}.who{font-size:max(15.5px,calc(15*var(--p)))}dt{font-size:max(14.5px,calc(14.5*var(--p)))}dd{font-size:max(17.5px,calc(17.5*var(--p)))}}
+@media(min-width:1340px){.age{flex:0 0 calc((100% - 36px)/3.7 + 12px)}}
+@media(max-width:1719px){.age>span{position:absolute;clip-path:inset(50%)}}
+@media(max-width:1279px){.keys{display:none}#cap{display:flex;flex-direction:column;align-items:flex-start}#txt{order:1}.pass{order:2;margin:8px 0 0}}
+@media(max-width:1000px){.read{grid-template-columns:1fr;gap:14px;min-height:200px;align-content:space-between}dl{grid-template-columns:repeat(4,minmax(0,1fr))}header{grid-template-columns:1fr}header p{max-width:none}.ctl button{padding-inline:10px}#prev span,#next span{display:none}#num{min-width:6.4em}#num span{display:block}}
+@media(max-width:720px){main{height:auto;min-height:100dvh;display:flex;flex-direction:column;background:var(--night)}header{order:1}.sub{order:2;gap:10px;padding-bottom:12px}.sub p{flex-basis:100%}.age,#age,.scen{width:100%}.age.off,.sub p{display:none}#note2{display:block!important;order:6;margin:0;padding:12px 16px 0;border-top:1px solid #3b3150;color:var(--mist);font-size:15px;line-height:1.4}.main4::before{content:"";position:absolute;inset:auto 0 calc(100% + 1px);height:12px;background:linear-gradient(#1e182800,#1e1828);pointer-events:none}#age button,.scen button{flex:1}.panel,.read,.ctl,.rest{display:contents}.wide{order:3;height:376px;flex:none}#more{order:3;display:flex;justify-content:space-between;flex:none;height:376px;margin-top:-376px;pointer-events:none}#more button+button{margin-left:auto}#cap{order:4;padding:9px 16px 4px;color:#fff}#ttl{order:-1;font-size:18.5px;margin:0 0 7px}.line{order:5;margin:6px 0 0;padding-inline:16px;gap:2px}.line button{height:36px}dl{order:6;padding:12px 16px 16px;color:#fff;grid-template-columns:1fr 1fr}.rest{display:flex;flex-wrap:wrap;gap:8px;order:7;padding:0 16px 16px}.main4{order:8;display:flex;align-items:center;gap:8px;position:sticky;bottom:0;z-index:2;padding:8px 16px;background:var(--night);border-top:1px solid #3b3150;margin-top:auto}header p{display:none}.tabs{gap:6px}.tabs button{padding:8px 9px 11px}.tabs b{font-size:15px;margin-bottom:8px}.tabs small{display:none}.pad{padding-inline:16px}.key,.key .words ul{columns:1}#play{min-width:128px}}
+@media(max-width:480px){.tabs b{font-size:13px}.tabs button{position:relative}.nn{position:absolute;left:8px;bottom:5px;font-size:12px;line-height:1.2;opacity:.75}.tabs button{min-height:0;padding:7px 7px 9px}.tabs b{margin-bottom:7px}.tabs .dial{margin-left:15px}
+main:not(.home) header{padding-block:8px 6px;gap:8px}main:not(.home) .top{padding-block:4px}.sub{gap:6px;padding-block:0 2px}#age button,.scen button{min-height:40px}#cap{padding-top:5px}#ttl{margin-bottom:4px}#txt{line-height:1.4}.main4{padding-block:6px}}
+@media(min-width:1001px) and (max-height:730px){#home{line-height:1.38}.pickf>div{padding-block:5px 6px}.pickf p{margin-bottom:9px!important}.pickf button{min-height:36px}.begin button{min-height:36px}.what>div:first-child{padding-top:8px}.why{padding-block:18px 3px}.begin{padding-block:5px 4px}}
+@media(min-width:1001px){.home .tabs b{font-size:calc(1.14*var(--h))}.home .tabs small{font-size:max(13px,calc(.78*var(--h)))}.home .top p{font-size:max(13px,calc(.86*var(--h)))}.home header{padding-bottom:0}.home .tabs button{border-radius:6px 6px 0 0;border-bottom:0}.home .what{padding-top:0}.home .pickf>div{border-radius:0 0 6px 6px}}
+@media(min-width:1251px) and (max-width:1340px){:root{--h:clamp(15px,.55vw + .96vh,20px)}}
+@media(max-width:1250px){:root{--h:clamp(15px,.55vw + .88vh,20px)}}
+@media(max-width:1000px){:root{--h:15px}.two{display:contents}.two>div:first-child{grid-column:auto}.why{gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}.why div div,.why>div:first-child{padding:0 15px}.what{grid-template-columns:1fr}.what>div:first-child{padding-right:15px}.pickf b,.pickf small,.pickf .dial{display:block}.pickf b{margin-bottom:1px}.pickf small{font-size:13px;opacity:.85}.pickf .dial{margin:8px 0 12px}.home .tabs{display:none}.scen{order:1}.age{order:2}.sub p{order:3;flex-basis:100%}}
+@media(max-width:720px){:root{--h:16px}.what,.why,.pickf{grid-template-columns:1fr;gap:16px}.what>div:first-child,.why>div:first-child,.why div div{padding-inline:0}.pickf{gap:10px}#home{order:2}.top{min-height:44px}.begin{display:contents}.begin button{margin:4px 16px 12px;background:var(--day)}#back{background:var(--ink);position:sticky;bottom:12px;box-shadow:0 0 0 12px var(--day),0 -13px 0 0 #cfc7de}.pickf button{align-self:stretch;margin-top:4px}.home .top{padding-inline:0}.home header .top p{display:block}main:not(.home) #top::before{content:"← "}}
+@media(min-width:721px){.begin{padding-left:calc(max(20px,3vw) + 15px)}}
+@media(max-width:374px){.tabs{grid-template-columns:1fr auto 1fr;gap:5px}.tabs button{padding-inline:5px}.tabs b{font-size:12px}}
+@page{size:landscape;margin:8mm}
+@media print{#more{display:none!important}main:not(.home){display:block}main:not(.home) .top{padding-block:4px}.sub{flex-wrap:nowrap}.sub p{flex-basis:0}.scen button[aria-pressed=false]{display:none}.scen button{border-left:0}.read{gap:8px 40px}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}main,main.home{height:auto;min-height:0}.clip{min-width:0;height:auto}.wide{overflow:visible;height:auto!important}.clip svg{height:auto}.ctl,.line,.begin,.pickf button,.toin{display:none!important}html,body{background:#fff!important}.pickf>div,.why,.wide{break-inside:avoid}#home,.home .what{display:block}.pickf b{display:block!important}.why,.pickf{margin-top:12px}.panel,.read,#cap{min-height:0}.panel{padding-block:8px}}
+</style>
+</head>
+<body>
+<main class="home">
+  <header class="pad">
+    <div class="top">
+      <h1><button id="top">Три флоу software factory</button></h1>
+      <p><span class="tag">Що темніший флоу, то менше людської уваги дістається реалізації.</span> <span class="one">Фабрика одна, флоу різні.</span><span class="toin">← До вступу</span></p>
+    </div>
+    <div class="tabs" id="tabs" role="group" aria-label="Флоу"></div>
+  </header>
+  <section id="home" aria-labelledby="introt">
+    <div class="what pad">
+      <div><h2 id="introt">Що таке software factory</h2><p>Це процес, у якому агенти ШІ, перевірки й люди доводять задачу до потрібного результату, найчастіше до готової зміни в коді, і так раз за разом. Мета фабрики - зняти з людей рутину, щоб вони займались суттєвою складністю задачі. Агент - це модель ШІ з інструментами, яка сама виконує кроки: читає, запускає програми, пише код. Усе навколо моделі, від інструментів до перевірок, називають харнесом: фабрика - це і є розвинутий харнес. <a href="ai_9.md">Схема ілюструє статтю 9 цього гайду</a>.</p></div>
+      <div class="pickf">
+    <div><b>1. Звичайна розробка</b><p>Повноцінна зміна, завжди з рев'ю. Часто спершу кілька спайків (проб), щоб зрозуміти, як має бути, і задати критерії. Робочий варіант мержать, якщо він некритичний, простий чи вже зрозумілий людям. Інакше для збереження розуміння рекомендую будувати за ним наново: блоки визначає людина, код пише агент. Без цього росте борг розуміння: код працює, але люди вже не уявляють, як саме. А з боргом росте й шанс пропустити серйозну помилку в цій чи наступній зміні.</p><button>Дивитись флоу&nbsp;1 →</button></div>
+    <div><b>2. Прототипування</b><p>Ідея ще сира, і її треба спробувати. Агент читає специфікацію, але може від неї відхилитись, а швидкі перевірки відсіюють явні промахи. Часто після спроби ідею відкидають, і це теж корисний результат. Якщо ж вона спрацювала, автор прототипу передає її розробникові у флоу&nbsp;1 разом із прототипом і записами про те, навіщо була кожна зміна. Там усе будують заново: прототип показує, що саме має робити система, а не як її будувати.</p><button>Дивитись флоу&nbsp;2 →</button></div>
+    <div><b>3. Мейнтенанс</b><p>Тривіальна зміна: напис, простий баг. Її просить команда або підказують звернення й логи. У них бувають шкідливі інструкції, тож такий тікет складає один агент, завжди перевіряє продукт-мейнтейнер, а код пише інший. Готовий текст приймає мейнтейнер, код - інженер. Зняти можна лише перегляд деяких готових змін, якщо дозволять комплаєнс і статистика апрувів. Головне - помітити нетривіальне: тоді інженер дає вказівки, віддає тікет у флоу&nbsp;1 чи відхиляє.</p><button>Дивитись флоу&nbsp;3 →</button></div>
+  </div>
+    </div>
+    <div class="why pad">
+      <div><h3>Світле й темне</h3><p>Що темніше, то менше людської уваги дістається реалізації: на світлому краї будову визначає людина, на темному код не читає ніхто. Темнота залежить від ціни помилки й надійності перевірок. Прототип темний, бо в продукт не йде, тож помилка дешева.</p></div>
+      <div class="two"><div><h3>Як фабрика дорослішає</h3><p>Фабрика вчиться з першої ж задачі: з відповіді чи зауваження людини агент готує запис у специфікацію, перевірку чи обидва, а діють вони лише після згоди людини. У флоу&nbsp;1&nbsp;і&nbsp;3 це видно на трьох схожих задачах: про відоме питає рідше, знайомі вади усуває сама, а у флоу&nbsp;3 ще й раніше помічає складне. Нову проблему агент може й не помітити, тож без перегляду людиною в продукт можуть іти лише зміни з флоу&nbsp;3 за складеним людьми списком: помилка дешева, комплаєнс і статистика апрувів дозволяють.</p></div>
+      <div><h3>Чого чекати</h3><p>За Бруксом, складність буває випадкова, від інструментів і процесів, і суттєва, із самої задачі. Де багато першої, фабрика може дати дуже багато. Де переважає друга, виграш може бути скромнішим.</p></div></div>
+    </div>
+    <div class="begin pad"><button id="how2">Як читати схему</button><button id="back" hidden></button></div>
+  </section>
+  <div class="sub pad"><div class="age" id="ageb"><span id="agel">Три схожі задачі</span><div id="age" role="group" aria-labelledby="agel"></div></div><p id="note"></p><div class="scen" id="scen" role="group" aria-label="Сценарій"></div></div>
+  <div class="wide" id="wide"><div class="clip pad">
+    <svg id="map" viewBox="18 -10 1432 456" role="img" aria-label="Схема флоу">
+      <defs><linearGradient id="spill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a58ee0" stop-opacity=".3"/><stop offset="1" stop-color="#a58ee0" stop-opacity="0"/></linearGradient><clipPath id="face"><circle r="23"/></clipPath><clipPath id="pip"><circle r="20"/></clipPath></defs>
+      <rect x="-3000" y="-3000" width="7000" height="6000" fill="#fff"/>
+      <g transform="translate(0,146)"><rect x="-3000" y="0" width="7000" height="4000" fill="#1e1828"/><rect x="-3000" y="0" width="7000" height="60" fill="url(#spill)"/><text class="zone" x="1450" y="-7" fill="#4a4259">люди</text><text class="zone" x="1450" y="20" fill="#efeaf8">агенти</text></g>
+      <g id="belts"></g>
+      <path id="way"/><path id="way2"/>
+      <g id="scene"></g>
+      <g id="tok3" style="display:none"><rect rx="5" height="32" y="-16"/><text y="5"></text></g>
+      <g id="tok2" style="display:none"><rect rx="5" height="32" y="-16"/><text y="5"></text></g>
+      <g id="tok"><rect rx="5" height="32" y="-16"/><text y="5"></text></g>
+    </svg>
+  </div></div>
+  <div id="more" aria-hidden="true"><button tabindex="-1" hidden><svg viewBox="0 0 18 18"><path d="M11.500 3L5.500 9l6 6"/></svg></button><button tabindex="-1" hidden><svg viewBox="0 0 18 18"><path d="M6.500 3l6 6-6 6"/></svg></button></div>
+  <section class="panel pad" aria-label="Поточний крок">
+    <div class="read">
+      <div id="cap" aria-live="polite"><span class="who" id="who"></span><h2 id="ttl"></h2><div class="pass" id="pass"></div><p id="txt"></p></div>
+      <p id="note2" hidden></p><dl id="rows"></dl>
+    </div>
+    <div class="line" id="line"></div>
+    <div class="ctl"><div class="main4">
+      <button id="play"></button>
+      <button id="prev" aria-label="Назад, крок назад"><svg viewBox="0 0 18 18"><path d="M12.5 2v14L4 9z"/></svg><span>Назад</span></button>
+      <button id="next" aria-label="Далі, крок уперед"><span>Далі</span><svg viewBox="0 0 18 18"><path d="M5.5 2v14L14 9z"/></svg></button>
+      <span id="num"></span></div><div class="rest">
+      <div class="spd" id="spd" role="group" aria-label="Швидкість автоплею"></div>
+      <button id="all" aria-pressed="false">Усе поспіль</button>
+      <button id="how" aria-haspopup="dialog">Як читати схему</button>
+      <span class="keys">Пробіл - пауза, стрілки - кроки, 1-3 - флоу,<br>4-6 - задачі. Приклади й числа умовні.</span></div>
+    </div>
+  </section>
+</main>
+<dialog id="help" aria-labelledby="helpt">
+  <div class="bar"><h2 id="helpt" tabindex="-1" autofocus>Як читати схему</h2><button id="shutx">Закрити <span aria-hidden="true">✕</span></button></div>
+  <p class="lead"><b>Картка</b> - помаранчева позначка з назвою того, що передають: вона їде вздовж стрілки. <b>Полиця</b> - стовпчик записів під блоком. <b>N</b> - стабільна основа системи, <b>K</b> - зміна до неї, <b>K′</b> - пробний варіант цієї зміни. Докладніше про них - нижче. Схема веде одну задачу, а справжня фабрика - багато одночасно.</p>
+  <div class="key">
+    <section><h3>Рух</h3><ul>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M1 11H29M23 5l7 6-7 6" fill="none" stroke="#f56200" stroke-width="5" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/></svg><span>цим шляхом зараз їде картка. У флоу 2 помаранчевим позначено й розмову про прототип</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M1 11H29M23 5l7 6-7 6" fill="none" stroke="#1ea583" stroke-width="5" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/></svg><span>новий або доповнений запис: у специфікацію, у перевірки або в «Тимчасове для цієї зміни», а у флоу 2 - у журнал намірів</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><rect x="2" y="4" width="30" height="14" rx="3" fill="#fff" stroke="#f56200" stroke-width="2.5"/></svg><span>сюди картка прийшла. У флоу 2 так обведено й предмет розмови, тобто прототип із журналом намірів: він лишається перед людьми до кінця розмови й передачі</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><circle cx="8" cy="11" r="7.500" fill="#1e1828"/><circle cx="8" cy="9" r="2.700" fill="#fff"/><path d="M3.200 16.500a4.900 4.200 0 0 1 9.600 0z" fill="#fff"/><rect x="17" y="2" width="17" height="18" rx="3" fill="#1e1828"/><rect x="20" y="6.500" width="11" height="9" rx="1.500" fill="#352b4a" stroke="#fff" stroke-width="1.600"/></svg><span>чорна людина або темний блок у білій рамці теж діють на цьому кроці: передають картку чи запис або, як автор прототипу, запрошують інших</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M1 11H29M23 5l7 6-7 6" fill="none" stroke="#8c82a0" stroke-width="4" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/></svg><span>цим шляхом поточна задача вже пройшла</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M1 11H29M23 5l7 6-7 6" fill="none" stroke="#8c82a0" stroke-width="1.5" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/></svg><span>цим шляхом поточна задача ще не йшла</span></li></ul></section>
+    <section><h3>Верифікатори</h3><ul>
+      <li><svg viewBox="-17 -16 34 32" aria-hidden="true"><circle r="14" fill="#1ea583"/><path d="M-5 0l4 4 7-8" fill="none" stroke="#1e1828" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>перевірки пройдено, важливих прогалин у них не видно: на помічені раніше вже є перевірка чи погоджений запис у специфікації або цю частину зміни переглянула людина. Окремий блок перевіряють лише за тією частиною перевірок і критеріїв, яка його стосується, а за всіма критеріями задачі - вже готовий N+K. Для N+K′, який стане референсом, досить самих перевірок: його не мержать, а беруть за зразок. У флоу 2 це означає лише, що явного промаху не видно. Нової вади перевірки можуть і не помітити</span></li>
+      <li><svg viewBox="-17 -16 34 32" aria-hidden="true"><circle r="14" fill="#ff4d77"/><path d="M-4.5-4.5l9 9M4.5-4.5l-9 9" fill="none" stroke="#1e1828" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>перевірки знайшли ваду. Перевірку, яка її знайшла, обведено червоним</span></li>
+      <li><svg viewBox="-17 -16 34 32" aria-hidden="true"><circle r="14" fill="#ff4d77"/><path d="M-4.5-4.5l9 9M4.5-4.5l-9 9" fill="none" stroke="#1e1828" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>у флоу 2, на межі ізольованого середовища: код прототипу в продукт не йде</span></li>
+      <li><svg viewBox="-17 -16 34 32" aria-hidden="true"><circle r="14" fill="#ffd34d"/><path d="M-4-3.5c0-5 8-5 8 0 0 3-4 2.5-4 6M0 7v.1" fill="none" stroke="#1e1828" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>перевірки зелені, але вже відомо, що чогось важливого вони не бачать: потрібної перевірки чи запису немає або вони ще чекають на згоду. Тож вирішує людина. Такий знак є лише на схемі: справжні тести про свої прогалини не повідомляють. У флоу 2 він означає, що ШІ-оцінка вагається (її обведено жовтим), тож версію показують авторові</span></li></ul></section>
+    <section><h3>Перевірки і специфікація</h3><ul>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><rect x="2" y="4" width="30" height="14" rx="3" fill="#1e1828" stroke="#5fe0bd" stroke-width="2" stroke-dasharray="5 3"/></svg><span>запис від агента: чекає на згоду людини і ще не діє</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><rect x="2" y="4" width="30" height="14" rx="3" fill="#1ea583"/></svg><span>щойно додано, доповнено або підтверджено. У специфікації й перевірках запис починає діяти лише за згодою людини, і далі агент сам його не змінює. Для тимчасових записів і журналу намірів згода не потрібна</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><rect x="2" y="4" width="30" height="14" rx="3" fill="#453a5e"/></svg><span>запис діє. Цифра - з якої задачі цей запис. Показано лише частину записів, лічильник рахує ті з показаних, що вже діють. Щоб накопичення було видно, кожен приклад починається з майже порожніх полиць</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><rect x="2" y="4" width="30" height="14" rx="3" fill="#5a4c79" stroke="#f56200" stroke-width="2.5"/></svg><span>працює на цьому кроці</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><rect x="2" y="4" width="30" height="14" rx="3" fill="#1e1828" stroke="#f56200" stroke-width="2" stroke-dasharray="4 3"/></svg><span>прибрано: тимчасові записи лишились тільки в git, а у флоу 2 вимкнено сам прототип</span></li></ul></section>
+    <section><h3>Люди, питання й повернення</h3><ul>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="3" width="32" height="16" rx="8" fill="#fff" stroke="#1e1828" stroke-width="1.5"/><circle cx="10" cy="11" r="5" fill="#1e1828"/></svg><span>широка фігура - одна людина: значок пересувається до того, що вона робить зараз, а стрілки в усіх її справ спільні</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><circle cx="17" cy="11" r="10" fill="#9c8ac4"/><circle cx="17" cy="8.500" r="3.600" fill="#fff"/><path d="M10.500 18.200a6.600 5.600 0 0 1 13 0" fill="#fff"/></svg><span>бузкове - ця людина чи цей блок на цьому кроці участі не бере</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><rect width="34" height="22" rx="3" fill="#1e1828"/><circle cx="17" cy="11" r="8.500" fill="#fff"/><circle cx="17" cy="8.800" r="3" fill="#1e1828"/><path d="M11.600 17a5.500 4.600 0 0 1 10.800 0a8.500 8.500 0 0 1-10.800 0z" fill="#1e1828"/></svg><span>людина повернула зміну чи окремий блок або відмовилась від готової зміни. Згоду на записи й вибір референсу не рахують, повернення від верифікаторів - теж</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><rect width="34" height="22" rx="3" fill="#1e1828"/><path d="M9 2.500H25V16H18L14 19.500V16H9Z" fill="#fff"/><path d="M14 7.300c0-3.500 6-3.500 6 0 0 2.200-3 1.800-3 3.900M17 13.600v.1" fill="none" stroke="#1e1828" stroke-width="2" stroke-linecap="round"/></svg><span>агент спитав людину</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><rect width="34" height="22" rx="3" fill="#1e1828"/><path d="M9 2.500H25V16H18L14 19.500V16H9Z" fill="#fff"/><path d="M17 5.200v4.800M17 13.300v.1" fill="none" stroke="#1e1828" stroke-width="2.4" stroke-linecap="round"/></svg><span>агент зупинився сам і назвав причину. У лічильнику це теж питання</span></li>
+      <li class="row"><span><svg class="in" viewBox="-9 -9 18 18" aria-hidden="true"><path d="M-6 0l4 4 7-8" fill="none" stroke="#1ea583" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>завершено</span><span><svg class="in" viewBox="-9 -9 18 18" aria-hidden="true"><path d="M-7 0H6M1-5l5 5-5 5" fill="none" stroke="#7a68a6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>передано у флоу 1</span><span><svg class="in" viewBox="-9 -9 18 18" aria-hidden="true"><path d="M-5-5l10 10M5-5l-10 10" fill="none" stroke="#7a68a6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>тікет відхилено</span><span><svg class="in" viewBox="-9 -9 18 18" aria-hidden="true"><path d="M-6 0H6" fill="none" stroke="#f56200" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>ще триває</span><span>бузковий стовпчик без номера - інша задача між показаними</span></li></ul></section>
+    <section><h3>Шлях до N+K′ у флоу 1</h3><ul>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><rect width="34" height="22" rx="3" fill="#1e1828"/><g transform="translate(17,11)"><circle r="9" fill="#fff"/><path d="M2 2l3.600 3.600" stroke="#1e1828" stroke-width="2.400" stroke-linecap="round"/><circle cx="-1.200" cy="-1.200" r="3.900" fill="none" stroke="#1e1828" stroke-width="1.900"/></g></svg><span>дослідницький спайк: його просить розробник, щоб поглибити ментальну модель і зрозуміти, якими мають бути критерії. Оцінює його теж розробник, бо перевіряти ще нема за чим</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M1 4H33" stroke="#1ea583" stroke-width="3"/><path d="M6 4Q17 4 17 9" fill="none" stroke="#8c82a0" stroke-width="2"/><circle cx="17" cy="14" r="6.500" fill="#5a4c79"/><path d="M14.800 11.800l4.400 4.400M19.200 11.800l-4.400 4.400" stroke="#fff" stroke-width="1.6"/></svg><span>глухий кут: цим шляхом задачу не розв'язати, навіть якщо окремі спайки своїх локальних цілей досягли. Агент записує причину й вертається туди, де шляхи розійшлись. Зелена лінія - він іде сам, бузкова - за участі людини</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M1 11H33" stroke="#1ea583" stroke-width="3"/><circle cx="17" cy="11" r="7.500" fill="#5a4c79"/><path d="M15.500 7.700l3.300 3.300-3.300 3.300" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>проміжна спроба: перевірки всієї задачі ще не пройдено, але шлях правильний, і агент іде далі</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M1 11H17" stroke="#1ea583" stroke-width="3"/><circle cx="17" cy="11" r="8.500" fill="#1ea583"/><path d="M13.200 11.200l2.700 2.700 4.800-5.600" fill="none" stroke="#1e1828" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>агент дійшов до N+K′, хоч перевірки ще можуть чогось не бачити. Спроба чи спайк у лічильнику - варіант, який агент на цей момент уже зробив: показав розробникові або віддав на перевірку</span></li></ul></section>
+    <section><h3>Темрява і кроки</h3><ul>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><defs><linearGradient id="dusk"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#b9afcd"/><stop offset="1" stop-color="#1e1828"/></linearGradient></defs><rect x=".5" y="8" width="33" height="6" rx="3" fill="url(#dusk)" stroke="#8c82a0"/><circle cx="21" cy="11" r="5.500" fill="#f56200" stroke="#fff" stroke-width="1.5"/></svg><span>наскільки темно можна працювати: що правіше, то менше людської уваги потребує реалізація</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="7" width="15" height="8" rx="2" fill="#fff" stroke="#1e1828" stroke-width="1.5"/><rect x="18" y="7" width="15" height="8" rx="2" fill="#7565a0"/></svg><span>смуга кроків унизу: білий відрізок - крок, на якому вирішує людина або її питають, темні - решта кроків. Це участь людини, а не темнота флоу: у флоу 2 білих кроків багато, бо автор постійно працює з прототипом, але в код там зазвичай ніхто не заглядає</span></li></ul></section>
+    <section class="terms"><h3>Стан системи</h3><ul>
+      <li><b>P</b> - проблема, яку треба розв'язати.</li>
+      <li><b>N</b> - стабільна основа системи, <b>K</b> - інкремент до неї. N+K після мержу стає новою основою, тобто N для наступної задачі. Стабільна вона, лише якщо людина розуміє, як її тепер побудовано, принаймні в усьому принциповому.</li>
+      <li><b>K′</b> - пробний варіант інкремента. Якщо зміна некритична, проста або люди вже розуміють, як система працює разом із нею, він разом із виправленнями може стати й остаточним. <b>N+K′</b> - система з ним.</li>
+      <li><b>T1, T2…</b> - спайки, короткі пробні реалізації на шляху до K′. Перші часто дослідницькі: з них розробник розуміє, як має бути, і лише тоді задає критерії. Далі шлях шукає агент, а останній спайк і дає K′. Від прототипу спайк відрізняє мета: зрозуміти, як працює система і як має бути, а не чи варта сама ідея.</li>
+      <li><b>v1, v2…</b> - версії прототипу у флоу 2. Нова з'являється, коли автор уточнює задум, а повторна спроба після відбою лишається тією самою версією.</li>
+      <li><b>Референс</b> - робочий приклад, на який спираються. У флоу 1 це N+K′ (виправлений - N+K″), який пройшов усі перевірки: на нього спираються в деталях, але будову не копіюють, інакше лишаться і борг розуміння, і вади будови. У флоу 2 це прототип. Навіть збудований на реальній системі, він не враховує негативних наслідків для неї, тож показує, що робити, але не як.</li></ul></section>
+    <section class="terms words"><h3>Слова</h3><ul>
+      <li><b>Агент</b> - модель ШІ, яка сама виконує кроки: читає, пише код, запускає інструменти.</li>
+      <li><b>Верифікатори</b> - перевірки результату. Детерміновані (тести, типи, лінт) на той самий код мають давати ту саму відповідь, хоч нестабільні тести й трапляються. ШІ-оцінку робить ШІ в окремому контексті, без доступу до ходу роботи агента, і від запуску до запуску вона може різнитись. Знайдену ваду повертають агентові, і так по колу, доки перевірки не пройдено: це пінг-понг без людини. Кількість спроб обмежують, і якщо їх вичерпано, агент кличе людину. У флоу 2 працюють лише швидкі перевірки й ШІ-оцінка мети: вони не гарантують якість, а відсіюють явно зламане, щоб концентрація вдалих варіантів серед решти була вищою. Список «Спроби агента» показує, яку спробу відбито без людей, а яка пішла до них.</li>
+      <li><b>Специфікація</b> - живий документ, який накопичує рішення, правила й приклади. Агент читає її до роботи: це і є його знання про проєкт. Правило може випасти з уваги, тож на те, що легко перевірити, роблять ще й перевірку. Критерії приймання теж частина специфікації, а на схемі їх видно серед перевірок. У флоу 2 агент специфікацію лише читає: це контекст, а не закон, тож відхилитись можна, але із записом у журнал намірів.</li>
+      <li><b>Харнес</b> - уся обв'язка навколо моделі: пісочниця, інструменти, пам'ять, перевірки.</li>
+      <li><b>Флоу</b> - шлях, яким задача проходить через фабрику.</li>
+      <li><b>Продукт-мейнтейнер</b> - людина, яка у флоу 3 перевіряє тікети зі звернень і логів, підозрілі відхиляє, відповідає агентові й приймає готові тексти: зміст, довжину, переклади. Має знати продукт і ознаки підозрілого тікета. Це може бути й інженер, але інженерна кваліфікація тут не потрібна: технічні рішення, рев'ю коду й те, куди йде задача, лишаються за інженером.</li>
+      <li><b>Розробник, рев'юер, інженер</b> - ролі, а не посади. У флоу 1 розробник веде задачу й першим оцінює зміну, а рев'юер - інший розробник, який дивиться її після нього. У флоу 3 інженер насамперед рев'юер.</li>
+      <li><b>Апрув</b> - згода людини прийняти готову зміну, яку вона переглянула. У флоу 1 її дає рев'юер, у флоу 3 - інженер щодо коду й продукт-мейнтейнер щодо тексту. Статистика апрувів показує, як часто схожі зміни приймали без зауважень.</li>
+      <li><b>Комплаєнс</b> - обов'язкові для компанії вимоги: закони, правила галузі, договори. Вони можуть вимагати перегляду людиною за будь-якої статистики.</li>
+      <li><b>Журнал припущень</b> - записи про дешеві й оборотні рішення, які агент ухвалив сам, щоб не питати про кожну дрібницю. Людина переглядає їх згодом: підтверджене стає записом у специфікації, відхилене - виправленням і записом про правильне рішення. На схемі видно лише питання, на які потрібна людина.</li>
+      <li><b>Журнал намірів</b> - записи у флоу 2 про те, навіщо була кожна зміна прототипу, де він відхиляється від специфікації і якими варіантами ще можна піти, а якщо ідею відкинули, то й чому.</li>
+      <li><b>Мерж</b> - прийняття зміни в основну гілку коду.</li>
+      <li><b>Критичне</b> - те, у чому помилка дорога або на чому тримається решта системи. Чи зміна складна й критична, іноді видно лише тоді, коли K′ уже є. Наново будують складне критичне, якщо люди ще не розуміють, як система працює разом із ним: там є місце для нелокальних проблем, коли кожна частина правильна, а разом вони працюють хибно. Складну некритичну зміну можна прийняти й з поверхневою ментальною моделлю, свідомо вважаючи решту деталями реалізації.</li>
+      <li><b>Суттєва складність</b> - та, що походить із самої задачі. <b>Випадкова</b> - та, яку додають інструменти, мови, інфраструктура й процеси. Цей поділ запропонував Фред Брукс у «No Silver Bullet». Фабрика знімає насамперед випадкову, а із суттєвою агент допомагає людині: робить спайки, пробує варіанти.</li>
+      <li><b>Ментальна модель</b> - те, як людина уявляє собі будову системи. На початку задачі часто є лише її основа, а поглиблюють модель дослідницькі спайки. Щоб оцінити зміну, розуміти систему до неї, тобто N, необхідно, але мало: треба уявляти, як вона працює разом із K′. Досить, щоб таку модель мав розробник: рев'юерові він передасть її в розмові. Просту зміну можна зрозуміти, прочитавши код. Складну, дивлячись на неї як на ціле, так надійно не зрозуміти: зв'язків забагато, тож складне критичне рішення складають наново з власних блоків.</li>
+      <li><b>Борг розуміння</b> - розрив між тим, скільки коду є в системі, і тим, скільки з нього люди розуміють. Що він більший, то більший шанс пропустити серйозну помилку в цьому чи наступному інкременті.</li>
+      <li><b>Prompt injection</b> - інструкції для агента в чужому тексті, часто приховані.</li></ul></section>
+  </div>
+  <div class="end"><span>Докладніше про флоу - у статті 9: <a href="ai_9.md">ai_9.md</a>.</span><button id="shut">Зрозуміло</button></div>
+</dialog>
+<noscript><p style="position:fixed;inset:auto 0 0;margin:0;padding:16px;background:#fff;color:#1e1828">Схема працює на JavaScript. Увімкніть його або читайте статтю 9 (ai_9.md).</p></noscript>
+
+<script>
+{
+const $=id=>document.getElementById(id), H=32, SLOT=24, DUSK=146;
+const WHO={human:"Людина",agent:"Агент",check:"Верифікатори",env:"Харнес",in:"Вхід"};
+const AGES=["рання","розвиток","зріла"];
+const ICON={
+ agent:'<path d="M20 12a8 8 0 1 1-2.6-5.9M20.5 2.5v5h-5"/><circle cx="12" cy="12" r="1.8"/>',
+ check:'<path d="M12 2.5l8 3v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6zM8.3 12l2.6 2.6 4.8-5"/>',
+ repo:'<circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 7.5v9M18 10.5c0 4-7 3-10.5 6.5"/>',
+ screen:'<path d="M3 4h18v12H3zM8 20h8M12 16v4"/>',
+ chart:'<path d="M3 3v18h18M7 15l4-5 3 3 6-8"/>',
+ exit:'<path d="M4 12h15M13 6l6 6-6 6"/>',
+ stop:'<path d="M5 5l14 14M19 5L5 19"/>'};
+const bust=(x,o=1)=>`<g transform="translate(${x})" opacity="${o}"><circle cy="-5" r="7"/><ellipse cy="17" rx="13" ry="12"/></g>`;
+const FACE={human:bust(0),people:bust(9,.55)+bust(-5)};
+
+/* Спільне ядро фабрики: агент і специфікація, яку він читає, верифікатори і їхні перевірки, основна гілка */
+const CORE={A:[720,226,"Агент","пише зміну","agent",0,116],V:[1030,226,"Верифікатори","","check",0,116],M:[1350,226,"Основна гілка","","repo",0,100]};
+const WIRES={AV:[836,208,914,208],VA:[914,228,836,228],AJ:[786,194,786,102],JA:[812,102,812,194],VJ:[934,194,934,102],JM:[972,70,1350,70,1350,194]};
+const SHELF={know:{x:720,w:116,y:434,n:6,t:"Специфікація",in:[804,258,804,286]},checks:{x:1030,w:116,y:434,n:6,t:"Перевірки",in:[836,248,872,248,872,360,912,360]}};
+const YOUNG={checks:["тести","типи й лінт"],know:["README проєкту"],vs:"поки лише базові"}, MIDDLE="базові й набуті", BOTH="разом із ШІ-оцінкою";
+const DIGIT="Цифра 1 на полиці - запис із першої задачі, решта була від початку або додалась з інших задач.";
+/* Запис на полицю. Без ok він лежить пунктиром, доки його не підтвердить крок людини з ok:1 */
+const CHECK=(item,o={})=>({path:["A"],shelf:"checks",tok:"нова перевірка",item,...o});
+const KNOW=(item,o={})=>({path:["A"],shelf:"know",tok:"новий запис",item,...o});
+const GIVEN={ok:1,after:1};
+/* Агент складає перевірку за критеріями, показує розробникові й лише після згоди працює далі */
+const SHOWN={via:["A","C"],to:"A",was:"критерії",turn:"A",tok:"перевірка",set:[,,,"триває"]};
+const TEMP=(item,tok="запис",after=1)=>({path:["A"],shelf:"temp",tok,item,after});
+/* Предмет розмови лишається на схемі: картка на місці S, її шлях і журнал підсвічені */
+const TALK={about:"v3 з намірами",keep:["LH","HD","TD","DT","H","T"],use:"log"};
+const LOG=item=>({path:["A"],shelf:"log",tok:"намір",item,after:1});
+
+/* ---------- Флоу 1 ---------- */
+/* Кожен сценарій - три схожі задачі поспіль через ту саму фабрику: рання, розвиток, зріла.
+   ask - агент спитав людину, ret - людина повернула зміну. Запис [текст, n] лишився від задачі n.
+   hist - попередні задачі: [питань, повернень, номер задачі]; без номера - інші задачі між ними.
+   was і turn: до вузла turn картка має назву was, після нього - tok */
+const GONE="Тимчасове лишається в git, наприклад окремою гілкою, але за замовчуванням у контекст агента не потрапляє.";
+const deadend={to:"A",who:"agent",tok:"результат T3",also:TEMP("глухий кут T3"),t:"Причину глухого кута записано",d:"Резерв тримали лише у своїй базі, а склад спільний: останній товар тим часом продала інша система. Більшість шляхів заводить у глухий кут, і це перший із них. Запис допоможе сюди не вернутись."};
+const ask=(t,d)=>({to:"C",who:"human",ask:1,tok:"питання",t,d});
+const answer=(item,t,d)=>({to:"A",who:"human",actor:"розробник",tok:"відповідь",also:KNOW(item,{after:1}),t,d});
+const refer=(d,o={})=>({to:"J",who:"human",tok:"N+K′",also:{path:["J","A"],shelf:"temp",tok:"референс",item:"референс N+K′",after:1},t:"N+K′ не мержиться, а стає референсом",d,set:["N, поруч N+K′","відстає від K′"],...o});
+const own=b=>({to:"J",who:"human",now:"none",tok:"блок 1",t:"Розробник складає рішення з власних блоків",d:`Прочитати складний K′ замало: так модель надійно не побудувати. Рекомендую будувати наново, це на диво швидко. Але не шматками з референсу, а власними блоками: тут це ${b}.`});
+const build={to:"A",use:"temp",who:"human",actor:"розробник",tok:"блок 1",t:"Розробник доручає блок агентові",d:"Форму блоку і його зв'язки визначає розробник: від них залежить коректність системи. У рутинні деталі всередині може не вдивлятись: їх пише агент за референсом, а верифікатори перевіряють.",set:[,"росте разом із N+K"]};
+/* У другій і третій задачах вибір блоків і доручення - один крок: як це відбувається, показано в першій */
+const compose=d=>({...build,t:"Розробник складає рішення з блоків і доручає перший",d});
+const wipe=(d,o={})=>({to:"M",who:"env",tok:"N+K",clear:1,say:"змержив зміну",t:"Тимчасове прибрано, накопичене лишилось",d,...o});
+const peer=(t,d)=>({via:["J"],to:"W",who:"human",actor:"розробник і рев'юер",tok:"N+K",set:[,"актуальна для N+K"],t,d});
+const inMain={via:["J"],to:"M",who:"human",actor:"рев'юер і розробник",done:1,say:"мержить зміну",tok:"N+K",was:"апрув",turn:"J",t:"Після рев'ю розробник мержить N+K",set:["N+K","актуальна для N+K"]};
+const START=["N","лише основа",,"ще не почато"],NEXT=["N, нова основа","актуальна для N",,"ще не почато"];
+/* Дослідницькі спайки до критеріїв: розробник просить спробу, дивиться на неї й поглиблює ментальну модель. Верифікатори тут ще ні до чого */
+const PROBE={via:["C"],to:"A",who:"human",actor:"розробник",say:"досліджує",turn:"C",tok:"що дослідити"};
+const probe=(t,d,o={})=>({...PROBE,was:"P",t,d,...o});
+/* Автономний відрізок: верифікатори повертають результат, агент сам береться за наступний спайк */
+const again=(tok,o)=>({via:["A"],to:"V",who:"agent",was:"результат",turn:"A",tok,use:"checks",...o});
+const crit=[
+ {...YOUNG,hist:[],at:12,note:"Задача 1 з 3, усі про резерв. Зміна критична: гроші взято, а товару немає. І складна: склад, резерв і оплата залежать одне від одного.",steps:[
+  {to:"P",who:"human",tok:"P",t:"Перша задача: проблема P",d:"Покупці замовляють товар, якого вже немає. Система стабільна в стані N. Потрібна зміна, інкремент K, щоб N+K розв'язав P. Так само починають із прототипу з флоу 2 чи тікета з флоу 3.",set:START},
+  probe("Спершу не критерії, а дослідження","Склад і оплату розробник уявляє лише загалом: це основа ментальної моделі. Щоб поглибити її й зрозуміти, як має бути, він просить агента про дослідницький спайк, коротку пробну реалізацію."),
+  {...PROBE,was:"спайк T1",way:"r",set:[,"поглиблюється",,"1 спайк"],t:"Перший спайк поглиблює ментальну модель",d:"Агент нашвидку додав перевірку залишку, і виявилось: залишки веде окремий сервіс складу, спільний для кількох систем. Далі розробник хоче побачити, що діється з товаром, поки покупець платить."},
+  {to:"C",who:"human",tok:"спайк T2",way:"r",set:[,"досить для критеріїв",,"2 спайки"],t:"Тепер розробник формує критерії приймання",d:"T2 показує: оплата триває хвилини, і товар тим часом може купити хтось інший. Звідси критерій, тобто умова розв'язання P: поки один платить, товар не дістанеться іншому. Далі критерії ростимуть."},
+  {to:"A",who:"agent",tok:"критерії",also:CHECK("критерії задачі 1",{after:1}),t:"Агент пропонує перевірку за критеріями",d:"На полиці її обведено пунктиром: поки людина не підтвердила, перевірка не діє."},
+  {via:["C"],to:"A",who:"human",actor:"розробник",tok:"задача",was:"перевірка",turn:"C",ok:1,set:[,,,"2 спайки"],t:"Розробник підтверджує перевірку",d:"Сам агент змінити її вже не може: інакше він міг би підігнати перевірку під свій код."},
+  {to:"V",who:"check",tok:"спайк T3",res:"no",use:"checks",hit:["критерії задачі 1"],way:"x",set:[,,,"3 спайки"],t:"Перевірка показує: спайк не розв'язує P",d:"Тепер спайками агент шукає шлях до K′, пробного варіанта K. Критерії вже є, тож замість розробника спайк оцінює перевірка, і відповідь є одразу: проблему не розв'язано."},
+  deadend,
+  {...ask("У специфікації цього немає, агент питає","Що робити, коли сервіс складу недоступний: зупинити продажі чи ризикнути продати зайве? Розробник відповідає сам або спершу уточнює в бізнесу."),way:"q",set:[,,,"3 спайки, 1 питання"]},
+  {...answer("без даних складу - стоп","Відповідь діє одразу, а запис чекає на згоду","Рішення - не продавати. Розробник доповнює критерії й погоджує оновлену перевірку. А запис у специфікацію, щоб не питати вдруге, агент поки лише пропонує."),grow:"критерії задачі 1"},
+  {via:["C"],to:"A",who:"human",actor:"розробник і бізнес",ask:1,tok:"відповідь",was:"питання",turn:"C",with:["P"],also:KNOW("резерв діє 15 хвилин",{after:1}),grow:"критерії задачі 1",way:"q",set:[,,,"3 спайки, 2 питання"],t:"Ще одне питання, ще один запис",d:"Скільки тримати резерв, поки покупець платить? Бізнес відповідає: 15 хвилин, пізнішу оплату не приймаємо. Розробник знову доповнює критерії й погоджує перевірку, тож відповідь не загубиться."},
+  {to:"V",who:"check",tok:"N+K′",res:"ok",way:"xpv",also:TEMP("глухий кут T4","запис про T4",0),set:[,,,"6 спайків, 2 питання"],t:"N+K′ проходить верифікацію",d:"Ще один шлях глухий, а наступний привів до K′, пробного варіанта K: на час оплати товар резервують у самому сервісі складу. Це відповідає й доповненим критеріям, тож P так можна розв'язати."},
+  refer("N розробник уже розуміє, але не те, як у ній працює K′. Складне критичне так не мержать: борг розуміння збільшив би шанс пропустити серйозну помилку зараз чи в наступному інкременті.",{ok:1}),
+  own("«резерв» і «оплата»"),build,
+  {via:["V"],to:"J",who:"human",tok:"блок 1",res:"q",t:"Розробник помічає прогалину",d:"Покупець скасував оплату, а товар до 15 хвилин недоступний іншим. Знак питання: перевірки цього блоку зелені, але такого випадку немає ні в них, ні в критеріях."},
+  {to:"A",who:"human",actor:"розробник",ret:1,tok:"зауваження",t:"Перше повернення: що саме не так",d:"Оплату скасовано, а резерв лишився. Агент виправить це й запропонує перевірку. Прогалина є і в референсі, а на нього спиратиметься наступний блок, тож виправлять і його: вийде N+K″."},
+  {to:"V",who:"agent",tok:"виправлення",res:"q",also:CHECK("зайвий резерв знято"),swap:["референс N+K′","референс N+K″"],set:["N, поруч N+K″"],t:"Одне зауваження - виправлення і нова перевірка",d:"Перевірка: якщо покупку скасовано або вона неможлива, резерв знімають одразу, не чекаючи 15 хвилин. Виправлено й референс: це вже N+K″. Знак питання - доки перевірку не погоджено."},
+  {via:["J"],to:"A",who:"human",actor:"розробник",tok:"блок 2",was:"блок 1",turn:"J",ok:1,now:"ok",grow:"критерії задачі 1",use:"temp",t:"Розробник підтверджує перевірку й будує далі",d:"Розробник доповнює критерії й погоджує перевірку: відтепер верифікатор сам дивиться, чи не лишилось зайвого резерву, і в блоках, і в референсі. Наступний блок - «оплата»."},
+  {via:["V","J"],to:"A",who:"human",actor:"розробник",ret:1,tok:"зауваження",was:"блок 2",turn:"J",res:"q",t:"Друге повернення: порушено межу між блоками",d:"«Оплата» теж змінює залишки, хоча це справа «резерву». Окремо блоки правильні, перевірки зелені, але облік колись розійдеться. Цю нелокальну проблему бачить розробник: зв'язки задавав він."},
+  {to:"V",who:"agent",tok:"виправлення",res:"q",also:KNOW("оплата не змінює залишків"),t:"Друге зауваження - виправлення і запис у специфікацію",d:"Це правило про будову: агент читатиме його ще до того, як писати код. Перевірити таку межу автоматично не завжди просто, тож чи її дотримано, дивиться розробник. Звідси й знак питання."},
+  {via:["J","A"],to:"V",who:"human",actor:"розробник",tok:"N+K",was:"блок 2",turn:"J",res:"ok",ok:1,set:["N, поруч N+K″ і N+K"],t:"N+K складено з блоків",d:"N+K проходить усі чинні перевірки. Межі між блоками вони не бачать, її оглянув розробник, тому галочка. N+K не мусить робити все так само, як референс, але має пройти ті самі перевірки."},
+  peer("Пір рев'ю починається з розмови","Розробник пояснює блоки та зв'язки, і двоє швидко синхронізують ментальну модель. Це вже частина рев'ю: прогалину може помітити й той, хто пояснює. Далі рев'юер дивиться зміну, зауважень немає."),
+  {...inMain,at:20,d:"Два питання й два повернення, зате відповіді лишились у фабриці. А будову рішення розуміють уже двоє: розробник, який склав його з блоків, і рев'юер."},
+  wipe(GONE+" Дві перевірки й три записи у специфікації працюватимуть далі.",{next:1})]},
+ {checks:["тести","типи й лінт",["критерії задачі 1",1],["зайвий резерв знято",1]],know:["README проєкту",["без даних складу - стоп",1],["резерв діє 15 хвилин",1],["оплата не змінює залишків",1],"словник домену"],vs:MIDDLE,hist:[[2,2,1],[1,2],[1,2]],at:24,note:"Задача 2, теж складна й критична. Частину відповідей агент уже має, частину вад ловлять верифікатори. Нове йде до людини й запам'ятовується.",steps:[
+  {to:"P",who:"human",tok:"P",t:"Друга задача, схожа на першу",d:"Товар тепер лежить на кількох складах, і треба обирати, де його резервувати. "+DIGIT,set:[NEXT[0],"добра основа",...NEXT.slice(2)]},
+  probe("Цього разу досить одного дослідницького спайка","Резерв і оплату розробник уже знає з першої задачі. Нове для нього одне: як поводяться залишки й резерви, коли складів кілька. Це він і просить агента спробувати спайком."),
+  {to:"C",who:"human",tok:"спайк T1",way:"r",set:[,"досить для критеріїв",,"1 спайк"],t:"Розробник формує критерії приймання",d:"Спайк показав: залишки й резерви кожен склад веде окремо. Звідси критерій: товар резервують саме там, звідки його відправлять. Задавати критерії - справа людини, хоч би скільки знала фабрика."},
+  {...SHOWN,who:"agent",use:"know",hit:["без даних складу - стоп","резерв діє 15 хвилин"],also:CHECK("критерії задачі 2",GIVEN),set:[,,,"1 спайк"],t:"Частину відповідей агент уже має",d:"З першої задачі відомо, скільки тримати резерв. Сервіс складу спільний, тож годиться й правило про його збій. Розробник бачить, на які записи спирався агент, і може заперечити."},
+  {...ask("Агент помічає нове й питає","Товару вистачає лише на двох складах разом. Ділити замовлення на дві посилки чи ні? Такого фабрика ще не знає."),way:"q",set:[,,,"1 спайк, 1 питання"]},
+  {...answer("замовлення не ділимо","Нову відповідь агент теж пропонує записати","Рішення - не ділити, бо друга доставка задорога: якщо на жодному складі немає всього, замовлення не приймають. Розробник доповнює критерії й погоджує оновлену перевірку."),grow:"критерії задачі 2"},
+  {to:"V",who:"check",tok:"спайк T2",res:"no",use:"checks",hit:["критерії задачі 1"],way:"x",set:[,,,"2 спайки, 1 питання"],t:"Після відповіді агент іде сам",d:"Новий спайк обирає склад, але не зважає на чужі резерви, і товар могли б купити двоє. Це відхиляє перевірка ще з першої задачі. Розробник тим часом вільний: його відповіді вистачило."},
+  again("N+K′",{res:"ok",also:{...TEMP("глухий кут T2","записи"),plus:["глухий кут T3"]},way:"xpv",set:[,,,"5 спайків, 1 питання"],t:"Ще кілька спайків, і N+K′ проходить верифікацію",d:"K′ - пробний варіант інкремента K. На першій задачі шлях до нього двічі зупиняли питання, тут - один раз. Причини глухих кутів записано на тимчасову полицю."}),
+  refer("Локально код зазвичай добрий. Але нелокальних проблем не виловить той, хто не уявляє систему разом із K′: росте шанс пропустити серйозну помилку зараз чи в наступному інкременті.",{ok:1}),
+  compose("Блоки розробник знову визначає сам: це зміни в «резерві» й «оплаті» та новий «вибір складу». Якщо він обере шлях, що вже завів у глухий кут, агент попередить: причину записано."),
+  {to:"V",who:"check",tok:"блок 1",res:"no",use:"checks",hit:["зайвий резерв знято"],t:"Верифікатор ловить незнятий резерв",d:"Перший блок - «резерв». Його побудовано інакше, ніж у референсі, і агент загубив зняття зайвого резерву. На першій задачі таке помітив розробник, а тепер - перевірка за його зауваженням."},
+  {via:["A"],to:"V",who:"agent",was:"вада",turn:"A",tok:"блок 1",res:"ok",t:"Агент виправляє сам",d:"Усі перевірки, які стосуються цього блоку, пройдено, і розробник не знадобився. Форму й зв'язки блоку він перегляне далі."},
+  {via:["J","A"],to:"V",who:"human",actor:"розробник",tok:"N+K",was:"блок 1",turn:"J",res:"ok",use:"all",hit:["оплата не змінює залишків","замовлення не ділимо","референс N+K′"],set:["N, поруч N+K′ і N+K"],t:"Решту блоків додано, N+K готовий",d:"Розробник переглядає перший блок, задає форму й зв'язки решти і перевіряє, чи їх дотримано. Межу «оплати» агент не порушив: правило він уже мав. Ментальна модель росте разом із N+K."},
+  {via:["J"],to:"W",who:"human",actor:"розробник і рев'юер",tok:"N+K",now:"q",t:"Рев'юер бачить нове: код дублюється",d:"Розробник пояснює блоки, і рев'юер помічає: «вибір складу» сам рахує вартість доставки, а в системі вже є модуль для цього. Розробник про нього не знав, і перевірки про таке ще не знають."},
+  {via:["J"],to:"A",who:"human",actor:"рев'юер і розробник",ret:1,tok:"зауваження",t:"Рев'юер повертає зміну розробникові",d:"Як її виправити, вирішує розробник: блок має звертатись до наявного модуля. Код, як і раніше, пише агент."},
+  {to:"V",who:"agent",tok:"виправлення",res:"q",also:CHECK("ШІ-оцінка дублювання"),t:"Агент пропонує перевірку нового виду",d:"Зміну виправлено, а перевірка чекає на згоду. Повтор за змістом аналізатор коду здебільшого не знайде, тож це ШІ-оцінка: її робить ШІ в окремому контексті, не бачачи ходу роботи агента."},
+  {via:["J"],to:"W",who:"human",actor:"розробник і рев'юер",tok:"N+K",was:"виправлення",turn:"J",ok:1,now:"ok",set:[,"актуальна для N+K"],t:"Перевірку підтверджено, рев'ю пройдено",d:"ШІ відповідає не завжди однаково, тож перевірку запустили кілька разів: повтор вона знаходить, виправлене пропускає. Розробник її підтверджує, а рев'юер більше зауважень не має."},
+  {...inMain,at:30,d:"Одне питання й одне повернення замість двох і двох. Зі знайомим упорались специфікація й перевірки. Про одне нове спитав сам агент, друге побачив рев'юер."},
+  wipe(GONE+" А дві нові перевірки й запис у специфікації лишаються у фабриці.",{next:2})]},
+ {checks:["тести","типи й лінт","критерії минулих задач",["зайвий резерв знято",1],["ШІ-оцінка дублювання",2]],know:["README проєкту",["без даних складу - стоп",1],["резерв діє 15 хвилин",1],["оплата не змінює залишків",1],"словник домену",["замовлення не ділимо",2]],vs:BOTH,hist:[[2,2,1],[1,2],[1,2],[1,1,2],[1,0],[0,1],[0,0]],at:34,note:"Задача 3, знову складна й критична. Фабрика зріла: до N+K′ агент доходить без людини. Критерії, будова, рев'ю й мерж лишаються за людьми.",steps:[
+  {to:"P",who:"human",tok:"P",t:"Третя схожа задача",d:"Товари тепер продають і наборами, тож резервувати треба все, що в наборі. Перевірок на полиці менше: критерії минулих задач за згодою розробника звели в один запис.",set:NEXT},
+  {to:"C",who:"human",tok:"P",t:"Розробник одразу формує критерії приймання",d:"Склад, резерв і оплату розробник уже добре уявляє, тож дослідницькі спайки не потрібні. Нове він передбачає сам: якщо бракує хоча б одного товару, набір не продають."},
+  {...SHOWN,who:"agent",use:"know",hit:["без даних складу - стоп","резерв діє 15 хвилин","замовлення не ділимо"],also:CHECK("критерії задачі 3",GIVEN),t:"Агент не ставить жодного питання",d:"Чи збирати набір із різних складів, агент не питає: із другої задачі відомо, що замовлення не ділять. Чи годяться записи для наборів, оцінює й розробник. Нову перевірку він підтвердив."},
+  {to:"V",who:"check",tok:"спайк T1",res:"no",use:"checks",hit:["критерії задачі 3"],way:"x",set:[,,,"1 спайк, без питань"],t:"Пінг-понг без людини: перший спайк",d:"Розробник тим часом вільний. У першому спайку набір резервують як окремий товар. Перевірка за критеріями це відхиляє: складники лишились без резерву, їх може купити хтось інший."},
+  again("спайк T2",{res:"no",hit:["зайвий резерв знято"],also:TEMP("глухий кут T1","запис про T1",0),way:"x",set:[,,,"2 спайки, без питань"],t:"Набута перевірка відхиляє другий спайк",d:"Складники резервують по одному: якщо якогось бракує, решта зависає в резерві, і це бачить перевірка. Знімати його навздогін мало: доти товар недоступний іншим, тож шлях глухий."}),
+  again("спайк T3",{res:"no",hit:["критерії задачі 3"],also:TEMP("глухий кут T2","запис про T2",0),way:"p",set:[,,,"3 спайки, без питань"],t:"Третій спайк іде правильним шляхом",d:"Тепер складники резервують лише всі разом. P ще не розв'язано: після оплати набору резерв не стає продажем. Але вертатись не треба: агент іде далі цим самим шляхом."}),
+  again("N+K′",{res:"ok",way:"v",set:[,,,"4 спайки, без питань"],t:"N+K′ готовий без жодного питання",d:"На першій задачі цей шлях двічі зупиняли питання. А тут верифікатори тричі повернули спайк, і агент щоразу йшов далі сам. Але як система працює разом із K′, люди ще не уявляють, тож це не фінал."}),
+  refer("",{d:"Борг розуміння і тут збільшив би шанс пропустити серйозну помилку зараз чи в наступному інкременті. Перші результати побудови наново добрі, але доказової статистики поки не маю."}),
+  compose("Тут це новий «набір» і зміни в «резерві» та «оплаті». Форму й зв'язки блоків визначає людина й у зрілій фабриці, а деталі пише агент за референсом."),
+  {to:"V",who:"check",tok:"блок 1",res:"no",use:"checks",hit:["ШІ-оцінка дублювання"],t:"Верифікатор ловить дублювання",d:"Перший блок - «набір». Його побудовано інакше, ніж у референсі, і агент повторив те, що в системі вже є. На другій задачі таке побачив рев'юер, а тепер - ШІ-оцінка за його зауваженням."},
+  {via:["A"],to:"V",who:"agent",was:"вада",turn:"A",tok:"блок 1",res:"ok",t:"Агент виправляє сам",d:"Усі перевірки, які стосуються цього блоку, пройдено, і розробник не знадобився. Форму й зв'язки блоку він перегляне далі."},
+  {via:["J","A"],to:"V",who:"human",actor:"розробник",tok:"N+K",was:"блок 1",turn:"J",res:"ok",use:"all",hit:["оплата не змінює залишків","референс N+K′"],set:["N, поруч N+K′ і N+K"],t:"Решту блоків додано, N+K готовий",d:"Кожен блок задумує розробник, він же перевіряє форму і зв'язки, а код пише агент. Так ментальна модель росте разом із N+K. Перевірки, які пройшов референс, N+K теж проходить."},
+  peer("Рев'юер не має зауважень","Пір рев'ю лишається й у зрілій фабриці: будову критичного має розуміти ще хтось. У розмові двоє синхронізують ментальну модель і можуть помітити нове, чого перевірки ще не знають."),
+  {...inMain,d:"Жодного питання: нове передбачив розробник, решту агент узяв із записів. Жодного повернення від людей: відоме зловили перевірки. Рішення розуміють двоє: розробник і рев'юер."},
+  wipe(GONE+" А накопичене працюватиме на наступних задачах.",{on:[1,0,"флоу 2"]})]}];
+
+const reused=d=>({to:"C",who:"human",tok:"P",t:"Розробник формує критерії приймання",d});
+const merged={via:["J"],to:"M",who:"human",actor:"рев'юер і розробник",done:1,say:"мержить зміну",tok:"N+K′",was:"апрув",turn:"J",t:"Після рев'ю розробник мержить N+K′",set:["N+K′","актуальна для N+K′"]};
+const easy=[
+ {...YOUNG,hist:[],at:20,note:"Задача 1 з 3, усі про кошик. Фабрика рання, тож людей відволікає найчастіше. З відповідей і зауважень людини ростуть специфікація й перевірки.",steps:[
+  {to:"P",who:"human",tok:"P",t:"Перша задача: проблема P",d:"Покупці хочуть одним кліком покласти в кошик усе з минулого замовлення. Потрібна некритична зміна, інкремент K: помилку видно ще до оплати. Але є що вирішувати, тож це не мейнтенанс.",set:START},
+  probe("Спершу не критерії, а дослідження","Будову стабільної системи N розробник уявляє лише загалом: це основа ментальної моделі. Щоб поглибити її й зрозуміти, як має бути, він просить агента про дослідницький спайк, коротку пробу."),
+  {...PROBE,was:"спайк T1",way:"r",set:[,"поглиблюється",,"1 спайк"],t:"Перший спайк показує, чого розробник не знав",d:"T1 затер те, що вже лежало в кошику: виявилось, кошик щоразу зберігають цілим. Отже, нові товари треба додавати до наявних. А звідки візьмуться ціни? Для цього потрібен ще один спайк."},
+  {to:"C",who:"human",tok:"спайк T2",way:"r",set:[,"досить для критеріїв",,"2 спайки"],t:"Тепер розробник формує критерії приймання",d:"T2 узяв старі ціни: у замовленні вони такі, як у день покупки, а потрібні нинішні. Тепер розробник може задати критерії, умови розв'язання P. Код спайків не потрібен, лишається розуміння."},
+  {...SHOWN,who:"agent",also:CHECK("критерії задачі 1",GIVEN),set:[,,,"2 спайки"],t:"Критерії стають перевіркою, агент робить K′",d:"Перевірку склав агент, підтвердив розробник. K′ - фінальний спайк, пробний варіант K. Він може стати й остаточним. Якби зміна була складна, критична й ще не зрозуміла, N+K′ став би лише зразком."},
+  {...ask("У специфікації цього немає, агент питає","Що робити, якщо частини товарів уже немає в продажу? У README про це нічого не сказано."),way:"q",set:[,,,"2 спайки, 1 питання"]},
+  {...answer("зниклий товар пропускаємо","Відповідь діє одразу, а запис чекає на згоду","Рішення - зниклих товарів у кошик не класти й сказати про це покупцеві. Розробник доповнює критерії й погоджує оновлену перевірку. Пунктир - запис чекає на згоду людини."),grow:"критерії задачі 1"},
+  {to:"V",who:"check",tok:"N+K′",res:"q",way:"v",set:[,,,"3 спайки, 1 питання"],t:"Перевірки зелені, але цього замало",d:"За критеріями P розв'язано, поломок тести не знайшли. Знак питання: частини домовленостей команди в перевірках ще немає, тож вирішує людина."},
+  {to:"J",who:"human",tok:"N+K′",ok:1,set:["N, поруч N+K′","наздоганяє K′"],t:"Розробник бачить порушену домовленість",d:"Розробник першим дивиться, що зробив агент, і погоджує запис. За домовленістю тексти помилок підказують, що робити далі, а тут у разі збою мережі написано лише «Помилка»."},
+  {to:"A",who:"human",actor:"розробник",ret:1,tok:"зауваження",t:"Перше повернення: текст помилки",d:"Із зауваження агент зробить і виправлення, і запис на майбутнє."},
+  {to:"V",who:"agent",tok:"виправлення",res:"q",also:KNOW("стиль текстів помилок"),t:"Одне зауваження - виправлення і запис у специфікацію",d:"Стиль важко перевірити тестом, зате легко записати, щоб агент знав його заздалегідь. Чи добре вийшло, подивиться розробник."},
+  {via:["J"],to:"W",who:"human",tok:"N+K′",was:"виправлення",turn:"J",now:"q",actor:"розробник і рев'юер",ok:1,t:"Рев'юер бачить інше: назви полів в API",d:"Розробник погодив запис і віддав зміну на рев'ю. Рев'юер, інший розробник команди, бачить: агент написав order_id, а тут пишуть orderId. Розробник цього не помітив."},
+  {via:["J"],to:"A",who:"human",actor:"рев'юер і розробник",ret:1,tok:"зауваження",t:"Друге повернення: назви полів в API",d:"Рев'юер повертає зміну розробникові, а той доручає виправлення агентові. Як називати поля, ніде не записано, тож агент цього не знав."},
+  {to:"A",who:"agent",tok:"зауваження",also:KNOW("конвенція назв API"),t:"Друге зауваження: конвенція йде у специфікацію",d:"Поля API називаємо як orderId. Наступного разу агент знатиме це ще до того, як писати код. Запис чекає на згоду розробника."},
+  {to:"V",who:"agent",tok:"виправлення",res:"q",also:CHECK("назви полів API"),t:"Виправлення і перевірка на ту саму конвенцію",d:"Знати правило - ще не дотримати: серед багатьох інструкцій воно може випасти з уваги агента. А перевірка спрацює щоразу. Вона теж чекає на згоду."},
+  {via:["J"],to:"W",who:"human",actor:"розробник і рев'юер",tok:"N+K′",was:"виправлення",turn:"J",ok:1,now:"ok",set:[,"актуальна для N+K′"],t:"Записи підтверджено, рев'ю пройдено",d:"Розробник погоджує й конвенцію, і перевірку. На попередньому варіанті перевірка знаходить ваду, на виправленому - ні. Рев'юер зміну зрозумів і більше зауважень не має."},
+  {...merged,at:26,d:"Розробник і рев'юер зміну розуміють, тож будувати наново не треба, а помилка тут ще й недорога. Людей відволікли тричі, зате відповіді лишились у фабриці.",next:1}]},
+ {checks:["тести","типи й лінт",["критерії задачі 1",1],["назви полів API",1]],know:["README проєкту",["зниклий товар пропускаємо",1],["стиль текстів помилок",1],["конвенція назв API",1],"словник домену"],vs:MIDDLE,hist:[[1,2,1],[1,1],[0,2]],at:32,note:"Задача 2, схожа на першу. Частину відповідей агент уже має, частину вад ловлять верифікатори. Нове бачить рев'юер, і воно запам'ятовується.",steps:[
+  {to:"P",who:"human",tok:"P",t:"Друга задача, схожа на першу",d:"Покупці хочуть одним кліком покласти в кошик увесь список бажань. "+DIGIT,set:NEXT},
+  {...reused("Дослідницькі спайки цього разу не потрібні: після першої задачі розробник уже добре уявляє кошик. Зміна знову проста й некритична, тож будувати за референсом не обов'язково."),t:"Розробник одразу формує критерії приймання"},
+  {...SHOWN,who:"agent",use:"know",hit:["зниклий товар пропускаємо","стиль текстів помилок","конвенція назв API"],also:CHECK("критерії задачі 2",GIVEN),t:"Частину відповідей агент уже має",d:"Що робити, коли товару вже немає в продажу, відомо з першої задачі. Як писати тексти помилок і називати поля API - теж. Перевірку за новими критеріями розробник підтвердив."},
+  {to:"V",who:"check",tok:"N+K′",res:"no",use:"checks",hit:["назви полів API"],way:"p",set:[,,,"1 спроба, без питань"],t:"Конвенція випала з уваги, верифікатор помітив",d:"Агент мав інструкцію, як називати поля, але знову написав не так. На першій задачі це побачив рев'юер, а тепер - перевірка, створена за його зауваженням."},
+  {via:["A"],to:"V",who:"agent",was:"вада",turn:"A",tok:"виправлення",res:"ok",way:"v",set:[,,,"2 спроби, без питань"],t:"Агент виправляє сам",d:"Ні розробника, ні рев'юера це не відволікло. Галочка: усе помічене раніше вже є в перевірках або у специфікації. Нового вони можуть і не побачити."},
+  {via:["J"],to:"W",who:"human",actor:"розробник і рев'юер",tok:"N+K′",was:"виправлення",turn:"J",now:"q",set:["N, поруч N+K′","наздоганяє K′"],t:"Рев'юер бачить нове: код дублюється",d:"Розробник зауважень не мав і віддав зміну на рев'ю. А рев'юер бачить: новий код повторює те, що кошик уже вміє. Перевірки про таке ще не знають."},
+  {via:["J"],to:"A",who:"human",actor:"рев'юер і розробник",ret:1,tok:"зауваження",t:"Рев'юер повертає зміну розробникові",d:"Розробник погоджується: треба взяти код, який у кошику вже є. Виправлення він доручає агентові."},
+  {to:"V",who:"agent",tok:"виправлення",res:"q",also:CHECK("ШІ-оцінка дублювання"),t:"Агент пропонує перевірку нового виду",d:"Зміну виправлено, а перевірка чекає на згоду. Повтор за змістом аналізатор коду здебільшого не знайде, тож це ШІ-оцінка: її робить ШІ в окремому контексті, не бачачи ходу роботи агента."},
+  {via:["J"],to:"W",who:"human",actor:"розробник і рев'юер",tok:"N+K′",was:"виправлення",turn:"J",ok:1,now:"ok",set:[,"актуальна для N+K′"],t:"Перевірку підтверджено, рев'ю пройдено",d:"ШІ відповідає не завжди однаково, тож перевірку запустили кілька разів: повтор вона знаходить, виправлене пропускає. Розробник її підтверджує, а рев'юер зміну зрозумів і зауважень не має."},
+  {...merged,at:38,d:"Жодного питання й одне повернення. Наступного разу дублювання має помітити ШІ-оцінка.",next:2}]},
+ {checks:["тести","типи й лінт","критерії минулих задач",["назви полів API",1],["ШІ-оцінка дублювання",2]],know:["README проєкту",["зниклий товар пропускаємо",1],["стиль текстів помилок",1],["конвенція назв API",1],"словник домену","приклади рішень"],vs:BOTH,hist:[[1,2,1],[1,1],[0,2],[0,1,2],[1,0],[0,0],[0,0]],at:46,note:"Задача 3, знову схожа. Фабрика зріла: відомі вади агент і верифікатори усувають самі. Рев'юерові лишається зрозуміти зміну й помітити нове.",steps:[
+  {to:"P",who:"human",tok:"P",t:"Третя схожа задача",d:"Покупці хочуть покласти в кошик готову добірку товарів. За згодою розробника критерії минулих задач звели в один запис, а до специфікації додали приклади рішень: зразки вдалого коду.",set:NEXT},
+  {...reused("Критерії лишаються за людиною й у зрілій фабриці. Кошик розробник знає, тож досліджувати його спайками не треба. Зміна проста й некритична, будувати за референсом не обов'язково."),t:"Розробник одразу формує критерії приймання"},
+  {...SHOWN,who:"agent",use:"know",hit:["зниклий товар пропускаємо","стиль текстів помилок","конвенція назв API","приклади рішень"],also:CHECK("критерії задачі 3",GIVEN),t:"Питань знову немає, але рев'ю лишається",d:"Усе потрібне є в критеріях, специфікації й перевірках. Дешеве й оборотне агент припускає сам і записує в журнал припущень, про решту питає. Але нового він може й не помітити."},
+  {to:"V",who:"check",tok:"N+K′",res:"no",use:"checks",hit:["ШІ-оцінка дублювання"],way:"p",set:[,,,"1 спроба, без питань"],t:"Пінг-понг: верифікатор знаходить ваду",d:"Агент повторив те, що кошик уже вміє, хоч приклади рішень мав. На другій задачі таке побачив рев'юер, а тепер - ШІ-оцінка. Зміна вертається до агента, людину не кличуть."},
+  again("виправлення",{was:"вада",res:"no",use:"checks",hit:["назви полів API"],way:"p",set:[,,,"2 спроби, без питань"],t:"Агент виправляє, верифікатор знаходить інше",d:"Повтор прибрано, але у виправленні з'явилось поле collection_id, а не collectionId. Конвенцію агент мав, та вона випала з уваги. Перевірки щоразу запускають усі, тож верифікатор це помітив."}),
+  again("виправлення",{was:"вада",res:"ok",way:"v",set:[,,,"3 спроби, без питань"],t:"Третя спроба пройшла, людину не кликали",d:"Два кола агент і верифікатори пройшли самі. У цьому й сенс верифікаторів: що більше вони вміють помічати, то довше агент працює без людини. Але нової вади вони можуть не побачити."}),
+  {via:["J"],to:"W",who:"human",actor:"розробник і рев'юер",tok:"N+K′",set:["N, поруч N+K′","актуальна для N+K′"],t:"Рев'юер не має зауважень",d:"Розробник перевірив зміну й віддав на рев'ю. Рев'юер зрозумів, що вона додає в систему, і шукав те, чого перевірки ще не знають. На відомі вади йде менше уваги."},
+  {...merged,d:"Двічі зміну повернули верифікатори, а люди, на відміну від перших двох задач, жодного разу. Рев'ю лишається: нове помічає людина.",on:[0,1,"критична функціональність, фабрика знову рання"]}]}];
+
+/* ---------- Флоу 3 ---------- */
+/* У мейнтенансі дві ролі: G - продукт-мейнтейнер (тікет, відповіді агентові, готові тексти: зміст, довжина, переклади), J - інженер (рев'ю коду, технічні рішення, куди йде задача) */
+const SAME="Правило те саме: хто читає чужий текст, той не пише код. Специфікація й перевірки не замінюють погляду людини: у тікеті можуть бути приховані інструкції, і підозрілий відхиляють.";
+const ticket={via:["R"],to:"G",who:"human",tok:"тікет",was:"звернення",turn:"R",set:[,"тікет"]};
+const ticket1={...ticket,t:"Тікет складає агент розбору, перевіряє продукт-мейнтейнер",d:"Чужий текст може ховати інструкції для агента (prompt injection), тож тікет перевіряє людина. Інженер не потрібен: досить знати продукт і ознаки підозрілого тікета, такий відхиляють."};
+const minor=[
+ {...YOUNG,hist:[],at:60,note:"Задача 1 з 3, усі про сповіщення. Фабрика рання: специфікація й перевірки ростуть насамперед із відповідей мейнтейнера, а інженер дивиться лише код.",steps:[
+  {to:"U",who:"in",tok:"звернення",t:"Перша задача: звернення користувача",d:"Треба поправити текст сповіщення про замовлення. Звернення може написати хто завгодно, тож це недовірений контент.",set:["1: звернення","не залучений",,"не залучений"]},
+  ticket1,
+  {via:["A"],to:"G",who:"human",ask:1,tok:"питання",was:"тікет",turn:"A",t:"У специфікації цього немає, агент питає мейнтейнера",d:"Код пише вже інший агент, і самого звернення він не бачить, лише перевірений тікет. Звертатись на «ти» чи на «ви»? У README про це нічого, а наявні тексти різні.",set:[,"тікет, питання"]},
+  {to:"A",who:"human",actor:"продукт-мейнтейнер",tok:"відповідь",also:KNOW("звертання на «ви»",{after:1}),t:"Відповідь діє одразу, а запис чекає на згоду",d:"На «ви»: мейнтейнер знає, як продукт говорить із людьми. Агент працює далі й пропонує записати правило, щоб не питати вдруге. Пунктир - запис чекає на згоду."},
+  {to:"G",who:"human",tok:"запис",ok:1,t:"Мейнтейнер погоджує запис",d:"Тепер правило діє й для наступних задач. На такі питання відповідає той, хто знає продукт, а інженера не відволікають."},
+  {from:"A",to:"V",who:"check",tok:"зміна",res:"q",t:"Перевірки зелені, але цього замало",d:"Знак питання: про тексти сповіщень перевірки ще нічого не знають. Готовий текст перегляне мейнтейнер, а код - інженер."},
+  {via:["A"],to:"G",who:"human",tok:"готовий текст",was:"зміна",turn:"A",now:"q",t:"Мейнтейнер бачить: текст не вміщується",d:"Агент показує йому, як виглядатиме сповіщення: кінець обрізано, бо текст довший за ліміт. Щоб це побачити й вирішити, читати код не треба, тож інженера не кличуть.",set:[,"тікет, питання, текст"]},
+  {to:"A",who:"human",actor:"продукт-мейнтейнер",ret:1,tok:"зауваження",t:"Перше повернення: скоротити текст",d:"Мейнтейнер називає й ліміт: скільки знаків видно у сповіщенні. Із зауваження агент зробить і виправлення, і нову перевірку."},
+  {to:"V",who:"agent",tok:"виправлення",res:"q",also:CHECK("довжина тексту"),t:"Одне зауваження - виправлення і нова перевірка",d:"Довжину легко перевіряти автоматично, і ліміт агент надалі бачитиме в результаті перевірки. Знак питання: вона ще чекає на згоду, а як текст вписано в код, перевірки не бачать."},
+  {via:["A"],to:"G",who:"human",ok:1,tok:"готовий текст",now:"q",t:"Мейнтейнер приймає текст і перевірку",d:"Тепер усе вміщується. Перевірку погоджує теж він, бо виникла вона з його зауваження. Знак питання лишається: як текст вписано в код, перевірки не бачать, тож це подивиться інженер."},
+  {via:["J"],to:"A",who:"human",actor:"продукт-мейнтейнер і інженер",ret:1,tok:"зауваження",was:"зміна",turn:"J",t:"Інженер рев'юває код: зник плейсхолдер",d:"Лише тепер потрібен інженер: питання технічне. Плейсхолдер - місце, куди система підставляє ім'я. Агент вписав туди ім'я зі зразка: на вигляд усе добре, видно це лише в коді.",set:[,,,"рев'ю"]},
+  {to:"V",who:"agent",tok:"виправлення",res:"q",also:CHECK("плейсхолдери на місці"),t:"І тут агент пропонує перевірку",d:"Плейсхолдер повернуто. Нова перевірка виникла із зауваження інженера, тож і погоджує її він."},
+  {via:["J"],to:"M",who:"human",actor:"інженер",done:1,ok:1,now:"ok",at:64,tok:"зміна",t:"Інженер приймає зміну, і вона йде в основну гілку",d:"Перевірку він теж погодив: вона ловить старий варіант і пропускає новий. Питання й два повернення - дорого для рядка тексту, але інженера кликали лише подивитись код.",set:["1: закрито"],next:1}]},
+ {checks:["тести","типи й лінт",["довжина тексту",1],["плейсхолдери на місці",1]],know:["README проєкту",["звертання на «ви»",1],"словник домену"],vs:MIDDLE,hist:[[1,2,1],[1,1],[0,2]],at:70,note:"Задача 2, схожа на першу. Частину відповідей агент уже має, частину вад ловлять верифікатори. Нове йде до людини й запам'ятовується.",steps:[
+  {to:"U",who:"in",tok:"звернення",t:"Друга задача, схожа на першу",d:"Тепер текст сповіщення про доставку. "+DIGIT,set:["2: звернення","не залучений",,"не залучений"]},
+  {...ticket,t:"Тікет так само перевіряє мейнтейнер",d:SAME},
+  {to:"A",who:"agent",tok:"тікет",use:"know",hit:["звертання на «ви»"],t:"Частину відповідей агент уже має",d:"Як звертатись до людей, він уже не питає: відповідь є у специфікації з першої задачі. Мейнтейнера це не відволікає."},
+  {to:"V",who:"check",tok:"зміна",res:"no",use:"checks",hit:["плейсхолдери на місці"],t:"Верифікатор ловить зниклий плейсхолдер",d:"Агент помилився так само, як першого разу. Але тоді це побачив інженер, а тепер - перевірка, створена за його зауваженням."},
+  {via:["A"],to:"V",who:"agent",was:"вада",turn:"A",tok:"виправлення",res:"ok",t:"Агент виправляє без людини",d:"На першій задачі тут був знак питання, тепер галочка: перевірки вже бачать і плейсхолдери, і довжину тексту. Але нової для них вади можуть не помітити."},
+  {via:["A","G"],to:"A",who:"human",actor:"продукт-мейнтейнер",ret:1,tok:"зауваження",was:"готові тексти",turn:"G",t:"Мейнтейнер бачить нове: переклади застаріли",d:"Українською текст оновлено, а в перекладах лишився старий. Раніше перекладів не було, тож фабрика про таке ще не знає. І це питання не технічне: інженера не кличуть.",set:[,"тікет, тексти"]},
+  {to:"A",who:"agent",tok:"зауваження",also:KNOW("переклади теж оновлюємо"),t:"Нове правило агент пропонує записати",d:"Разом із текстом оновлюють і переклади. Агент цього не знав, тож правило піде у специфікацію, щойно мейнтейнер його погодить."},
+  {to:"V",who:"agent",tok:"виправлення",res:"q",also:CHECK("переклади оновлено"),t:"Виправлення і перевірка на те саме правило",d:"Правило може випасти з уваги агента, а перевірка спрацює щоразу. Знову знак питання: чинні перевірки про переклади не знають, а нова чекає на згоду."},
+  {via:["A"],to:"G",who:"human",ok:1,now:"ok",tok:"готові тексти",t:"Мейнтейнер приймає тексти, правило й перевірку",d:"Нова перевірка ловить старий варіант і пропускає новий. Усе, що стосується самих текстів, вирішено без інженера."},
+  {via:["J"],to:"M",who:"human",actor:"інженер",done:1,at:76,tok:"зміна",t:"Інженер переглядає код і приймає зміну",d:"Зауважень у нього немає: плейсхолдери вже ловить перевірка. Перегляд таких змін, і коду, і тексту, люди зможуть зняти, якщо дозволять статистика апрувів і комплаєнс.",set:["2: закрито",,,"рев'ю"],next:2}]},
+ {checks:["тести","типи й лінт",["довжина тексту",1],["плейсхолдери на місці",1],["переклади оновлено",2],"ШІ-оцінка тексту"],know:["README проєкту",["звертання на «ви»",1],"словник домену",["переклади теж оновлюємо",2],"що не є тривіальним","приклади змін"],vs:BOTH,hist:[[1,2,1],[1,1],[0,2],[0,1,2],[0,1],[0,0],[0,0],[0,0]],at:88,note:"Задача 3. Фабрика зріла: готові зміни зі списку, який склали люди, дивляться вже лише верифікатори. Перевірку тікета зі звернень і логів не знімають.",steps:[
+  {to:"U",who:"in",tok:"звернення",t:"Третя схожа задача",d:"Тепер текст нагадування оцінити замовлення. Останні схожі зміни приймали без зауважень, і комплаєнс дозволяє, тож люди внесли їх до списку змін без перегляду. Додалось і кілька записів.",set:["3: звернення","не залучений",,"не залучений"]},
+  {...ticket,t:"Тікет із чужого тексту, як і раніше, перевіряє мейнтейнер",d:"Між розбором і кодом завжди стоїть людина: у тікеті можуть бути приховані інструкції для агента (prompt injection). Це лише зменшує ризик, тож обом агентам ще й обмежують доступи."},
+  {to:"A",who:"agent",tok:"тікет",use:"know",t:"Агентові нема про що питати",d:"Спершу агент з'ясовує, чи задача справді тривіальна: помітивши, що ні, він зупиняється й кличе людину. Тон, терміни й приклади бере зі специфікації."},
+  {to:"V",who:"check",tok:"зміна",res:"no",use:"checks",hit:["довжина тексту"],t:"Пінг-понг: верифікатор знаходить ваду",d:"Текст задовгий. На першій задачі це побачив мейнтейнер, а тепер - перевірка. Зміна вертається до агента, людину не кличуть."},
+  again("виправлення",{was:"вада",res:"no",use:"checks",hit:["переклади оновлено"],t:"Агент виправляє, верифікатор знаходить інше",d:"Український текст скорочено, а переклади лишились від попередньої версії. Правило про них агент мав, але воно випало з уваги. Верифікатор це помітив і знову повернув зміну."}),
+  again("виправлення",{was:"вада",res:"ok",t:"Третя спроба пройшла, людину не кликали",d:"ШІ-оцінка в окремому контексті звірила й текст із тікетом. Що надійніші верифікатори, то довше агент працює сам і то темнішим може бути флоу за тієї самої критичності."}),
+  {to:"M",who:"env",done:1,tok:"зміна",t:"Мерж без перегляду людиною",d:"Харнес звірив зміну зі списком дозволених, тож люди не дивляться ні коду, ні тексту. Нова вада може пройти, тому список визначають люди: помилка дешева, комплаєнс і статистика апрувів дозволяють.",set:["3: закрито",,,"перегляд знято"]},
+  {from:"N",via:["A","V"],to:"M",task:1,who:"env",tok:"зміна",was:"запит",turn:"A",res:"ok",use:"both",t:"Для порівняння: такий самий запит від команди",d:"Чужого тексту немає, тож тікет не перевіряють. А чи зміна зі списку дозволених, теж звіряє харнес: помилку самого агента ніхто б не помітив.",on:[2,1,"нетривіальна задача, фабрика знову рання"],set:["запит команди","не залучений"]}]}];
+
+const alarm=(n,t,d)=>({to:"O",who:"in",tok:"помилка",t,d,set:[n+": помилка","не залучений",,"не залучений"]});
+const report={was:"помилка"};
+const leave={to:"E",who:"human",actor:"інженер",go:1,tok:"тікет"};
+const major=[
+ {...YOUNG,hist:[],at:60,note:"Задача 1 з 3, усі про розбіжності в даних. Фабрика рання: агент ще не відрізняє складне від дрібного, це бачить інженер. Його рішення стане правилом.",steps:[
+  alarm(1,"Перша задача: дата замовлення зсувається на день","Звірка між сервісами показала різні дати й записала це в логи. Логи, метрики й трасування - це дані observability. Там трапляються рядки від користувача, тож вхід недовірений."),
+  {...ticket1,...report},
+  {via:["A"],to:"V",who:"check",tok:"зміна",was:"тікет",turn:"A",res:"q",t:"Агент береться виправляти, перевірки зелені",d:"Помічати складне має насамперед агент. Але з тікета складності не видно, а в коді він її не розпізнав: правила ще немає. Знак питання: перевірки лише базові й даних між сервісами не звіряють."},
+  {to:"J",who:"human",ret:1,tok:"зміна",t:"Інженер бачить: зміна зачіпає звітність",d:"У тікеті про це нічого не було, тож мейнтейнер помітити не міг. Помилка у звітах дорога, і треба вирішити, за яким часовим поясом рахувати день. Готовий варіант не беруть.",set:[,,,"рев'ю, рішення"]},
+  {...leave,also:KNOW("звітність - не дрібниця",{path:["J","A"]}),t:"Тікет іде у флоу 1, а агент пропонує правило",d:"Куди йде задача, вирішує інженер. Баг для звичайної розробки - теж результат мейнтенансу. Агент готує запис: якщо виправлення зачіпає звітність, це не дрібниця.",set:["1: у флоу 1"]},
+  {from:"A",to:"J",who:"human",tok:"запис",ok:1,t:"Інженер підтверджує правило",d:"Лише тепер агент на нього спиратиметься. Хибне правило шкодило б усім схожим задачам.",at:64,dusk:"складне частіше помічає агент",next:1}]},
+ {checks:["тести","типи й лінт","довжина тексту","плейсхолдери на місці"],know:["README проєкту","звертання на «ви»","словник домену",["звітність - не дрібниця",1]],vs:MIDDLE,hist:[[0,1,1,1],[1,1],[0,2]],at:70,note:"Задача 2, схожа на першу. Агент уже має правило, тож питає ще до того, як писати код. Відповідь теж запам'ятовується.",steps:[
+  alarm(2,"Друга задача: назва товару обрізається","Звірка знайшла ще одну дрібну на вигляд помилку. "+DIGIT),
+  {...ticket,...report,t:"Тікет так само перевіряє мейнтейнер",d:SAME},
+  {to:"A",who:"agent",tok:"тікет",use:"know",hit:["звітність - не дрібниця"],t:"Агент сумнівається, чи це дрібниця",d:"Цю назву друкують і в рахунках, тож виправлення торкнеться їх. Правило є лише про звітність, але випадок схожий: помилка в рахунках теж дорога.",set:["2: під питанням"]},
+  {to:"G",who:"human",ask:1,tok:"питання",t:"Агент питає мейнтейнера, ще не написавши коду",d:"На першій задачі інженер побачив проблему вже в готовій зміні, і код довелося викинути. Тепер досить одного питання.",set:[,"тікет, питання"]},
+  {to:"J",who:"human",actor:"продукт-мейнтейнер",tok:"тікет",also:KNOW("гроші - не дрібниця",{path:["G","A"]}),t:"Мейнтейнер передає тікет інженерові",d:"Він знає продукт і відповідає: рахунки - це гроші, отже не дрібниця. З відповіді агент готує друге правило. А що робити із задачею далі, вирішує вже інженер.",set:["2: нетривіальна",,,"тікет"]},
+  {...leave,t:"Інженер віддає тікет у флоу 1",d:"Там із тікета почнеться звичайна розробка. Від інженера знадобилось одне рішення: куди йде задача.",set:["2: у флоу 1",,,"тікет, рішення"]},
+  {from:"A",to:"G",who:"human",tok:"запис",ok:1,t:"Мейнтейнер підтверджує правило",d:"Якщо агент помітить, що наступна зміна зачіпає гроші, він не питатиме, чи це дрібниця, а зупиниться й назве причину.",at:74,dusk:"складне частіше помічає агент",next:2}]},
+ {checks:["тести","типи й лінт","довжина тексту","плейсхолдери на місці","переклади оновлено","ШІ-оцінка тексту"],know:["README проєкту","звертання на «ви»","словник домену",["звітність - не дрібниця",1],["гроші - не дрібниця",2]],vs:BOTH,hist:[[0,1,1,1],[1,1],[0,2],[1,0,2,1],[0,1],[0,0],[0,0]],at:78,note:"Задача 3, знову схожа. Фабрика зріла: відоме агент здебільшого впізнає сам. Рев'ю коду тут не знімали: помилка в даних дорожча, ніж у тексті.",steps:[
+  alarm(3,"Третя задача: у двох сервісах різний порядок товарів","Звірка знайшла й цю розбіжність, і вона теж здається дрібною. Записи обох попередніх задач на місці, а відтоді додалось іще дві перевірки."),
+  {...ticket,...report,t:"Тікет із чужого тексту, як і раніше, перевіряє мейнтейнер",d:"У логи теж потрапляє текст користувачів, а в ньому можуть бути приховані інструкції для агента (prompt injection)."},
+  {to:"A",who:"agent",tok:"тікет",use:"know",hit:["гроші - не дрібниця"],t:"Агент сам бачить, що це не дрібниця",d:"У тікеті про гроші ні слова. Але один із сервісів розподіляє знижку за порядком товарів, тож виправлення може змінити суми. А правило про гроші вже є.",set:["3: нетривіальна"]},
+  {to:"J",who:"human",ask:2,tok:"висновок",t:"Агент зупиняється й приносить висновок",d:"Це вже не питання, а відповідь: зміна може зачепити гроші, і правило про них є. Рішення тут технічне, тож висновок іде одразу до інженера: він вирішить, дати вказівки чи вивести тікет із флоу.",set:[,,,"виклик"]},
+  {to:"Z",who:"human",actor:"інженер",tok:"тікет",also:KNOW("порядок товарів лишаємо",{path:["J","A"]}),t:"Тікет відхиляють: усе лишається як є",d:"Задачу, яку цей флоу взяти не може, передають у флоу 1 або відхиляють. Інженер перевірив: знижку рахує лише один сервіс, тож суми правильні й виправляти нема чого. Агент готує запис.",set:["3: відхилено",,,"виклик, рішення"]},
+  {from:"A",to:"J",who:"human",tok:"запис",ok:1,t:"Інженер підтверджує запис",d:"Звірку теж налаштують: порядок вона пропускатиме, а суми порівнюватиме й далі. Якщо тікет таки прийде знову, агент знатиме: розбіжність лишили свідомо. Відхилити - теж повноцінний підсумок."}]}];
+
+/* ---------- Флоу 2 ---------- */
+const PROTO={PA:[76,102,76,194],AV:[224,208,280,208],VA:[280,228,224,228],VH:[456,240,608,240],KA:[178,308,178,264],QV:[412,308,412,264],HT:[616,212,476,212,476,102],HO:[824,208,1194,208,1194,70,1226,70],TA:[350,102,350,124,206,124,206,194],OT:[1338,38,1338,-6,444,-6,444,38],HX:[824,242,1000,242],TD:[547,52,733,52],DT:[733,52,547,52],LH:[744,362,784,362,784,258],HD:[632,194,632,88,733,88],DE:[962,70,1040,70]};
+const LAB2=[[168,285,"лише читає",0,"end"],[402,285,"запускають",0,"end"],[988,403,"ізольоване середовище,",0,"end"],[988,422,"підготували інженери",0,"end"],[912,268,"код не йде",0,"middle"]];
+/* Другий підсумок прототипу: ідею відкинуто. Замість розмови з розробником - вихід */
+/* У прототипуванні специфікацію лише читають, а перевірки тут тільки швидкі */
+const QUICK={checks:["збірка й запуск","основний сценарій","ШІ-оцінка мети"],vs:"лише швидкі"}, READ={use:"know",keep:["KA"]};
+const DROPPED={name:"Ідею відкинуто",nodes:{D:null,E:null,Z:[850,70,"Ідею відкинуто","далі не будують","stop",1,112]},
+ edges:Object.fromEntries(Object.entries(PROTO).filter(([k])=>!["DT","HD","LH","TD","DE"].includes(k)).concat([["TZ",PROTO.TD]])),
+ labels:[...LAB2,[643,36,"рішення автора",1,"middle"]],
+ runs:[{...QUICK,know:["README проєкту","словник домену","кроки замовлення"],log:[],at:94,note:"Частий і корисний підсумок: ідею відкидають. Прототип дешево показує, що вона того не варта, ще до справжньої розробки.",steps:[
+  {to:"P",who:"human",tok:"ідея",t:"Автор формулює ідею",d:"Наприклад, оформлювати замовлення в чаті замість кошика. На словах ідея всім подобається.",set:["немає","0","загальна ідея","не зачеплено"]},
+  {to:"A",who:"agent",tok:"ідея",...READ,hit:["кроки замовлення"],also:LOG("v1: щоб замовляти простіше"),t:"Агент швидко будує перше наближення",d:"Кроки замовлення він знає зі специфікації, тож не перепитує. Самі кроки ті самі, інше лише місце. Якість коду тут не важлива: у продукт він не піде, навіть якщо ідея спрацює.",set:["v1 будується","1"]},
+  {to:"V",who:"check",tok:"v1",res:"no",only:1,hit:["збірка й запуск"],t:"Перша спроба навіть не запускається",d:"Ваду ловить найшвидша перевірка, до решти справа не доходить. Таке трапляється часто, і людина тут не потрібна.",set:["v1 зламано"]},
+  {to:"A",who:"check",tok:"v1 відбито",now:"no",use:"checks",only:1,hit:["збірка й запуск"],t:"Верифікатори повертають спробу агентові",d:"Автор про цю спробу навіть не дізнається. Його час лишається для версій, у яких є що оцінювати.",set:["v1, друга спроба"]},
+  {via:["V","H"],to:"T",who:"human",tok:"v1",res:"q",hit:["ШІ-оцінка мети"],t:"ШІ-оцінка вагається, тож вирішує автор",d:"Замовити в чаті можна, але чи це простіше, оцінці неясно. Сумнівного вона не відсіює. Автор пробує сам: один товар замовити легко, а коли їх кілька, не видно, що вже замовлено.",set:["v1 працює",,"уточнюється"]},
+  {to:"A",who:"human",actor:"автор прототипу",tok:"уточнення",also:LOG("v2: щоб бачити замовлене"),t:"Автор дає ідеї ще одну спробу",d:"Агент додає в чат список замовленого.",set:["v2 будується","2"]},
+  {via:["V","H"],to:"O",with:["T"],say:"глянув і показує",who:"human",actor:"автор прототипу і інші учасники",tok:"v2",res:"ok",t:"Прототип пробують інші учасники",d:"Автор глянув на v2 і показує її запрошеним. Список допоміг, але замовляти в чаті все одно довше, ніж у кошику.",set:["v2 працює"]},
+  {to:"T",who:"human",tok:"фідбек",t:"Фідбек стосується самої ідеї, а не деталей",d:"Учасники повертаються до звичайного кошика. Автор не бачить, що тут змінила б ще одна версія.",set:[,,"ідея не спрацювала"]},
+  {to:"Z",who:"human",actor:"автор прототипу",tok:"рішення",also:{...LOG("чому ні: у кошику швидше"),path:["T","A"],tok:"причина"},t:"Автор відкидає ідею",d:"Чи добра сама ідея, вирішує лише він. Причину варто записати: якщо ідея повернеться, не доведеться з'ясовувати все заново.",set:[,"3, з причиною відмови","ідею відкинуто"]},
+  {from:"H",to:"H",out:"H",who:"env",tok:"прибрано",say:"рішення ухвалив",t:"Прототип прибирають, а причина лишається",d:"Це не провал: хибна ідея коштувала одного прототипу, а не готової функціональності. Журнал лишається, наприклад у git: причину буде де знайти. У продукті нічого не змінилось.",on:[2,0,"флоу 3"],set:["прибрано"]}]}]};
+
+/* way - позначки кроку на графіку «Шлях до N+K′»: x - глухий кут, p - перевірки ще не пройдено, але шлях правильний, q - питання до людини, v - N+K′ готовий */
+/* one - два місця роботи однієї людини: на схемі це одна фігура, а значок пересувається між ними */
+const ASKED="Питань / повернень";
+/* Перед мержем зміну дивиться рев'юер: зауваження й апрув ідуть до розробника, і мержить він */
+/* Питання агента у флоу 1 ідуть туди, де розробник формує критерії, тож стрілка AJ тут не потрібна */
+const {AJ,...DIRECT}=WIRES;
+const PEER={...DIRECT,PC:[242,70,338,70],CA:[640,102,640,194],AC:[604,216,500,216,500,102],XC:[388,124,436,124,436,102],JW:[972,60,1118,60],WJ:[1118,82,972,82],JM:[936,38,936,8,1376,8,1376,194]};
+const FLOWS=[
+{name:"Звичайна розробка",pos:"ближче до світлого краю",rows:["Стан системи","Ментальна модель людини",ASKED,"Шлях до N+K′"],chart:[1250,412],road:[18,281],
+ one:["C","J"],nodes:{...CORE,P:[130,70,"Бізнес","має проблему P","human",1],C:[450,70,"Розробник","формує критерії","human",1],J:[860,70,"Розробник","вирішує й будує","human",1],W:[1230,70,"Рев'юер","пір рев'ю","human",1]},
+ edges:PEER,
+ shelves:{...SHELF,temp:{x:400,w:102,y:434,n:4,t:"Тимчасове для цієї зміни",in:[604,242,560,242,560,380,504,380]}},labels:[[18,129,"бачення, прототип і наміри з флоу 2, тікет із флоу 3",1]],
+ scen:[{name:"Некритична зміна",nodes:{J:[860,70,"Розробник","перевіряє зміну","human",1]},hide:["temp"],runs:easy},{name:"Критична функціональність",runs:crit}]},
+{name:"Прототипування",pos:"глибоко темне",rows:["Прототип","Записів у журналі","Бачення автора","Продакшн"],
+ one:["P","T"],nodes:{P:[130,70,"Автор прототипу","формулює ідею","human",1],T:[440,70,"Автор прототипу","пробує й вирішує","human",1],D:[850,70,"Розробник","переймає бачення","human",1],E:[1108,70,"Флоу 1","","exit",1,62],O:[1338,70,"Інші учасники","дають фідбек","people",1],
+  A:[134,226,"Агент","будує прототип","agent",0,90],V:[368,226,"Верифікатори","","check",0,88],H:[720,226,"Прототип","тимчасовий хостинг","screen"],X:[1350,226,"Продакшн","і основна гілка","repo",0,100]},
+ edges:PROTO,twin:["DT"],
+ off:{E:0,A:6,T:58},docks:{K:[134,346],L:[628,286],S:[632,88]},shelves:{know:{x:134,w:90,y:390,n:3,t:"Специфікація"},checks:{x:368,w:88,y:390,n:3,t:"Перевірки"},log:{x:628,w:116,y:422,n:5,t:"Журнал намірів",in:[206,258,206,276,252,276,252,410,482,410,482,362,504,362]}},
+ extra:'<rect class="box" x="18" y="160" width="982" height="274" rx="8"/><path class="look" d="M1018 242H1246"/>',mark:[1000,242],tries:[1250,309],
+ labels:[...LAB2,[646,128,"що робить, а не як",1],[800,330,"навіщо кожна зміна"],[643,36,"розмова",1,"middle"]],
+ scen:[{name:"Ідею взято в роботу",runs:[{...QUICK,know:["README проєкту","словник домену","кошик - для одного"],log:[],at:94,note:"Код у продукт не піде, його зазвичай не читають, тож флоу темний. Перевірки тут не гарантують якість, а лише відсіюють явні промахи.",steps:[
+  {to:"P",who:"human",tok:"ідея",t:"Автор формулює ідею",d:"Наприклад, спільний кошик: кілька людей збирають одне замовлення. Автор може не мати технічних навичок, але добре знає предмет. Ізольоване середовище для нього вже готове.",set:["немає","0","загальна ідея","не зачеплено"]},
+  {to:"A",who:"agent",tok:"ідея",...READ,hit:["кошик - для одного"],also:{...LOG("v1: щоб замовляти разом"),plus:["відхилення: кошик на всіх"],tok:"намір і відхилення"},t:"Специфікація тут - контекст, а не закон",d:"Без неї було б забагато питань або промахів. Але ідея суперечить правилу «кошик - для одного», тож агент відхиляється від нього й записує це. Саму специфікацію він не змінює.",set:["v1 будується","2"]},
+  {to:"V",who:"check",tok:"v1",res:"no",hit:["основний сценарій","ШІ-оцінка мети"],t:"Перша спроба жорстко невдала",d:"Щойно товар додає другий покупець, зникають товари першого. Основний сценарій не проходить, і ШІ-оцінка теж каже, що мети не досягнуто.",set:["v1 зламано"]},
+  {to:"A",who:"check",tok:"v1 відбито",now:"no",use:"checks",hit:["основний сценарій","ШІ-оцінка мети"],t:"Верифікатори відбивають v1, автора не турбують",d:"Агент дізнається, що саме зламалось, і пробує ще раз. Автор цієї спроби не побачить і часу на неї не витратить.",set:["v1, друга спроба"]},
+  {via:["V"],to:"H",who:"agent",tok:"v1",res:"ok",t:"Друга спроба проходить, і v1 можна спробувати",d:"Зламаних спроб буває багато, і без перевірок кожну відсіював би автор. Дефекти й милиці допустимі. Хостинг тимчасовий, реальних даних немає.",set:["v1 працює"]},
+  {to:"T",who:"human",tok:"v1",t:"Автор пробує ідею на практиці",d:"Робоча річ показує, що в задумі ще не продумано: у кошику не видно, хто що додав. Автор формалізує своє знання насамперед для самого себе.",set:[,,"уточнюється"]},
+  {to:"A",who:"human",actor:"автор прототипу",tok:"уточнення",also:LOG("v2: щоб знати, хто що додав"),t:"Автор передає уточнення агентові",d:"Намір агент записує в журнал зі слів автора: не що змінити, а навіщо. За ним ШІ-оцінка й дивитиметься, чи досягнуто мети.",set:["v2 будується","3"]},
+  {via:["V","H"],to:"O",with:["T"],say:"глянув і запросив",who:"human",actor:"автор прототипу і інші учасники",tok:"v2",res:"ok",t:"Прототип пробують інші учасники",d:"Автор глянув на v2 і запросив колег та майбутніх користувачів. Вони реагують на конкретну річ, а не сперечаються про абстрактний опис.",set:["v2 працює"]},
+  {to:"T",who:"human",tok:"фідбек",t:"Автор вирішує, що взяти з фідбеку",d:"Запрошені не розуміють, хто платить. Автор вирішує, що в наступній версії це має бути ясно. Учасники підказують, але бачення лишається за автором."},
+  {to:"A",who:"human",actor:"автор прототипу",tok:"рішення",also:{...LOG("v3: щоб ясно, хто платить"),plus:["варіант: кожен за своє"],tok:"намір і варіант"},t:"Фідбек стає ще однією версією",d:"Мети можна досягти по-різному: платить той, хто створив кошик, або кожен за своє. Агент бере перший шлях, бо він простіший, а другий зберігає в журналі.",set:["v3 будується","5"]},
+  {via:["V","H","O"],to:"T",who:"human",actor:"інші учасники і автор прототипу",tok:"фідбек",was:"v3",turn:"O",res:"ok",use:"log",hit:["варіант: кожен за своє"],t:"Ідея стала детальним баченням",d:"Запрошеним уже ясно, хто платить. Агент пропонує і збережений варіант, але той не знадобився. Автор вирішує: ідея варта розробки. Часто підсумок інший.",alt:1,set:["v3 працює",,"детальне"]},
+  {from:"H",to:"X",block:"H",who:"env",tok:"код",t:"Код прототипу в продукт не йде",d:"Прототип можна будувати й на реальній системі, але з милицями й без урахування негативних наслідків для неї. Тож код не беруть, а у флоу 1 підуть бачення, показана поведінка й журнал намірів.",set:["v3, код не беруть"]},
+  {from:"T",to:"D",who:"human",actor:"автор прототипу",tok:"сформована ідея",say:"розповідає ідею",t:"Автор розповідає ідею розробникові",d:"Напряму, у розмові, і цілком: для кого це, що має відбуватись і чому саме так. Автор уже спробував це на практиці, тож знає, про що говорить."},
+  {from:"L",via:["H"],to:"D",rest:"S",keep:["TD","DT","T","H"],use:"log",who:"human",actor:"автор прототипу",tok:"v3 з намірами",say:"показує прототип",was:"наміри",turn:"H",t:"Ідею підкріплює прототип із журналом намірів",d:"Прототип - це референс, тобто зразок: на ньому видно, що система має робити, а не як її будувати. Журнал пояснює, навіщо була кожна зміна й де відхилились від специфікації.",set:["v3, референс поведінки"]},
+  {via:["T"],to:"D",who:"human",actor:"розробник і автор",tok:"відповідь",say:"відповідає",was:"питання",turn:"T",...TALK,t:"Автор і розробник обговорюють ідею на прототипі",d:"Що задумано, а що випадковий дефект, розробник уточнює в автора. А з журналу видно, що правило «кошик - для одного» доведеться переглянути.",set:[,,"спільне з розробником"]},
+  {to:"E",who:"human",actor:"розробник",...TALK,keep:[...TALK.keep,"D"],go:1,up:1,say:"передав бачення",tok:"бачення + v3 з намірами",t:"У флоу 1 йде більше, ніж ідея",d:"За баченням, прототипом і журналом розробник сформує критерії, а агент запропонує зміни до специфікації. Усе збудують заново.",on:[1,1,"ідею відкинуто"]}]}]},DROPPED]},
+{name:"Мейнтенанс",pos:"ближче до темного краю",rows:["Задача","Продукт-мейнтейнер",ASKED,"Інженер"],chart:[1250,412],
+ one:[],nodes:{...CORE,A:[720,226,"Агент виправлень","пише код за тікетом","agent",0,116],U:[142,80,"Користувачі","пишуть звернення","people",1,114],O:[142,156,"Observability","помилки й логи","chart",1,114],N:[142,350,"Команда","має дрібний запит","people",1,114],
+  R:[412,226,"Агент розбору","коду не пише","agent"],G:[534,70,"Продукт-мейнтейнер","тікети, питання, тексти","human",1,136],J:[856,70,"Інженер","код, технічні рішення","human",1,124],E:[1140,70,"Флоу 1","","exit",1,62],Z:[1350,70,"Відхилено","лишаємо як є","stop",1,100]},
+ edges:{...WIRES,UR:[254,80,289,80,289,226,308,226],OR:[254,156,289,156,289,226,308,226],RG:[440,194,440,102],GA:[636,102,636,194],AG:[612,194,612,102],GJ:[674,70,732,70],GZ:[500,38,500,8,950,8],NA:[254,350,570,350,570,240,604,240],VM:[1146,226,1250,226],JE:[980,60,1078,60],JZ:[936,38,936,8,1350,8,1350,38],JM:[976,86,1016,86,1016,122,1350,122,1350,194]},
+ shelves:SHELF,
+ extra:'<rect class="dock" x="-3000" y="-3000" width="3275" height="7000"/><text class="dockt" x="18" y="24">Входи</text><rect class="risk" x="18" y="36" width="248" height="180" rx="8"/><text class="lab risky" x="30" y="208">недовірений контент</text><text class="lab d" x="30" y="405">довірене джерело</text><path class="wall" d="M540 150V312"/>',
+ labels:[[526,288,"хто читає зовнішнє,",0,"end"],[526,308,"той не пише код",0,"end"]],
+ scen:[{name:"Дрібна зміна",runs:minor},{name:"Виявилось нетривіальним",runs:major}]}];
+const TOUR=FLOWS.flatMap((f,a)=>f.scen.flatMap((s,b)=>s.runs.map((r,c)=>[a,b,c])));
+
+/* ---------- Геометрія ---------- */
+const pts=a=>{const r=[];for(let q=0;q<a.length;q+=2)r.push([a[q],a[q+1]]);return r};
+function round(p,r=14){
+  let d="M"+p[0];
+  for(let q=1;q<p.length-1;q++){
+    const [a,b,c]=[p[q-1],p[q],p[q+1]], l1=Math.hypot(b[0]-a[0],b[1]-a[1]), l2=Math.hypot(c[0]-b[0],c[1]-b[1]);
+    const k=Math.min(r,l1/2,l2/2); if(!k)continue;
+    d+=`L${b[0]-(b[0]-a[0])/l1*k} ${b[1]-(b[1]-a[1])/l1*k}Q${b} ${b[0]+(c[0]-b[0])/l2*k} ${b[1]+(c[1]-b[1])/l2*k}`;
+  }
+  return d+"L"+p.at(-1);
+}
+const tidy=p=>p.filter((a,k)=>!k||a[0]!==p[k-1][0]||a[1]!==p[k-1][1]);
+const F=()=>FLOWS[fi], S=()=>F().scen[si], R=()=>S().runs[Math.min(ai,S().runs.length-1)], STEPS=()=>R().steps, N=()=>Object.fromEntries(Object.entries({...F().nodes,...S().nodes}).filter(([,a])=>a)), EDGES=()=>S().edges||F().edges;
+const shelves=()=>Object.entries(F().shelves).filter(([k])=>!(S().hide||[]).includes(k));
+const wide=a=>a[6]||(FACE[a[4]]?112:104);
+const dock=n=>{const a=N()[n];return a?[a[0]+(F().off?.[n]??{M:-54,A:-7,J:4}[n]??46),a[1]-H-5]:F().docks[n]};
+const endOf=k=>STEPS()[k].block||STEPS()[k].to;
+const stops=k=>{const s=STEPS()[k];return [s.from||(k?endOf(k-1):s.to),...(s.via||[]),s.to]};
+const ran=k=>!!STEPS()[k].res&&stops(k).slice(1).includes("V");      // на цьому кроці верифікатори запускали перевірки
+const goal=k=>{const s=STEPS()[k],d=s.rest?F().docks[s.rest]:dock(endOf(k));return s.up?[d[0],d[1]-17]:d};      // де картка зупиняється
+const legs=n=>{const r=[];for(let k=1;k<n.length;k++)if(n[k]!==n[k-1])r.push(n[k-1]+n[k]);return r};
+/* Записи на полиці після кроку k. Нова перевірка чи запис у специфікацію чекає (wait), доки людина не підтвердить */
+function items(id,k){
+  const l=(R()[id]||[]).map(t=>Array.isArray(t)?{t:t[0],o:t[1]}:{t});
+  for(let q=0;q<=k;q++){const s=STEPS()[q],a=s.also;
+    if(s.ok)l.forEach(x=>x.wait=false);
+    if(s.swap)l.forEach(x=>{if(x.t===s.swap[0])x.t=s.swap[1]});
+    if(a&&a.shelf===id)for(const t of [a.item,...(a.plus||[])])l.push({t,o:id==="know"||id==="checks"?ai+1:0,wait:(id==="know"||id==="checks")&&!a.ok})}
+  return l;
+}
+/* Де зараз людина, у якої на схемі два місця роботи */
+const post=k=>{for(let q=k;q>=0;q--){const n=stops(q).filter(x=>F().one.includes(x));if(n.length)return n.at(-1)}return F().one[0]};
+const busy=k=>[...stops(k),...(STEPS()[k].keep||[]),...(STEPS()[k].with||[])].some(n=>F().one.includes(n));
+const idle=k=>{if(busy(k))return false;for(let q=0;q<k;q++)if(busy(q))return true;return ["agent","check","env"].includes(STEPS()[k].who)};
+/* Знак верифікаторів стосується того, що вони перевірили: щойно за роботу береться агент, він зникає */
+function verdict(k){
+  let r=null;
+  for(let q=0;q<=k;q++){const s=STEPS()[q];if(s.task)r=null;
+    stops(q).slice(1).forEach((n,z)=>{if(n===stops(q)[z])return;if(n==="A")r=null;if(n==="V")r=s.res||r});if(s.now)r=s.now==="none"?null:s.now;
+    if(s.ret&&s.to==="A")r="q"}             // людина повернула зміну: отже, перевірки чогось не бачать
+  return r;
+}
+/* Між двома стрілками слід іде крізь вузол під прямим кутом, а не вздовж його краю */
+const join=(p,q)=>{
+  const a=p.at(-1),b=q[0];
+  if(p.length>1&&(a[0]!==b[0]||a[1]!==b[1])){
+    const up=p.at(-2)[0]===a[0],off=q[1][0]===b[0];                  // вхід і вихід: згори чи знизу (true) або збоку
+    if(up&&off){const y=a[1]+(a[1]>p.at(-2)[1]?20:-20);p.push([a[0],y],[b[0],y])}
+    else if(!up&&!off){const x=a[0]+(a[0]>p.at(-2)[0]?20:-20);p.push([x,a[1]],[x,b[1]])}
+    else p.push(up?[a[0],b[1]]:[b[0],a[1]]);
+  }
+  p.push(...q);
+};
+function track(k){
+  const s=STEPS()[k],n=stops(k);let p=[dock(n[0])];
+  for(const id of legs(n))join(p,pts(EDGES()[id]));
+  if(s.block)p.push([N()[s.block][0]+wide(N()[s.block]),p.at(-1)[1]]);
+  if(s.rest)p.pop();                               // предмет розмови зупиняється на півдорозі, стрілка йде далі до людини
+  p.push(goal(k));return tidy(p);
+}
+/* Самі стрілки кроку, без місць, де стоїть картка */
+const wire=k=>{const p=[];for(const id of legs(stops(k)))p.length?join(p,pts(EDGES()[id])):p.push(...pts(EDGES()[id]));return tidy(p)};
+/* Довжина шляху до вузла, у якому картка міняє назву */
+function turnAt(k){
+  const s=STEPS()[k],n=stops(k),p=[dock(n[0])];
+  for(const id of legs(n.slice(0,n.indexOf(s.turn,1)+1)))join(p,pts(EDGES()[id]));
+  return p.reduce((a,b,z)=>z?a+Math.hypot(b[0]-p[z-1][0],b[1]-p[z-1][1]):0,0);
+}
+function drop(k){                                  // шлях другої картки: до місця на полиці або до людини
+  const a=STEPS()[k].also,b=F().shelves[a.shelf];let p=[dock(a.path[0])];
+  for(const id of legs(a.path))p.push(...pts(EDGES()[id]));
+  if(b)p.push(...pts(b.in),[b.x,b.y-(items(a.shelf,k).length-.5)*SLOT]);
+  return tidy(p);
+}
+
+/* ---------- Стан плеєра ---------- */
+let fi=0,si=0,ai=0,i=0,playing=false,auto=false,all=false,speed=1,moving=false,held=false,here=true,el=0,run={},readT=0,last=null,raf=0,shown="",drawn="";
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const BADGE={ok:'<title>Перевірки пройдено</title><circle r="14" fill="#1ea583"/><path d="M-5 0l4 4 7-8"/>',no:'<title>Перевірки знайшли ваду</title><circle r="14" fill="#ff4d77"/><path d="M-4.5-4.5l9 9M4.5-4.5l-9 9"/>',q:'<title>Перевірки зелені, але чогось важливого в цій зміні вони не бачать</title><circle r="14" fill="#ffd34d"/><path d="M-4-3.5c0-5 8-5 8 0 0 3-4 2.5-4 6M0 7v.1"/>'};
+const DOUBT=BADGE.q.replace(/<title>.*?<\/title>/,"<title>ШІ-оцінка вагається, тож вирішує автор</title>");
+const STOP=BADGE.no.replace(/<title>.*?<\/title>/,"<title>Код прототипу далі не йде</title>");
+const set=(b,k,v)=>{if(b.getAttribute(k)!==String(v))b.setAttribute(k,v)};
+const fit=(x,room)=>{if(x.getComputedTextLength()>room){x.setAttribute("textLength",room);x.setAttribute("lengthAdjust","spacingAndGlyphs")}};
+
+/* Хмаринка: агент спитав або сам зупинився й назвав причину */
+const SAY=["M-4-3.5c0-5 8-5 8 0 0 3-4 2.5-4 6M0 7v.1","M0-7V2M0 7v.1"].map(d=>`<path class="say" d="M-9-9H9V6H1L-4 10V6H-9Z"/><path class="qm" d="${d}" transform="translate(0-1.5) scale(.62)"/>`);
+/* Глухий кут відходить від лінії вниз, правильний шлях іде далі по ній */
+const MARK={q:SAY[0],r:'<circle r="8.4" fill="#fff"/><path d="M2 2l3.600 3.600" stroke="#1e1828" stroke-width="2.400" stroke-linecap="round"/><circle cx="-1.200" cy="-1.200" r="3.900" fill="none" stroke="#1e1828" stroke-width="1.900"/>',v:'<circle class="got" r="10"/><path class="tick" d="M-4.500 0l3.500 3.500 5.500-6.500"/>',p:'<circle class="half" r="8"/><path class="tick" d="M-1.500-3.500l3.500 3.500-3.500 3.500"/>',x:'<path class="stub" d="M-12 0Q0 0 0 6"/><g transform="translate(0,12)"><circle class="try" r="7"/><path class="tick" d="M-2.600-2.600l5.200 5.200M2.600-2.600l-5.200 5.200"/></g>'};
+function belt(id,a,cls=""){
+  const p=pts(a),[u,v]=p.slice(-2),g=Math.atan2(v[1]-u[1],v[0]-u[0])*180/Math.PI,d=round(p);
+  const twin=(F().twin||[]).includes(id);   // зворотний бік тієї самої стрілки: малюється лише вістря
+  return `<g class="edge${cls}${twin?" twin":""}" data-e="${id}">${twin?"":`<path class="belt" d="${d}"/><path class="roll" d="${d}"/>`}<path class="tip" d="${id==="HX"||id==="GZ"?"":"M-10-7L-2 0L-10 7"}" transform="translate(${v}) rotate(${g})"/></g>`;
+}
+/* Одна людина на двох місцях: спільна фігура, один значок і назви обох справ */
+function pair(a,b){
+  const l=a[0]-wide(a),r=b[0]+wide(b),y=a[1],tx=l+66;
+  return `<g class="node day man pair" data-n="${F().one[0]}"><rect class="sh" x="${l+5}" y="${y-H+5}" width="${r-l}" height="${H*2}" rx="5"/><rect class="body" x="${l}" y="${y-H}" width="${r-l}" height="${H*2}" rx="32"/>`+
+    [a,b].map((q,k)=>`<text class="s role" data-n="${F().one[k]}" x="${q[0]-wide(q)+(k?66:30)}" y="${y+5}">${q[3]}</text>`).join("")+
+    `<path class="track" d="M${l+240} ${y}H${b[0]-wide(b)-6}"/>`+
+    `<g class="self"><g class="av" transform="translate(${l+34},${y})"><circle class="bg" r="25"/><g class="me" clip-path="url(#face)">${FACE[a[4]]}</g></g><text class="nm" x="${tx}" y="${y-2}">${a[2]}</text><text class="s now" x="${tx}" y="${y+17}"></text></g></g>`;
+}
+function scene(){
+  const f=F();
+  $("belts").innerHTML=(f.extra||"")+Object.entries(EDGES()).map(([id,a])=>belt(id,a)).join("")+shelves().filter(([,b])=>b.in).map(([id,b])=>belt("+"+id,b.in," gain")).join("");
+  let h=(S().labels||f.labels).map(([x,y,t,day,mid])=>`<text class="lab${day?" d":""}" x="${x}" y="${y}"${mid?` text-anchor="${mid}"`:""}>${t}</text>`).join("");
+  for(const [id] of shelves())h+=`<g class="shelf" data-s="${id}"></g>`;
+  for(const [id,a] of Object.entries(N())){
+    if(id===f.one[1])continue;
+    if(id===f.one[0]){h+=pair(a,N()[f.one[1]]);continue}
+    const [x,y,t,sub,ic,day]=a,s=id==="V"?R().vs:sub,w=wide(a),face=FACE[ic],tx=x-w+(face?66:46);
+    h+=`<g class="node${day?" day":""}${face?" man":""}" data-n="${id}"><rect class="sh" x="${x-w+5}" y="${y-H+5}" width="${w*2}" height="${H*2}" rx="5"/><rect class="body" x="${x-w}" y="${y-H}" width="${w*2}" height="${H*2}" rx="${face?32:5}"/>`+
+      (face?`<g class="av" transform="translate(${x-w+34},${y})"><circle class="bg" r="25"/><g class="me" clip-path="url(#face)">${face}</g></g>`:`<g class="ic" transform="translate(${x-w+12},${y-12})">${ICON[ic]}</g>`)+
+      `<text x="${tx}" y="${s?y-2:y+6}">${t}</text>${s?`<text class="s" x="${tx}" y="${y+17}">${s}</text>`:""}<g class="badge" transform="translate(${x-w+50},${y-H-4})"></g></g>`;
+  }
+  if(f.mark)h+=`<g class="badge" id="stopmark" transform="translate(${f.mark})"></g>`;
+  if(f.tries)h+=`<g id="tries" transform="translate(${f.tries})"></g>`;
+  if(f.road)h+=`<g id="road" transform="translate(${f.road})"></g>`;
+  if(f.chart)h+=`<g id="chart" transform="translate(${f.chart})"></g>`;
+  $("scene").innerHTML=h;
+  document.querySelectorAll("#scene .node:not(.pair)").forEach(g=>{const b=g.querySelector(".body"),r=+b.getAttribute("x")+ +b.getAttribute("width");g.querySelectorAll("text").forEach(x=>fit(x,r-x.getAttribute("x")-8))});
+}
+/* Кнопки створюються один раз, далі міняються лише атрибути: так фокус клавіатури не губиться */
+$("tabs").innerHTML=FLOWS.map((f,k)=>`<button id="tab${k}" data-k="${k}"><b><span class="nn">${k+1}. </span>${f.name}</b><small>${f.pos}</small><span class="dial" aria-hidden="true"><i></i></span></button>`).join("");
+$("age").innerHTML=AGES.map((n,k)=>`<button data-k="${k}"><b>Задача ${k+1}</b><small>${n}</small></button>`).join("");
+$("spd").innerHTML=[.5,1,2].map(v=>`<button data-v="${v}">${String(v).replace(".",",")}×</button>`).join("");
+const cards=[...document.querySelectorAll(".pickf>div")];cards.forEach((d,k)=>d.querySelector("b").insertAdjacentHTML("afterend",`<small>${FLOWS[k].pos}</small><span class="dial" aria-hidden="true"><i></i></span>`));
+const atOf=(f,k)=>f.scen[0].runs[Math.min(k,f.scen[0].runs.length-1)].at;
+/* Вступ - стан сторінки без адреси флоу. Місце на схемі, з якого сюди прийшли, не губиться */
+const page=document.querySelector("main"),atHome=()=>page.classList.contains("home");let seen=false;
+const base=document.title;
+const marks=()=>{document.title=atHome()?base:`${fi+1}. ${F().name} - ${base}`;FLOWS.forEach((f,k)=>set($("tab"+k),"aria-pressed",!atHome()&&k===fi));if(atHome()){$("top").setAttribute("aria-current","page");$("top").removeAttribute("title");dials(0)}else{$("top").removeAttribute("aria-current");$("top").title="До вступу"}};
+/* На вступі повзунки стоять на початку: темнішає флоу лише від задачі до задачі */
+const dials=k=>FLOWS.forEach((f,q)=>{for(const x of [$("tab"+q),cards[q]])x.querySelector(".dial i").style.left=atOf(f,atHome()||x===$("tab"+q)?k:0)+"%"});
+/* Під панеллю кнопок є ще текст - відділяємо її лінією */
+const edge=()=>document.querySelector(".begin").classList.toggle("over",atHome()&&scrollY+innerHeight<document.documentElement.scrollHeight-4);addEventListener("scroll",edge,{passive:true});addEventListener("resize",edge);
+const url=(hash,push)=>{try{history[push?"pushState":"replaceState"](null,"",location.href.split("#")[0]+hash)}catch{}};
+function home(push=true){
+  if(atHome()&&(seen||push))return push&&scrollTo(0,0);
+  document.querySelectorAll("dialog[open]").forEach(d=>d.close());
+  const f=!push&&document.activeElement!==document.body;pause();page.classList.add("home");page.classList.toggle("been",seen);marks();
+  $("back").hidden=!seen;if(seen)$("back").textContent=`Повернутись: флоу ${fi+1}, ${runs()>1?`задача ${ai+1}, `:""}крок ${i+1}`;
+  if(push)url("",true);if(f)$("top").focus({preventScroll:true});scrollTo(0,0);edge();
+}
+/* Кнопки по краях схеми видно, лише коли там справді є продовження */
+const more=()=>{const w=$("wide"),r=w.scrollWidth-w.clientWidth;if(r>2){const m=$("map").getScreenCTM();$("more").style.setProperty("--cut",m.d*DUSK+m.f-w.getBoundingClientRect().top+"px")}[...$("more").children].forEach((b,k)=>b.hidden=r<3||(k?w.scrollLeft>r-9:w.scrollLeft<9))};
+const enter=()=>{const was=atHome(),f=$("home").contains(document.activeElement);page.classList.remove("home");seen=true;marks();reach();if(was)scrollTo(0,0);if(f)$("play").focus({preventScroll:true});return was};
+const here2=()=>`#flow${fi+1}-${ai+1}${si||i?"-"+(si+1):""}${i?"-"+(i+1):""}`;
+/* Поки схему сховано, ширину назви картки не виміряти, тож після повернення картки малюються ще раз */
+function back(push=true){enter();for(const id of ["tok","tok2","tok3"])card($(id),$(id).lastElementChild.textContent);dials(ai);show();if(push)url(here2(),true);if(!moving)look(rest());if(innerWidth<=720)$("wide").scrollIntoView()}
+function head(){
+  const fixed=S().runs.length<2;
+  marks();if(!atHome())dials(ai);
+  [...$("age").children].forEach((b,k)=>{set(b,"aria-pressed",!fixed&&k===ai);b.disabled=fixed});
+  $("ageb").classList.toggle("off",fixed);
+  if(drawn!==String(fi))$("scen").innerHTML=F().scen.length>1?F().scen.map((s,k)=>`<button data-k="${k}">${s.name}</button>`).join(""):"";
+  drawn=String(fi);
+  [...$("scen").children].forEach((b,k)=>set(b,"aria-pressed",k===si));
+  $("note").textContent=$("note2").textContent=glue(R().note);
+  $("line").innerHTML=STEPS().map((s,k)=>`<button data-k="${k}" class="${s.also&&s.also.ok?"human":s.who}" aria-label="Крок ${k+1}: ${s.t}" title="${s.t}"><i><u></u></i></button>`).join("");
+  $("map").setAttribute("aria-label",`Схема флоу «${F().name}»${S().name?`, сценарій «${S().name}»`:""}${fixed?"":`, задача ${ai+1}, фабрика: ${AGES[ai]}`}`);
+}
+/* Слово з однієї літери не лишається в кінці рядка */
+function glue(t){for(let k=0;k<2;k++)t=t.replace(/(^|[\s(«])([А-Яа-яІіЇїЄє]) (?=\S)/g,"$1$2\u00a0");return t.replace(/ - /g,"\u00a0- ").replace(/([Фф]лоу|[Зз]адач[аіуи]) (\d)/g,"$1\u00a0$2")}
+{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),l=[];while(w.nextNode())if(w.currentNode.parentNode.closest("#home,#help"))l.push(w.currentNode);l.forEach(n=>{const t=glue(n.data);if(t!==n.data)n.data=t})}
+const upto=(key,k,base)=>{for(let q=k;q>=0;q--)if(STEPS()[q][key]!==undefined)return STEPS()[q][key];return base};
+function tasks(k){
+  const c=(R().hist||[]).map(([a,r,tag,gone])=>({a,r,tag,gone,old:1,done:1})),t={a:0,r:0,tag:ai+1};
+  for(let q=0;q<=k;q++){const s=STEPS()[q];if(s.ask)t.a++;if(s.ask===2)t.stop=1;if(s.ret)t.r++;if(s.done||s.to==="E"||s.to==="Z")t.done=1;if(s.to==="E")t.gone=1;if(s.to==="Z")t.gone=2}
+  c.push(t);
+  return c;
+}
+function values(k,came=k,done=k){
+  const v=[],due=c=>F().shelves.log&&c===1?done:came;               // рядок міняється, коли картка доїхала, а лічильник журналу - коли доїхав запис
+  for(let q=0;q<=k;q++)(STEPS()[q].set||[]).forEach((x,c)=>{if(x!==undefined&&q<=due(c))v[c]=x});
+  if(F().chart){const t=tasks(came).at(-1);v[2]=`${t.a} / ${t.r}`;}
+  return v;
+}
+
+function show(){                                   // усе, крім руху карток, виводиться з номера кроку
+  const f=F(),s=STEPS()[i],used=new Set(),done=moving?i-1:i,came=here?i:i-1;
+  for(let k=STEPS().slice(0,i+1).reduce((a,x,q)=>x.task?q:a,0);k<i;k++){[...legs(stops(k)),...(STEPS()[k].keep||[]),...(ran(k)?["QV"]:[])].forEach(e=>used.add(e));const a=STEPS()[k].also;if(a){legs(a.path).forEach(e=>used.add(e));if(a.shelf)used.add("+"+a.shelf)}}
+  const keep=new Set([...(s.keep||[]),...(ran(i)?["QV"]:[])]),now=new Set(legs(stops(i))),gain=new Set(s.also?[...legs(s.also.path),...(s.also.shelf?["+"+s.also.shelf]:[])]:[]);if(s.grow)gain.add("+checks");if(s.swap)gain.add("+temp");
+  document.querySelectorAll("#belts .edge").forEach(g=>{const e=g.dataset.e;g.classList.toggle("used",used.has(e));g.classList.toggle("now",now.has(e));g.classList.toggle("add",gain.has(e)&&!now.has(e));g.classList.toggle("kept",keep.has(e)&&!now.has(e));g.classList.toggle("fed",!!(s.swap&&e==="+temp"||s.grow&&e==="+checks"))});
+  const out=upto("out",i),pass=stops(i).slice(1),res=here?verdict(i):s.now==="no"?"no":s.ret||s.ok?verdict(i-1):now.size&&(pass.includes("A")||pass.includes("V"))||s.task?null:verdict(i-1);
+  document.querySelectorAll("#scene .node").forEach(g=>{
+    const n=g.dataset.n,both=g.classList.contains("pair"),is=x=>both?f.one.includes(x):x===n;
+    g.classList.toggle("out",n===out);g.classList.toggle("on",here&&is(endOf(i))&&n!==out&&!s.clear);
+    g.classList.toggle("src",!here&&is(stops(i)[0]));g.classList.toggle("gave",here&&!s.clear&&n!==out&&!is(endOf(i))&&[...stops(i),...(s.also?s.also.path:[])].some(is));g.classList.toggle("kept",[...keep].some(is)&&!(here&&is(endOf(i))));
+    if(g.classList.contains("day"))g.classList.toggle("idle",![...stops(i),...keep,...(s.with||[])].some(is));   // бузкове все, що в цьому кроці участі не бере
+    if(both){
+      const p=post(i),[a,b]=f.one.map(x=>N()[x]),off=idle(i);
+      g.querySelector(".self").style.transform=`translateX(${p===f.one[1]?b[0]-wide(b)-a[0]+wide(a):0}px)`;
+      g.classList.toggle("free",off);g.querySelector(".now").textContent=s.say?s.say:off?"тим часом вільний":f.chart&&(s.ask||s.tok==="відповідь")?"відповідає агентові":N()[p][3];
+      g.querySelectorAll(".role").forEach(r=>r.classList.toggle("off",r.dataset.n!==p));
+    }
+    if(n==="A"){const w=here&&!!s.ask&&!!FACE[N()[endOf(i)][4]];g.classList.toggle("wait",w);g.querySelector(".s").textContent=w?"чекає на людину":N().A[3]}
+    if(n==="H")g.querySelector(".s").textContent=n===out?"прибрано":N().H[3];
+    if(n==="V")g.querySelector(".badge").innerHTML=res?f.shelves.log&&res==="q"?DOUBT:BADGE[res]:"";
+  });
+  document.querySelectorAll("#scene .shelf").forEach(g=>{
+    const id=g.dataset.s,b=f.shelves[id],l=items(id,done),was=items(id,i-1),gone=s.clear&&id==="temp",use=s.use===id||s.use==="both"&&id!=="temp"||s.use==="all"||id==="checks"&&ran(i),x=b.x-b.w;
+    const fresh=k=>!moving&&(k>=was.length||was[k].t!==l[k].t||was[k].wait&&!l[k].wait||s.grow===l[k].t),mine=l.some((_,k)=>fresh(k));
+    g.setAttribute("class","shelf"+(gone?" gone":"")+(use?" use"+(s.hit&&(id!=="checks"||s.only)?" pick":""):"")+(mine?" fresh":""));
+    let h=`<text class="cap" x="${x}" y="${b.y-b.n*SLOT-9}">${gone?"Лишилось тільки в git":b.t}${gone?"":`: ${l.filter(t=>!t.wait).length}`}</text><path class="floor" d="M${x} ${b.y+1}H${b.x+b.w}"/>`;
+    for(let k=0;k<b.n;k++){const y=b.y-(k+1)*SLOT,t=l[k];h+=`<g class="slot${t?" full":""}${t&&t.wait?" wait":t&&fresh(k)?" new"+(id==="checks"&&s.res&&use?" ran":""):""}${use&&t&&(s.hit||[]).includes(t.t)?" hit"+(id==="checks"&&here?s.res==="q"?" doubt":" bad":""):""}"><rect x="${x}" y="${y+1.5}" width="${b.w*2}" height="${SLOT-3}" rx="3"/>${t?`<text x="${x+9}" y="${y+17}">${t.t}</text>`+(t.o?`<text class="o" x="${x+b.w*2-8}" y="${y+17}" text-anchor="end">${t.o}</text>`:""):""}</g>`}
+    if(id==="checks"){const v=document.querySelector('#scene [data-n="V"] .s'),own=l.filter(t=>t.o&&!t.wait);if(v&&ai===0)v.textContent=own.some(t=>!t.t.startsWith("критерії"))?MIDDLE:own.length?"базові й критерії":R().vs}
+    g.innerHTML=h;g.querySelectorAll(".slot text:not(.o)").forEach(t=>fit(t,b.w*2-(t.nextSibling?28:16)));
+  });
+  const at=upto("at",done,R().at);
+  document.querySelector(`#tab${fi} .dial i`).style.left=at+"%";
+  if(f.chart){
+    const c=tasks(came),w=Math.min(40,196/c.length);
+    $("chart").innerHTML=`<text class="cap" x="0" y="-131">Питання й повернення</text><path class="floor" d="M0 3H200"/>`+c.map((t,k)=>`<g class="col${t.tag?"":" old"}" transform="translate(${k*w-w/2+10},0)">${Array.from({length:t.a+t.r},(_,q)=>`<g transform="translate(${w/2-1},${-32-q*21})">${q<t.a?t.stop&&q===t.a-1?SAY[1]:SAY[0]:`<circle r="9"/><g class="me" clip-path="url(#pip)" transform="scale(.42)">${bust(0)}</g>`}</g>`).join("")}<path class="${t.gone?"moved":t.done?"fin":"wip"}" d="${t.gone===2?`M${w/2-6}-13l10 10m0-10l-10 10`:t.gone?`M${w/2-8}-8h13m-5-5l5 5l-5 5`:t.done?`M${w/2-6}-9l4 4 7-8`:`M${w/2-6}-7h10`}"/>${t.tag?`<text class="lab" x="${w/2-(c.length<3?10:1)}" y="20" text-anchor="${c.length<3?"start":"middle"}">${c.length<3?"задача ":""}${t.tag}</text>`:""}</g>`).join("");
+  }
+  if(f.tries){                                     // що верифікатори сказали про кожну спробу: відбиті до людей не доходять
+    const l=STEPS().slice(0,came+1).flatMap((q,k)=>ran(k)?[[/v\d/.exec((q.was||"")+q.tok)[0],q.res]]:[]);
+    $("tries").innerHTML=l.length?`<text class="cap" x="0" y="0">Спроби агента: ${l.length}</text>`+l.map(([v,r],k)=>`<g class="path${k===l.length-1?" cur":""}" transform="translate(0,${28+k*28})"><text class="lab" x="0" y="5">${v}</text><g class="badge" transform="translate(36,0) scale(.68)">${r==="q"?DOUBT:BADGE[r]}</g><text class="lab" x="54" y="5">${r==="no"?"відбита без людей":"іде до людей"}</text></g>`).join(""):"";
+  }
+  const gap=f.road&&S().runs.some(r=>r.steps.map(q=>q.way||"").join("").length>6)?20:23;   // найдовший шлях має вміститись до підпису
+  if(f.road)document.querySelector('#scene [data-n="A"] .s').textContent=STEPS()[i].say==="досліджує"||STEPS()[i].way==="r"?"робить спайк":N().A[3];
+  if(f.road)$("road").innerHTML=!ai&&!STEPS().slice(0,came+1).some(q=>q.way)?"":`<text class="cap" x="0" y="0">Шлях до N+K′</text>`+S().runs.slice(0,ai+1).map((r,k)=>{
+    const m=[...r.steps.slice(0,k<ai?undefined:came+1).map(q=>q.way||"").join("")],x=q=>28+q*gap,a=m.filter(c=>c==="q").length,man=c=>c==="q"||c==="r";
+    return `<g class="path${k===ai?" cur":""}" transform="translate(0,${32+k*36})"><text class="lab" x="0" y="5">${k+1}</text>${m.at(-1)==="v"?`<text class="lab" x="${gap<23?184:164}" y="5">${a?a+" питання":"без питань"}</text>`:""}`+
+      (m.length>1?`<path class="base" d="M${x(0)} 0H${x(m.at(-1)==="x"?m.length-2:m.length-1)}"/>`:"")+
+      m.map((c,q)=>!man(c)&&(c!=="x"||m[q+1]&&!man(m[q+1]))&&!man(m[q-1])?`<path class="solo" d="M${q?x(q-1):x(0)-12} 0H${x(q)}"/>`:"").join("")+
+      m.map((c,q)=>`<g transform="translate(${x(q)},0)">${MARK[c]}</g>`).join("")+`</g>`}).join("");
+  const v=values(i,came,done),o=i?values(i-1):v,h=f.rows.map((r,k)=>`<div><dt>${r}</dt><dd${v[k]!==o[k]?' class="new"':""}>${v[k]}</dd></div>`).join("");
+  if(h!==shown)$("rows").innerHTML=shown=h;
+  const m=$("stopmark");if(m)m.innerHTML=STEPS().slice(0,came+1).some(q=>q.block)?STOP:"";
+  document.querySelectorAll("#line button").forEach((b,k)=>{k===i?b.setAttribute("aria-current","step"):b.removeAttribute("aria-current");b.querySelector("u").style.width="0"});
+  const l=$("line"),b=l.children[i];if(b&&l.scrollWidth>l.clientWidth+2)l.scrollLeft=b.offsetLeft+b.offsetWidth/2-l.clientWidth/2;
+}
+function card(g,t){const x=g.lastElementChild,r=g.firstElementChild,d=g.style.display;x.textContent=t;g.style.display="";const w=Math.max(40,x.getComputedTextLength()+24);g.style.display=d;r.setAttribute("width",w);r.setAttribute("x",-w/2)}
+const title=n=>n==="L"?"Журнал намірів":n==="K"?"Специфікація":N()[n][2];
+function text(){
+  const s=STEPS()[i],a=N()[endOf(i)],role=s.actor||(FACE[a[4]]||s.who==="in"?a[2]:"");
+  const many=s.who==="human"&&(/ і /.test(role)||!s.actor&&a[4]==="people");
+  $("who").textContent=(many?"Люди":WHO[s.who])+((s.who==="human"||s.who==="in")&&role?": "+(role==="Observability"?role:role.toLowerCase().replace(" і інш"," й інш").replace(" і інж"," та інж")):"");
+  if(s.also&&s.also.ok)$("who").textContent="Агент і людина: розробник";else if(s.who==="agent"&&endOf(i)==="V")$("who").textContent="Агент і верифікатори";$("who").className="who "+(s.also&&s.also.ok?"human":s.who);
+  const way=stops(i).filter((n,k,l)=>!k||n!==l[k-1]),yes=s.ok?["know","checks"].flatMap(id=>items(id,i-1).filter(x=>x.wait).map(x=>x.t)):[];
+  const z=s.was?way.indexOf(s.turn,1):0,leg=(name,a)=>`<span><b>${name}</b>${a.map(title).join(" → ")}${s.block?": не проходить":""}</span>`;
+  $("pass").innerHTML=(way.length<2?"":z?leg(s.was,way.slice(0,z+1))+leg(s.tok,way.slice(z)):leg(s.tok,way))+(s.also&&!s.also.ok?`<span class="gain"><b>${s.also.tok}</b>${s.also.path.map(title).join(" → ")}${s.also.shelf?" → "+F().shelves[s.also.shelf].t:""}</span>`:"")+(yes.length?`<span class="gain"><b>згода людини</b>${yes.length>1?yes.length+" записи":yes[0]}${s.grow&&s.ok?", "+s.grow:""}</span>`:"")+(s.also&&s.also.ok?`<span class="gain"><b>згода людини</b>${s.also.item} → ${F().shelves[s.also.shelf].t}</span>`:"")+(s.grow&&!s.ok?`<span class="gain"><b>доповнено</b>${s.grow}</span>`:"")+(s.swap?`<span class="gain"><b>доповнено</b>${s.swap[1]}</span>`:"")+(s.at?`<span class="gain"><b>темніше</b>${s.dusk||(ai?"вади частіше ловлять перевірки":"більше вад ловлять перевірки")}</span>`:"")+(s.about?`<span class="about"><b>${s.about}</b>предмет розмови</span>`:"");
+  const lost=$("txt").contains(document.activeElement);
+  $("ttl").textContent=glue(s.t);$("txt").textContent=glue(s.d);
+  const jump=(t,fn)=>{const b=document.createElement("button");b.className="jump";b.textContent=t;b.onclick=fn;$("txt").append(" ",b)};
+  if(s.next!==undefined)jump(`Далі: задача ${s.next+1}`,()=>open(fi,si,s.next,auto));
+  if(s.on)jump(`Далі: ${s.on[2]}`,()=>open(s.on[0],s.on[1],0,auto));
+  if(s.go!==undefined)jump("Флоу 1, інший приклад",()=>open(0,s.go,0,auto));
+  if(s.alt!==undefined)jump("Дивитись цей випадок",()=>open(fi,s.alt,ai,auto));
+  if(lost)$("play").focus();
+  $("num").innerHTML=(runs()>1?`<span>Задача ${ai+1},</span> крок `:"Крок ")+`${i+1} з ${STEPS().length}`;
+  card($("tok"),s.tok);if(s.also)card($("tok2"),s.also.tok);
+  $("tok").style.display=s.clear||s.out?"none":"";         // щось прибирають: картки, що їде, тут немає
+  if(s.about){card($("tok3"),s.about);place("tok3",...F().docks.S)}$("tok3").style.display=s.about?"":"none";
+}
+let eye=0,free=false,mine=0;                                         // на вузькому екрані схема їде за картками, які зараз рухаються
+function look(xs,ease=1){
+  const w=$("wide");if(free||w.scrollWidth<=w.clientWidth+2)return;
+  const far=(Math.max(...xs)-Math.min(...xs))*$("map").getScreenCTM().a>w.clientWidth-150;   // не вміщаються обидві - видно ту, що рухається або йде на полицю
+  const x=far?xs.at(-1):xs.reduce((a,b)=>a+b,0)/xs.length;eye+=(x-eye)*ease;const m=$("map").getScreenCTM();w.scrollLeft+=eye*m.a+m.e-w.getBoundingClientRect().left-w.clientWidth/2;mine=w.scrollLeft;
+}
+const place=(id,x,y)=>$(id).setAttribute("transform",`translate(${x},${y})`);
+const ICO={pause:'<svg viewBox="0 0 18 18"><path d="M3 2h4v14H3zM11 2h4v14h-4z"/></svg>Пауза',again:'<svg viewBox="0 0 18 18"><path d="M9 2a7 7 0 1 0 7 7h-2.2A4.8 4.8 0 1 1 9 4.2V7l5-4-5-4z" transform="translate(0 1)"/></svg>Ще раз',play:'<svg viewBox="0 0 18 18"><path d="M4 1.5v15L16 9z"/></svg>Автоплей'};
+let face="";
+/* Три задачі - один ряд: «Далі» з останнього кроку веде в наступну, «Назад» із першого - в попередню */
+const runs=()=>S().runs.length,atEnd=()=>i===STEPS().length-1&&ai>=runs()-1,atStart=()=>!i&&(!ai||runs()<2);
+function buttons(){
+  const m=playing?"pause":atEnd()&&!moving&&!all?"again":"play";
+  if(m!==face)$("play").innerHTML=ICO[face=m];
+  const a=document.activeElement;
+  set($("prev"),"aria-disabled",atStart());set($("next"),"aria-disabled",atEnd());   // не disabled: фокус лишається на кнопці, і зайвий Enter нічого не робить
+  if(a&&a.disabled)$("play").focus();
+  set($("all"),"aria-pressed",all);
+  [...$("spd").children].forEach(b=>set(b,"aria-pressed",+b.dataset.v===speed));
+  $("map").classList.toggle("go",moving);$("map").classList.toggle("held",held);
+}
+const rail=document.createElementNS("http://www.w3.org/2000/svg","path");
+function lane(id,p,tail,all){                         // картка їде всім шляхом p, а слід лишається тільки на стрілках
+  const w=$(id),q=rail.cloneNode(),v=all||p.slice(1,p.length-tail);q.setAttribute("d",round(p,10));
+  w.setAttribute("d",v.length>1?round(v):"M0 0");
+  const len=q.getTotalLength(),own=w.getTotalLength(),skip=p[1]?Math.hypot(p[1][0]-p[0][0],p[1][1]-p[0][1]):0;
+  w.setAttribute("stroke-dasharray",own+" "+(own+20));
+  return {w,q,len,own,skip,dur:Math.min(4600,Math.max(1300,len*3.4))};
+}
+const trail=(r,e)=>r.w.setAttribute("stroke-dashoffset",r.own-Math.max(0,Math.min(r.own,e===1?r.own:r.len*e-r.skip)));
+const rest=()=>{const s=STEPS()[i],x=[goal(i)[0]];if(s.about)x.unshift(F().docks.S[0]);if(s.block)x.push(F().mark[0]);if(s.also)x.push(run.b.q.getPointAtLength(run.b.len).x);return x};
+function step(k,animate=true,note=true){
+  i=Math.max(0,Math.min(STEPS().length-1,k));el=0;held=false;
+  if(free){const w=$("wide");free=false;const m=$("map").getScreenCTM();eye=(w.getBoundingClientRect().left+w.clientWidth/2-m.e)/m.a}
+  const s=STEPS()[i],go=animate&&!calm,main=legs(stops(i)).length>0;
+  run={a:lane("way",track(i),s.block?2:1,s.rest&&wire(i))};run.a.end=main?run.a.dur:0;run.a.at=0;
+  $("way").style.display=main?"":"none";$("way2").style.display=s.also?"":"none";
+  if(s.also){run.b=lane("way2",drop(i),s.also.shelf?1:0);run.b.at=s.also.after?run.a.end+250:0;run.b.end=run.b.at+run.b.dur}
+  run.end=Math.max(run.a.end,run.b?run.b.end:0);
+  moving=go&&run.end>0;here=!moving||!main;if(!moving)run.end=0;
+  trail(run.a,here?1:0);if(run.b)trail(run.b,moving?0:1);
+  $("tok2").style.display="none";
+  text();show();buttons();
+  if(moving&&main&&s.was){card($("tok"),s.was);run.a.turn=turnAt(i)}
+  /* Близько 16 знаків за секунду разом із рухом і щонайменше 1,8 с тиші після нього */
+  readT=Math.max(1800,900+60*(s.t.length+s.d.length)+12*$("pass").textContent.length-run.end);
+  if(here)place("tok",...goal(i));else place("tok",...dock(stops(i)[0]));
+  if(!moving)look(rest());
+  if(note)url(here2());
+  wake();
+}
+function open(f,s=0,a=ai,go=playing,k=0,push=true){
+  const was=enter(),from=fi,at=["line","scen"].find(id=>$(id).contains(document.activeElement));fi=f;si=s;ai=a;playing=auto=go;head();scene();step(k,false,false);url(here2(),push&&(was||f!==from));
+  if(at&&!$(at).contains(document.activeElement))(at==="line"?$(at).children[i]:$(at).children[si]||$("play")).focus({preventScroll:true});   // кнопки створено наново - фокус лишається на тому самому місці
+}
+function finish(){
+  if(i<STEPS().length-1)return step(i+1);
+  if(!atEnd())return open(fi,si,ai+1,true);
+  if(all){const k=TOUR.findIndex(t=>t[0]===fi&&t[1]===si&&t[2]===Math.min(ai,S().runs.length-1));return open(...TOUR[(k+1)%TOUR.length],true,0,false)}
+  playing=false;buttons();
+}
+function spot(r){const x=Math.max(0,Math.min(1,(el-r.at)/r.dur)),e=x<.5?2*x*x:1-(2-2*x)**2/2;trail(r,e);return [r.q.getPointAtLength(r.len*e),x,r.len*e]}
+const wake=()=>{if(!raf&&(moving&&!held||playing)){last=null;raf=requestAnimationFrame(tick)}};
+function tick(t){
+  raf=0;
+  const real=last===null?0:Math.min(500,t-last),dt=real*speed;last=t;
+  if(moving&&!held){
+    el+=dt;const xs=[];
+    if(!here){const [q,x,way]=spot(run.a);place("tok",q.x,q.y);xs.push(q.x);
+      if(run.a.turn&&(way>=run.a.turn||x===1)){run.a.turn=0;card($("tok"),STEPS()[i].tok)}
+      if(STEPS()[i].block&&x>.5&&!$("stopmark").innerHTML)$("stopmark").innerHTML=STOP;
+      if(x===1){here=true;if(el<run.end)show()}}
+    if(run.b&&el>=run.b.at){const [q,x]=spot(run.b);$("tok2").style.display=x<1?"":"none";place("tok2",q.x,q.y);xs.push(q.x)}
+    if(xs.length&&STEPS()[i].about)xs.unshift(F().docks.S[0]);if(xs.length&&STEPS()[i].block)xs.unshift(F().mark[0]);
+    if(xs.length)look(xs,Math.min(1,real/160));
+    if(el>=run.end){moving=false;here=true;show();buttons()}
+  }else if(playing){
+    el+=dt;const x=Math.min(1,(el-run.end)/readT),u=$("line").children[i]?.querySelector("u");
+    if(u)u.style.width=x*100+"%";
+    if(x===1)finish();
+  }
+  if(!raf&&(moving&&!held||playing))raf=requestAnimationFrame(tick);
+}
+
+/* ---------- Керування ---------- */
+const pause=()=>{if(playing){playing=auto=false;held=moving;buttons()}};
+const toggle=()=>{
+  if(playing)return pause();
+  playing=auto=true;held=false;
+  if(atEnd()&&!moving)return all?finish():open(fi,si,0,true);
+  buttons();wake();
+};
+const by=n=>{
+  if(n>0?atEnd():atStart())return;
+  playing=auto=false;
+  if(n>0&&i===STEPS().length-1)return open(fi,si,ai+1,false);
+  if(n<0&&!i)return open(fi,si,ai-1,false,FLOWS[fi].scen[si].runs[ai-1].steps.length-1);
+  step(i+n,n>0);
+};
+const pick=(id,fn)=>$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)fn(b.dataset)});
+pick("tabs",d=>go(+d.k));
+pick("age",d=>open(fi,si,+d.k));
+pick("scen",d=>open(fi,+d.k,0));
+pick("line",d=>{playing=auto=false;step(+d.k,+d.k===i+1)});
+pick("spd",d=>{speed=+d.v;buttons()});
+$("play").onclick=toggle;$("prev").onclick=()=>by(-1);$("next").onclick=()=>by(1);
+$("all").onclick=()=>{all=!all;buttons()};
+const modal=id=>{pause();document.querySelectorAll("dialog[open]").forEach(d=>d.close());if(id)$(id).showModal()};
+$("how").onclick=$("how2").onclick=()=>modal("help");$("top").onclick=()=>home();$("back").onclick=()=>back();
+$("shut").onclick=$("shutx").onclick=()=>modal();
+/* Вкладка, картка й кнопка на ній роблять одне: відкривають флоу з першого кроку й самі програвання не вмикають */
+cards.forEach((d,k)=>d.onclick=e=>{if(e.target.closest("button")||!String(getSelection()))go(k)});
+/* На телефоні схема нижче першого екрана, тож підводимо до неї */
+function go(k){const h=atHome();open(k,0,0);if(h&&innerWidth<=720)$("wide").scrollIntoView()}
+/* Вікно закриває клік по тлу. Якщо натиснули всередині, наприклад виділяючи текст, - ні */
+for(const d of document.querySelectorAll("dialog")){let out=false;const off=e=>{const r=d.getBoundingClientRect();return e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};d.onpointerdown=e=>{out=off(e)};d.onclick=e=>{if(out&&off(e))d.close()}}
+/* Схему прогорнули руками - до наступного кроку за карткою вона не їде */
+$("wide").addEventListener("scroll",()=>{if(Math.abs($("wide").scrollLeft-mine)>6)free=true;more()},{passive:true});
+[...$("more").children].forEach((b,k)=>b.onclick=()=>$("wide").scrollBy({left:(k?.7:-.7)*$("wide").clientWidth,behavior:calm?"auto":"smooth"}));
+const reach=()=>{const w=$("wide");if(w.scrollWidth>w.clientWidth+2){w.tabIndex=0;w.setAttribute("role","region");w.setAttribute("aria-label","Схема, прокручується вбік")}else for(const a of ["tabindex","role","aria-label"])w.removeAttribute(a);more()};
+document.addEventListener("click",e=>{if(e.detail&&!document.querySelector("dialog[open]"))document.activeElement?.blur()});
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector("dialog[open]"))return;
+  const k=e.key;
+  if(atHome()){if(k==="Escape"&&seen)back();else if(/^[1-3]$/.test(k))open(+k-1,0,0);else return;return e.preventDefault()}
+  if(k===" "){if(e.target.closest?.("button,a"))return;if(!e.repeat)toggle()}
+  else if(/^Arrow(Left|Right)$/.test(k)&&e.target===$("wide")){free=true;return}
+  else if(k==="ArrowRight")by(1);
+  else if(k==="ArrowLeft")by(-1);
+  else if(k==="Home"){playing=auto=false;step(0,false)}
+  else if(/^[1-3]$/.test(k))open(+k-1,0,0);
+  else if(/^[4-6]$/.test(k)){if(S().runs.length>1)open(fi,si,+k-4)}
+  else return;
+  e.preventDefault();
+});
+/* Адреса: #flow3-2-2-4 - третій флоу, друга задача, другий сценарій, четвертий крок */
+const fromHash=()=>{const m=/^#flow([1-3])(?:-([1-3]))?(?:-([1-2]))?(?:-(\d+))?$/.exec(location.hash);return m&&[m[1]-1,Math.min((m[3]||1)-1,FLOWS[m[1]-1].scen.length-1),(m[2]||1)-1,Math.max(0,(m[4]||1)-1)]};
+addEventListener("hashchange",()=>{
+  document.querySelectorAll("dialog[open]").forEach(d=>d.close());
+  const to=fromHash();if(!to)return home(false);
+  if(atHome()&&seen&&location.hash===here2())return back(false);
+  open(to[0],to[1],to[2],false,to[3],false);
+});
+addEventListener("resize",()=>{reach();if(!atHome()&&!moving)look(rest())});
+/* Без адреси флоу в рядку сторінка відкривається вступом */
+const start=fromHash();if(start)open(start[0],start[1],start[2],false,start[3],false);else{head();home(false)}
+}
+</script>
+</body>
+</html>
