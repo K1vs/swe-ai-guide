@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Software Factory Flows</title>
+<style>
+:root{color-scheme:light;--day:#fff;--ink:#1e1828;--soft:#625a73;--night:#1e1828;--steel:#332a45;--rim:#6f6389;--pale:#efeaf8;--mist:#b9afcd;--go:#f56200;--ok:#1ea583;--lit:#5fd9b8;--no:#ff4d77;
+--sign:Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",system-ui,sans-serif;--text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--night);color:var(--ink);font:16px/1.45 var(--text);overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px;border-radius:4px}
+/* --p is a pixel that grows with the diagram, --h is the intro text size */
+:root{--p:clamp(1px,min(.0694vw,.105vh),1.6px);--h:clamp(15px,.55vw + 1.04vh,27px);}
+main{height:100vh;height:100dvh;min-height:720px;display:grid;grid-template-rows:auto auto minmax(350px,1fr) auto;background:var(--day)}
+.pad{padding-inline:max(20px,3vw)}
+
+header{background:var(--day);padding-block:calc(14*var(--p)) 8px;display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,2.7fr);gap:12px 36px;align-items:center}
+h1{font:600 clamp(24px,1.85vw,calc(27*var(--p)))/1.05 var(--sign);margin:0}
+header p{margin:6px 0 0;color:var(--soft);font-size:15px;max-width:52ch}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tabs button{display:flex;flex-direction:column;text-align:left;padding:10px 13.5px 12px;border:1.5px solid #d6d0e2;border-radius:6px;min-height:64px;transition:background .2s,color .2s}
+.tabs button:hover{border-color:var(--ink)}
+.tabs button[aria-pressed=true]{border-color:var(--go);box-shadow:inset 0 0 0 2px var(--go)}
+.tabs b{display:block;font:600 calc(17*var(--p))/1.15 var(--sign)}
+.tabs small{display:block;font-size:calc(13*var(--p));color:var(--soft);margin:2px 0 9px}
+
+.dial{display:block;position:relative;height:6px;border-radius:3px;margin-top:auto;flex:none;background:linear-gradient(90deg,#fff,#b9afcd 45%,#1e1828);box-shadow:0 0 0 1px #8c82a0}
+.dial i{transition:left .9s;position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--go);border:2px solid #fff}
+
+.sub{background:var(--day);display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;padding-block:6px 10px;min-height:58px}
+.sub p{margin:0;font-size:calc(15*var(--p));line-height:1.35;flex:1 1 340px}
+.age{display:flex;align-items:center;gap:12px}
+.age>span{font:600 calc(15*var(--p))/1.1 var(--sign)}
+#age,.scen{display:flex;flex:none;border:2px solid var(--ink);border-radius:6px;overflow:hidden}
+#age button,.scen button{padding:3px 13px;min-height:calc(40*var(--p));font:600 calc(15*var(--p))/1.1 var(--sign);text-align:left;border-left:2px solid var(--ink)}
+#age button:first-child,.scen button:first-child{border-left:0}
+#age button:nth-child(1){background:#fff}#age button:nth-child(2){background:#ded7ea}#age button:nth-child(3){background:#b9afcd}
+#age button:hover:not(:disabled),.scen button:hover{background:#ffd9c2}
+#age button[aria-pressed=true],.scen button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--go)}
+#age button:focus-visible,.scen button:focus-visible{outline-offset:-4px;outline-color:var(--ink)}
+.age.off{opacity:.4}.age.off button{cursor:default}
+.scen:empty{display:none}
+
+.wide{overflow-x:auto;overflow-y:hidden;background:linear-gradient(var(--day) 0 20%,var(--night) 60%)}
+.clip{overflow:hidden;height:100%;min-width:1190px}
+#more{display:contents}#more button{grid-row:3;grid-column:1;z-index:1;width:72px;display:grid;place-items:center;pointer-events:none;--to:90deg;background:linear-gradient(var(--to),#fff,#fff0) 0 0/100% var(--cut,40%) no-repeat,linear-gradient(var(--to),#1e1828,#1e182800) 0 100%/100% calc(100% - var(--cut,40%)) no-repeat}#more button+button{justify-self:end;--to:270deg}#more button{align-items:start}#more svg{margin-top:calc(var(--cut,40%) - 16px);pointer-events:auto;width:36px;height:36px;padding:9px;border-radius:50%;margin-inline:-16px;background:#fff;box-shadow:0 0 0 1.5px var(--ink);fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+header{grid-row:1}.sub{grid-row:2}.wide{grid-row:3;grid-column:1}.panel{grid-row:4}
+#map{display:block;width:100%;height:100%;overflow:visible;font-family:var(--sign)}
+.edge path{fill:none;stroke:#9a90b0;stroke-linejoin:round}
+.belt{stroke-width:2;stroke-opacity:.5}
+.roll{display:none}
+.edge .tip{stroke-width:2;stroke-linecap:round;stroke-opacity:.6}
+.used .belt{stroke-width:6;stroke-opacity:.55}.used .tip{stroke-width:2.5;stroke-opacity:1}
+.now .belt{stroke:var(--go);stroke-width:13;stroke-opacity:.26}.now .tip{stroke:var(--go);stroke-width:4;stroke-opacity:1}
+.add .belt{stroke:var(--ok);stroke-width:13;stroke-opacity:.26}.add .tip{stroke:var(--ok);stroke-width:4;stroke-opacity:1}
+.now .roll,.add .roll{display:inline;stroke:var(--go);stroke-width:13;stroke-opacity:.75;stroke-dasharray:3 15}.add .roll{stroke:var(--ok)}
+.go .now .roll,.go .add .roll{animation:roll .5s linear infinite}.held .roll{animation-play-state:paused!important}
+@keyframes roll{to{stroke-dashoffset:-18}}
+.go .edge:not(.now):not(.add):not(.kept){opacity:.5}.kept .belt{stroke:var(--go);stroke-width:5;stroke-opacity:1}.kept .tip{stroke:var(--go);stroke-width:3.5;stroke-opacity:1}.node.kept .body,.node.day.kept .body{stroke:var(--go);stroke-width:2.5}.go .now:has(+.twin.now) .roll{animation:none}
+#way,#way2{fill:none;stroke-width:7;stroke-linejoin:round}#way{stroke:var(--go)}#way2{stroke:var(--ok)}
+.look{fill:none;stroke:var(--mist);stroke-width:1.5;stroke-dasharray:3 5}
+.lab{font-size:15.5px;fill:var(--mist)}.lab.d{fill:#4a4259}
+.node .body{fill:var(--steel);stroke:var(--rim);stroke-width:1.5}
+.node .sh{fill:#140f1c;stroke:none}
+.man .sh{display:none}.man .body{stroke-width:2}
+.av .bg{fill:#fff}.av .me{fill:var(--night)}.day .av .bg{fill:var(--ink)}.day .av .me{fill:#fff}.node.on .av .bg{fill:var(--go)}.node.on .av .me{fill:#fff}
+.cap{font-size:16.5px;font-weight:600;fill:#fff}
+.floor{stroke:var(--mist);stroke-width:2;fill:none}
+.slot rect{fill:none;stroke:#54496c;stroke-width:1;stroke-dasharray:3 4}
+.slot.full rect{fill:#453a5e;stroke:none}.slot text{font-size:15.5px;fill:#fff}
+.slot.new rect{fill:var(--ok)}.slot.new text{fill:var(--ink);font-weight:700}
+.slot.wait rect{fill:none;stroke:var(--lit);stroke-width:1.5;stroke-dasharray:7 4}.slot.wait text{fill:#bfeee0}
+.fresh .cap{fill:var(--lit)}
+.use .slot.full:not(.wait):not(.new) rect{fill:#5a4c79;stroke:var(--go);stroke-width:1.5;stroke-dasharray:none}.use .cap{fill:var(--go)}
+.gone .cap{fill:var(--go)}.gone .slot.full rect{fill:none;stroke:var(--go);stroke-width:1.5;stroke-dasharray:4 5}.gone .slot text{fill:var(--mist)}.gone .slot:not(.full){opacity:.5}
+.col circle{fill:#fff}.col .me{fill:var(--ink)}.col .me circle,.col.old .me circle{fill:var(--ink)}.col path{fill:none;stroke:var(--ok);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.col .wip{stroke:var(--go)}
+.col .say{fill:#fff;stroke:none}.col.old circle,.col.old .say{fill:#8a79b3}.col.old path:not(.say):not(.qm):not(.me path){opacity:.55}.col .qm{stroke:var(--ink);stroke-width:3.4}#age b,#age small{display:block;font-weight:600}#age small{font:500 calc(12.5*var(--p))/1.15 var(--text);color:#4a4259}#age [aria-pressed=true] small{color:var(--ink)}.slot .o{font-size:13.5px;font-weight:700;fill:var(--mist)}.slot.new .o{fill:var(--ink)}
+.dock{fill:#d5cde4}.dockt{font-size:18px;font-weight:600;fill:var(--ink)}.risk{fill:none;stroke:#c2275a;stroke-width:2;stroke-dasharray:7 6}.risky{fill:#a11746;font-weight:600}
+.zone{font-size:15.5px;text-anchor:end}
+.node text{fill:#fff;font-size:18px;font-weight:600}
+.node .s{fill:var(--mist);font-size:15.5px;font-weight:400}
+.node .ic{fill:none;stroke:var(--mist);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.node.day .body{fill:#fff;stroke:var(--ink)}.node.day .sh{fill:#d9d3e6;stroke:none}
+.node.day text{fill:var(--ink)}.node.day .s{fill:var(--soft)}.node.day .ic{stroke:var(--ink)}
+.node.on .body{stroke:var(--go);stroke-width:4;animation:hit .5s ease-out}@keyframes hit{from{stroke-width:14}}
+.node.src .body{stroke:var(--go);stroke-width:2.5;stroke-dasharray:6 5}
+.node.on .ic{stroke:var(--go)}.node.gave:not(.day):not(.wait):not(.kept) .body{stroke:#fff;stroke-width:2.2}.node.gave:not(.day):not(.wait) .ic{stroke:#fff}
+.box{fill:#2a2139;stroke:var(--mist);stroke-width:2;stroke-dasharray:9 7}
+.wall{stroke:var(--mist);stroke-width:5}
+.badge circle{stroke:var(--night);stroke-width:3}.badge path{fill:none;stroke:var(--night);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#tok rect{fill:var(--go);stroke:#fff;stroke-width:2}
+#tok2 rect{fill:var(--ok);stroke:#fff;stroke-width:2}
+#tok3 rect{fill:#fff;stroke:var(--go);stroke-width:3}.pass .about b{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--go)}
+#tok text,#tok2 text,#tok3 text{fill:var(--ink);font-size:16px;font-weight:700;text-anchor:middle}
+
+.panel{background:var(--night);color:#fff;padding-block:12px 18px;border-top:1px solid #3b3150}
+.read{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);gap:16px 40px;min-height:calc(136*var(--p));align-items:start}
+.who{font:600 calc(14*var(--p))/1 var(--sign);display:flex;align-items:center;gap:8px;color:var(--mist)}
+.who::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--mist)}
+.who.human{color:#fff}.who.human::before{background:#fff;border-color:#fff}
+h2{font:600 clamp(20px,1.7vw,calc(25*var(--p)))/1.15 var(--sign);margin:7px 0 4px}
+#txt{margin:0;text-wrap:pretty;font-size:calc(16*var(--p));color:var(--pale);max-width:88ch}
+.jump{color:var(--go);text-decoration:underline;text-underline-offset:3px}.jump+.jump{margin-left:12px}
+.pass{display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:4px;font:600 calc(14*var(--p))/1.3 var(--sign);color:var(--pale);min-height:calc(20*var(--p))}
+.pass b{background:var(--go);color:var(--ink);border-radius:3px;padding:2px 8px;margin-right:7px}.pass .gain b{background:var(--ok)}
+dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}
+dt{font-size:calc(13*var(--p));color:var(--mist)}dd{margin:1px 0 0;font:600 calc(16*var(--p))/1.2 var(--sign)}
+dd.new{animation:new 1.6s ease-out}@keyframes new{0%,45%{color:var(--go)}}
+
+.line{display:flex;gap:3px;margin-top:8px}
+.line button{flex:1;height:30px;display:grid;align-items:center}
+.line i{display:block;height:8px;border-radius:2px;background:#4b4061;overflow:hidden;position:relative;transition:height .15s}
+.line .human i{background:#fff}
+.line button:hover i{height:14px}
+.line [aria-current] i{height:14px;margin-inline:3px;outline:2px solid var(--go);outline-offset:1px}
+.line u{position:absolute;inset:0 auto 0 0;width:0;background:var(--go)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:4px}.main4,.rest{display:contents}
+.ctl button{min-width:44px;height:calc(44*var(--p));border-radius:6px;border:1.5px solid var(--rim);display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 12px;font:600 calc(15*var(--p))/1 var(--sign)}
+.ctl button:hover{border-color:#fff}
+.ctl button:disabled{opacity:.35;cursor:default;border-color:var(--rim)}
+.ctl svg{width:18px;height:18px;fill:currentColor;flex:none}
+#play{background:var(--go);border-color:var(--go);color:var(--ink);min-width:calc(136*var(--p))}
+.ctl [aria-pressed=true]{border-color:var(--go);box-shadow:inset 0 0 0 1.5px var(--go)}.spd [aria-pressed=true]{position:relative}
+.spd{display:flex}.spd button{border-radius:0;margin-left:-1.5px}.spd button:first-child{border-radius:6px 0 0 6px;margin:0}.spd button:last-child{border-radius:0 6px 6px 0}
+#num{font:600 calc(15*var(--p))/1.15 var(--sign);font-variant-numeric:tabular-nums;color:var(--mist);margin-left:4px;min-width:10.6em;white-space:nowrap}
+.keys{flex:1 1 0;text-align:right;font-size:calc(13*var(--p));line-height:1.35;color:var(--mist)}
+
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+dialog{border:0;border-radius:10px;padding:0 26px;max-width:min(880px,calc(100vw - 24px));max-height:calc(100dvh - 32px);color:var(--ink);background:#fff}
+dialog::backdrop{background:rgba(20,15,28,.72)}
+[hidden]{display:none!important}
+header{align-items:stretch}.top p{margin-top:3px;font-size:calc(14*var(--p));line-height:1.35}.top{position:relative;display:flex;flex-direction:column;justify-content:center;border:1.5px solid #d6d0e2;border-radius:6px;padding:10px 13.5px;transition:background .2s,color .2s}.top:hover{border-color:var(--ink)}
+.top button{text-align:left}.top button::after{content:"";position:absolute;inset:0;border-radius:5px}.top button:focus-visible{outline:0}.top button:focus-visible::after{outline:3px solid var(--go);outline-offset:2px}
+.home .top{border-color:transparent;padding-block:0;cursor:default}.toin{color:var(--ink);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.home .toin,main:not(.home) .one{display:none}.top:hover .toin{text-decoration-thickness:2px}
+main:not(.home) #home,.home .sub,.home .wide,.home .panel{display:none}
+main.home{height:auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+#home{flex:1;display:flex;flex-direction:column;background:var(--day);font-size:var(--h);line-height:1.45}#home p{margin:0}#home a{color:inherit;text-underline-offset:3px}#home a:hover,.end a:hover{text-decoration-thickness:2px}#home h2{margin:0 0 5px;font:600 1.14em/1.2 var(--sign)}#home h3{font:600 1.14em/1.2 var(--sign);margin:0 0 5px}
+.what,.why{display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,2.7fr);gap:14px 36px}.what>div:first-child,.why>div:first-child{padding-left:15px}
+.what{padding-block:4px 0}.what>div:first-child{padding-top:16px}.why{padding-block:clamp(14px,2.5vh,48px) clamp(8px,1.7vh,26px)}
+.pickf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.pickf>div{padding:11px 15px 12px;border-radius:6px;background:#efeaf8;cursor:pointer}.pickf>div:hover{box-shadow:0 0 0 2.5px var(--go)}.pickf>div:nth-child(2){background:var(--night);color:#fff}.pickf>div:nth-child(3){background:#51466a;color:#fff}
+.pickf>div{display:flex;flex-direction:column}.pickf p{margin-bottom:18px!important}.pickf button{align-self:start;margin-top:auto;min-height:44px;padding:0 13px;border:1.5px solid;border-radius:6px;font:600 max(14px,.86em)/1 var(--sign)}.pickf small,.pickf .dial{display:none}.pickf b{display:none;font:600 1.14em/1.2 var(--sign);margin-bottom:5px}
+.two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.two>div{padding-inline:15px}.two>div:first-child{grid-column:span 2}
+.begin{display:flex;flex-wrap:wrap;gap:10px;position:sticky;bottom:0;padding-block:8px 12px;background:var(--day)}.begin button{border:1.5px solid var(--ink);border-radius:6px;min-height:44px;padding:0 16px;font:600 max(15px,.86em)/1 var(--sign)}.begin button:hover{box-shadow:0 0 0 1.5px var(--ink)}#back{background:var(--ink);color:#fff}
+.path .lab{fill:var(--mist)}.path.cur .lab{fill:#fff;font-weight:700}.path .solo{fill:none;stroke:var(--ok);stroke-width:4}.path .try{fill:#5a4c79;stroke:var(--mist);stroke-width:1.5}.path .half{fill:#5a4c79;stroke:var(--ok);stroke-width:2.5}.path .base{stroke:var(--mist);stroke-width:2}.path .stub{fill:none;stroke:var(--mist);stroke-width:2}.path .got{fill:var(--ok)}.path .tick{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.path .got+.tick{stroke:var(--ink);stroke-width:2.6}.path .say{fill:#fff}.path .qm{fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round}
+.age.off{opacity:1;color:#7a68a6}.age.off #age{border-color:#c3b7dc}.age.off #age button{color:#7a68a6;border-color:#c3b7dc;background:#fff}.age.off #age small{color:#7a68a6}
+.pair .self{transition:transform .7s cubic-bezier(.6,0,.2,1)}.pair .role{opacity:0;transition:opacity .3s}.pair .role.off{opacity:1}.man .body,.man .bg,.man text{transition:fill .4s,stroke .4s}.node.idle .body{stroke:#a695cc}.node.idle .ic{stroke:#7a68a6}.node.idle .sh{fill:#ebe6f4}.node.idle .av .bg{fill:#9c8ac4}.node.idle text{fill:#5d4b8a}.pair:not(.idle) .s.now,.pair.free .s.now{fill:var(--ink)}.track{fill:none;stroke:#cfc7de;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:.1 9}.node.wait .body{stroke-dasharray:4 5}.node.wait .ic{opacity:.45}@media(prefers-reduced-motion:reduce){.pair *{transition:none!important}}
+.edge.fed .belt{stroke:var(--ok);stroke-width:7;stroke-opacity:1}.begin.over{box-shadow:0 -1px 0 #cfc7de}.begin.over::before{content:"";position:absolute;inset:auto 0 calc(100% + 1px);height:28px;background:linear-gradient(#fff0,#fff);pointer-events:none}
+.col .moved{stroke:var(--mist)}.use.pick .slot.full:not(.hit) rect{fill:#453a5e;stroke:none}.use .slot.new.ran rect{stroke:var(--go);stroke-width:2.5;stroke-dasharray:none}.use .slot.full.hit.bad rect{stroke:#ff4d77;stroke-width:3.5}.use .slot.full.hit.doubt rect{stroke:#ffd34d;stroke-width:2.5}dialog h2{margin:0;font-size:24px}.bar{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0 -26px 12px;padding:14px 26px 10px;background:#fff;border-bottom:1px solid #e2dcec}#shutx{border:1.5px solid var(--ink);border-radius:6px;min-height:36px;padding:0 14px;font:600 15px/1 var(--sign);white-space:nowrap}dialog::after{content:"";display:block;position:sticky;bottom:0;height:34px;background:linear-gradient(#fff0,#fff 85%);pointer-events:none}dialog h2:focus-visible{outline:0}.node.out .body{fill:#1e1828;stroke:var(--go);stroke-dasharray:4 5}.node.out text{fill:var(--mist)}.node.out .ic{opacity:.5}.node.out .sh{display:none}
+.lead{margin:0 0 16px;padding:10px 14px;border-radius:6px;background:var(--pale);font-size:15px;line-height:1.45}.line i{background:#7565a0}.ctl button[aria-disabled=true]{color:#8c7db0;border-color:#4d4168;cursor:default}
+dialog h3{font:600 17px/1.2 var(--sign);margin:0 0 8px}
+.key{columns:2;column-gap:36px;font-size:15px;line-height:1.4}.key section{break-inside:avoid;padding-bottom:24px}
+.key ul{list-style:none;margin:0;padding:0;display:grid;gap:11px}.key li{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start}
+.key .row{display:flex;flex-wrap:wrap;gap:4px 18px}.key .row span{white-space:nowrap}.key .row span:last-child{white-space:normal}.key svg.in{width:18px;height:18px;vertical-align:-4px;margin-right:6px}.key .terms li{display:block}.key .words{column-span:all}.key .words ul{display:block;columns:2;column-gap:36px}.key .words li{break-inside:avoid;padding-bottom:11px}.key svg{width:34px;height:22px}
+.end{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-top:0;font-size:15px}
+.end a{color:var(--ink)}#shut{background:var(--ink);color:#fff;border-radius:6px;min-height:44px;padding:0 20px;font:600 15px/1 var(--sign)}
+/* Screens: low, narrower, tablet, phone. They go after the general rules, otherwise those would override them */
+@media(min-width:1001px) and (max-height:800px){main{min-height:600px}header{padding-block:10px 6px}h1{font-size:23px}main:not(.home) .tag{display:none}main:not(.home) .top{padding-block:7px}.tabs button{padding:6px 13.5px 9px;min-height:0}.tabs b{font-size:16px}.tabs small{margin-bottom:7px}.sub{padding-block:0 5px;min-height:46px}#age button,.scen button{min-height:36px}.panel{padding-block:10px 12px}.read{min-height:118px}#ttl{font-size:20px}.pass{margin-top:5px;font-size:13px;column-gap:14px}.sub p{font-size:14px}.line{margin-top:2px}.ctl button{height:40px}}
+@media(min-width:1001px) and (max-height:700px){header{padding-block:8px 6px}main:not(.home) .top{padding-block:0}main:not(.home) .top p,main:not(.home) .tabs small{display:none}main:not(.home) .tabs b{margin-bottom:8px}main:not(.home) #top::before{content:"← "}main:not(.home) h1{font-size:21px}.sub{padding-bottom:4px;min-height:40px}#age button,.scen button{min-height:32px}.panel{padding-block:8px 10px}.line{margin-top:0}.line button{height:24px}.ctl{margin-top:2px}.ctl button{height:36px}}
+@media(min-width:1001px) and (max-height:700px){main #home{line-height:1.34}#home .why{padding-top:16px}}
+@media(min-width:1280px) and (max-height:800px){#cap{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:16px}#ttl{margin:0}.who{order:1}.pass,#txt{order:2;width:100%}}
+@media(min-width:1001px) and (max-width:1339px) and (max-height:800px){.read{min-height:128px}}
+@media(min-width:1340px) and (max-height:700px){.read{min-height:104px}}
+@media(min-width:1700px) and (min-height:860px){#txt{font-size:max(19px,calc(18.5*var(--p)))}.pass{font-size:max(16px,calc(15.5*var(--p)))}.who{font-size:max(15.5px,calc(15*var(--p)))}dt{font-size:max(14.5px,calc(14.5*var(--p)))}dd{font-size:max(17.5px,calc(17.5*var(--p)))}}
+@media(min-width:1340px){.age{flex:0 0 calc((100% - 36px)/3.7 + 12px)}}
+@media(max-width:1719px){.age>span{position:absolute;clip-path:inset(50%)}}
+@media(max-width:1279px){.keys{display:none}#cap{display:flex;flex-direction:column;align-items:flex-start}#txt{order:1}.pass{order:2;margin:8px 0 0}}
+@media(max-width:1000px){.read{grid-template-columns:1fr;gap:14px;min-height:200px;align-content:space-between}dl{grid-template-columns:repeat(4,minmax(0,1fr))}header{grid-template-columns:1fr}header p{max-width:none}.ctl button{padding-inline:10px}#prev span,#next span{display:none}#num{min-width:6.4em}#num span{display:block}}
+@media(max-width:720px){main{height:auto;min-height:100dvh;display:flex;flex-direction:column;background:var(--night)}header{order:1}.sub{order:2;gap:10px;padding-bottom:12px}.sub p{flex-basis:100%}.age,#age,.scen{width:100%}.age.off,.sub p{display:none}#note2{display:block!important;order:6;margin:0;padding:12px 16px 0;border-top:1px solid #3b3150;color:var(--mist);font-size:15px;line-height:1.4}.main4::before{content:"";position:absolute;inset:auto 0 calc(100% + 1px);height:12px;background:linear-gradient(#1e182800,#1e1828);pointer-events:none}#age button,.scen button{flex:1}.panel,.read,.ctl,.rest{display:contents}.wide{order:3;height:376px;flex:none}#more{order:3;display:flex;justify-content:space-between;flex:none;height:376px;margin-top:-376px;pointer-events:none}#more button+button{margin-left:auto}#cap{order:4;padding:9px 16px 4px;color:#fff}#ttl{order:-1;font-size:18.5px;margin:0 0 7px}.line{order:5;margin:6px 0 0;padding-inline:16px;gap:2px}.line button{height:36px}dl{order:6;padding:12px 16px 16px;color:#fff;grid-template-columns:1fr 1fr}.rest{display:flex;flex-wrap:wrap;gap:8px;order:7;padding:0 16px 16px}.main4{order:8;display:flex;align-items:center;gap:8px;position:sticky;bottom:0;z-index:2;padding:8px 16px;background:var(--night);border-top:1px solid #3b3150;margin-top:auto}header p{display:none}.tabs{gap:6px}.tabs button{padding:8px 9px 11px}.tabs b{font-size:15px;margin-bottom:8px}.tabs small{display:none}.pad{padding-inline:16px}.key,.key .words ul{columns:1}#play{min-width:128px}}
+@media(max-width:480px){.tabs b{font-size:13px}.tabs button{position:relative}.nn{position:absolute;left:8px;bottom:5px;font-size:12px;line-height:1.2;opacity:.75}.tabs button{min-height:0;padding:7px 7px 9px}.tabs b{margin-bottom:7px}.tabs .dial{margin-left:15px}
+main:not(.home) header{padding-block:8px 6px;gap:8px}main:not(.home) .top{padding-block:4px}.sub{gap:6px;padding-block:0 2px}#age button,.scen button{min-height:40px}#cap{padding-top:5px}#ttl{margin-bottom:4px}#txt{line-height:1.4}.main4{padding-block:6px}}
+@media(min-width:1001px) and (max-height:730px){#home{line-height:1.38}.pickf>div{padding-block:5px 6px}.pickf p{margin-bottom:9px!important}.pickf button{min-height:36px}.begin button{min-height:36px}.what>div:first-child{padding-top:8px}.why{padding-block:18px 3px}.begin{padding-block:5px 4px}}
+@media(min-width:1001px){.home .tabs b{font-size:calc(1.14*var(--h))}.home .tabs small{font-size:max(13px,calc(.78*var(--h)))}.home .top p{font-size:max(13px,calc(.86*var(--h)))}.home header{padding-bottom:0}.home .tabs button{border-radius:6px 6px 0 0;border-bottom:0}.home .what{padding-top:0}.home .pickf>div{border-radius:0 0 6px 6px}}
+@media(min-width:1251px) and (max-width:1340px){:root{--h:clamp(15px,.55vw + .96vh,20px)}}
+@media(max-width:1250px){:root{--h:clamp(15px,.55vw + .88vh,20px)}}
+@media(max-width:1000px){:root{--h:15px}.two{display:contents}.two>div:first-child{grid-column:auto}.why{gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}.why div div,.why>div:first-child{padding:0 15px}.what{grid-template-columns:1fr}.what>div:first-child{padding-right:15px}.pickf b,.pickf small,.pickf .dial{display:block}.pickf b{margin-bottom:1px}.pickf small{font-size:13px;opacity:.85}.pickf .dial{margin:8px 0 12px}.home .tabs{display:none}.scen{order:1}.age{order:2}.sub p{order:3;flex-basis:100%}}
+@media(max-width:720px){:root{--h:16px}.what,.why,.pickf{grid-template-columns:1fr;gap:16px}.what>div:first-child,.why>div:first-child,.why div div{padding-inline:0}.pickf{gap:10px}#home{order:2}.top{min-height:44px}.begin{display:contents}.begin button{margin:4px 16px 12px;background:var(--day)}#back{background:var(--ink);position:sticky;bottom:12px;box-shadow:0 0 0 12px var(--day),0 -13px 0 0 #cfc7de}.pickf button{align-self:stretch;margin-top:4px}.home .top{padding-inline:0}.home header .top p{display:block}main:not(.home) #top::before{content:"← "}}
+@media(min-width:721px){.begin{padding-left:calc(max(20px,3vw) + 15px)}}
+@media(max-width:374px){.tabs{grid-template-columns:1fr auto 1fr;gap:5px}.tabs button{padding-inline:5px}.tabs b{font-size:12px}}
+@page{size:landscape;margin:8mm}
+@media print{#more{display:none!important}main:not(.home){display:block}main:not(.home) .top{padding-block:4px}.sub{flex-wrap:nowrap}.sub p{flex-basis:0}.scen button[aria-pressed=false]{display:none}.scen button{border-left:0}.read{gap:8px 40px}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}main,main.home{height:auto;min-height:0}.clip{min-width:0;height:auto}.wide{overflow:visible;height:auto!important}.clip svg{height:auto}.ctl,.line,.begin,.pickf button,.toin{display:none!important}html,body{background:#fff!important}.pickf>div,.why,.wide{break-inside:avoid}#home,.home .what{display:block}.pickf b{display:block!important}.why,.pickf{margin-top:12px}.panel,.read,#cap{min-height:0}.panel{padding-block:8px}}
+</style>
+</head>
+<body>
+<main class="home">
+  <header class="pad">
+    <div class="top">
+      <h1><button id="top">Three software factory flows</button></h1>
+      <p><span class="tag">The darker the flow, the less human attention the implementation gets.</span> <span class="one">One factory, different flows.</span><span class="toin">← To the intro</span></p>
+    </div>
+    <div class="tabs" id="tabs" role="group" aria-label="Flows"></div>
+  </header>
+  <section id="home" aria-labelledby="introt">
+    <div class="what pad">
+      <div><h2 id="introt">What is a software factory</h2><p>It is a process in which AI agents, checks, and people bring a task to the needed result, most often to a finished code change, time after time. The goal of the factory is to free people from routine so that they can work on the essential complexity of the task. An agent is an AI model with tools that performs the steps itself: reads, runs programs, writes code. Everything around the model, from tools to checks, is called a harness: a factory is exactly that, a developed harness. <a href="https://github.com/K1vs/swe-ai-guide/blob/main/en/ai_9.md">The diagram illustrates article 9 of this guide</a>.</p></div>
+      <div class="pickf">
+    <div><b>1. Regular development</b><p>A full change, always reviewed. A few spikes (trials) often come first, to see how things should be and set criteria. The working version is merged if non-critical, simple, or clear to people. If not, to preserve understanding, I recommend building anew from it: a human defines the blocks, the agent codes. Otherwise comprehension debt grows: the code works, but people no longer see how. So does the chance of missing a serious error now or in the next change.</p><button>View flow&nbsp;1 →</button></div>
+    <div><b>2. Prototyping</b><p>The idea is still raw and has to be tried. The agent reads the specification but may deviate from it, and fast checks filter out obvious misses. Often the idea is then rejected, which is useful too. If it worked, the prototype author hands it to the developer in flow&nbsp;1 with the prototype and records of why each change was made. There everything is built anew: the prototype shows what the system should do, not how to build it.</p><button>View flow&nbsp;2 →</button></div>
+    <div><b>3. Maintenance</b><p>A trivial change: a label, a simple bug. It comes from the team, user reports, or logs. The last two may hide malicious instructions, so one agent builds such a ticket, the product maintainer always checks it, and another codes. The maintainer accepts texts, the engineer reviews code. Only review of some changes can be lifted if compliance and approval statistics allow. The key is to spot the non-trivial: then the engineer guides the agent, sends the ticket to flow&nbsp;1, or rejects it.</p><button>View flow&nbsp;3 →</button></div>
+  </div>
+    </div>
+    <div class="why pad">
+      <div><h3>Light and dark</h3><p>The darker, the less human attention the implementation gets: at the light end a human defines the structure, at the dark end nobody reads the code. Darkness depends on error cost and check reliability. A prototype is dark: it never reaches the product, so an error is cheap.</p></div>
+      <div class="two"><div><h3>How the factory matures</h3><p>The factory starts learning with the very first task: from a human's answer or comment the agent prepares a specification record, a check, or both, which take effect only after a human agrees. Flows&nbsp;1&nbsp;and&nbsp;3 show this on three similar tasks: it asks less about known things, removes familiar flaws itself, and in flow&nbsp;3 spots complexity earlier. The agent may miss a new problem, so only flow&nbsp;3 changes from a list made by people may go into the product without human review: an error is cheap, compliance and approval statistics allow it.</p></div>
+      <div><h3>What to expect</h3><p>According to Brooks, complexity can be accidental, from tools and processes, and essential, from the task itself. Where there is a lot of the former, a factory can give a great deal. Where the latter prevails, the gain may be more modest.</p></div></div>
+    </div>
+    <div class="begin pad"><button id="how2">How to read the diagram</button><button id="back" hidden></button></div>
+  </section>
+  <div class="sub pad"><div class="age" id="ageb"><span id="agel">Three similar tasks</span><div id="age" role="group" aria-labelledby="agel"></div></div><p id="note"></p><div class="scen" id="scen" role="group" aria-label="Scenario"></div></div>
+  <div class="wide" id="wide"><div class="clip pad">
+    <svg id="map" viewBox="18 -10 1432 456" role="img" aria-label="Flow diagram">
+      <defs><linearGradient id="spill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a58ee0" stop-opacity=".3"/><stop offset="1" stop-color="#a58ee0" stop-opacity="0"/></linearGradient><clipPath id="face"><circle r="23"/></clipPath><clipPath id="pip"><circle r="20"/></clipPath></defs>
+      <rect x="-3000" y="-3000" width="7000" height="6000" fill="#fff"/>
+      <g transform="translate(0,146)"><rect x="-3000" y="0" width="7000" height="4000" fill="#1e1828"/><rect x="-3000" y="0" width="7000" height="60" fill="url(#spill)"/><text class="zone" x="1450" y="-7" fill="#4a4259">people</text><text class="zone" x="1450" y="20" fill="#efeaf8">agents</text></g>
+      <g id="belts"></g>
+      <path id="way"/><path id="way2"/>
+      <g id="scene"></g>
+      <g id="tok3" style="display:none"><rect rx="5" height="32" y="-16"/><text y="5"></text></g>
+      <g id="tok2" style="display:none"><rect rx="5" height="32" y="-16"/><text y="5"></text></g>
+      <g id="tok"><rect rx="5" height="32" y="-16"/><text y="5"></text></g>
+    </svg>
+  </div></div>
+  <div id="more" aria-hidden="true"><button tabindex="-1" hidden><svg viewBox="0 0 18 18"><path d="M11.500 3L5.500 9l6 6"/></svg></button><button tabindex="-1" hidden><svg viewBox="0 0 18 18"><path d="M6.500 3l6 6-6 6"/></svg></button></div>
+  <section class="panel pad" aria-label="Current step">
+    <div class="read">
+      <div id="cap" aria-live="polite"><span class="who" id="who"></span><h2 id="ttl"></h2><div class="pass" id="pass"></div><p id="txt"></p></div>
+      <p id="note2" hidden></p><dl id="rows"></dl>
+    </div>
+    <div class="line" id="line"></div>
+    <div class="ctl"><div class="main4">
+      <button id="play"></button>
+      <button id="prev" aria-label="Back, previous step"><svg viewBox="0 0 18 18"><path d="M12.5 2v14L4 9z"/></svg><span>Back</span></button>
+      <button id="next" aria-label="Next, next step"><span>Next</span><svg viewBox="0 0 18 18"><path d="M5.5 2v14L14 9z"/></svg></button>
+      <span id="num"></span></div><div class="rest">
+      <div class="spd" id="spd" role="group" aria-label="Autoplay speed"></div>
+      <button id="all" aria-pressed="false">Play all</button>
+      <button id="how" aria-haspopup="dialog">How to read the diagram</button>
+      <span class="keys">Space - pause, arrows - steps, 1-3 - flows,<br>4-6 - tasks. Examples and numbers are illustrative.</span></div>
+    </div>
+  </section>
+</main>
+<dialog id="help" aria-labelledby="helpt">
+  <div class="bar"><h2 id="helpt" tabindex="-1" autofocus>How to read the diagram</h2><button id="shutx">Close <span aria-hidden="true">✕</span></button></div>
+  <p class="lead"><b>Card</b> - an orange label with the name of what is being passed: it moves along the arrow. <b>Shelf</b> - a column of records under a block. <b>N</b> - the stable base of the system, <b>K</b> - a change to it, <b>K′</b> - a trial version of this change. More about them below. The diagram follows one task, while a real factory runs many at once.</p>
+  <div class="key">
+    <section><h3>Movement</h3><ul>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M1 11H29M23 5l7 6-7 6" fill="none" stroke="#f56200" stroke-width="5" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/></svg><span>the card is moving along this path now. In flow 2, orange also marks the conversation about the prototype</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M1 11H29M23 5l7 6-7 6" fill="none" stroke="#1ea583" stroke-width="5" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/></svg><span>a new or extended record: in the specification, in the checks, or in “Temporary for this change”, and in flow 2, in the journal of intents</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><rect x="2" y="4" width="30" height="14" rx="3" fill="#fff" stroke="#f56200" stroke-width="2.5"/></svg><span>the card has arrived here. In flow 2, the subject of the conversation, that is, the prototype with its journal of intents, is outlined like this too: it stays in front of people until the end of the conversation and the handover</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><circle cx="8" cy="11" r="7.500" fill="#1e1828"/><circle cx="8" cy="9" r="2.700" fill="#fff"/><path d="M3.200 16.500a4.900 4.200 0 0 1 9.600 0z" fill="#fff"/><rect x="17" y="2" width="17" height="18" rx="3" fill="#1e1828"/><rect x="20" y="6.500" width="11" height="9" rx="1.500" fill="#352b4a" stroke="#fff" stroke-width="1.600"/></svg><span>a human icon shown in black or a dark block in a white frame also acts at this step: passes a card or a record or, like the prototype author, invites others</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M1 11H29M23 5l7 6-7 6" fill="none" stroke="#8c82a0" stroke-width="4" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/></svg><span>the current task has already gone along this path</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M1 11H29M23 5l7 6-7 6" fill="none" stroke="#8c82a0" stroke-width="1.5" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/></svg><span>the current task has not gone along this path yet</span></li></ul></section>
+    <section><h3>Verifiers</h3><ul>
+      <li><svg viewBox="-17 -16 34 32" aria-hidden="true"><circle r="14" fill="#1ea583"/><path d="M-5 0l4 4 7-8" fill="none" stroke="#1e1828" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>the checks are passed, and no important gaps in them are visible: those noticed earlier already have a check or a record in the specification that a human has agreed to, or a human has looked at this part of the change. An individual block is checked only by the checks and criteria that concern it, and the finished N+K by all the criteria of the task. For an N+K′ that will become a reference, the checks alone are enough: it is not merged but taken as a model. In flow 2 this only means that no obvious miss is visible. The checks may fail to notice a new flaw</span></li>
+      <li><svg viewBox="-17 -16 34 32" aria-hidden="true"><circle r="14" fill="#ff4d77"/><path d="M-4.5-4.5l9 9M4.5-4.5l-9 9" fill="none" stroke="#1e1828" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>the checks found a flaw. The check that found it is outlined in red</span></li>
+      <li><svg viewBox="-17 -16 34 32" aria-hidden="true"><circle r="14" fill="#ff4d77"/><path d="M-4.5-4.5l9 9M4.5-4.5l-9 9" fill="none" stroke="#1e1828" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>in flow 2, at the border of the isolated environment: the prototype's code does not go into the product</span></li>
+      <li><svg viewBox="-17 -16 34 32" aria-hidden="true"><circle r="14" fill="#ffd34d"/><path d="M-4-3.5c0-5 8-5 8 0 0 3-4 2.5-4 6M0 7v.1" fill="none" stroke="#1e1828" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>the checks are green, but it is already known that they do not see something important: the needed check or record is missing or still awaits consent. So a human decides. This sign exists only in the diagram: real tests do not report their own gaps. In flow 2 it means that the AI evaluation hesitates (it is outlined in yellow), so the version is shown to the author</span></li></ul></section>
+    <section><h3>Checks and specification</h3><ul>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><rect x="2" y="4" width="30" height="14" rx="3" fill="#1e1828" stroke="#5fe0bd" stroke-width="2" stroke-dasharray="5 3"/></svg><span>a record from the agent: awaits a human's consent and is not in effect yet</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><rect x="2" y="4" width="30" height="14" rx="3" fill="#1ea583"/></svg><span>just added, extended, or confirmed. In the specification and the checks a record takes effect only with a human's consent, and after that the agent does not change it on its own. Temporary records and the journal of intents do not need consent</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><rect x="2" y="4" width="30" height="14" rx="3" fill="#453a5e"/></svg><span>the record is in effect. The number shows which task it came from. Only some of the records are shown; the counter counts those shown that are already in effect. To make the accumulation visible, each example starts with almost empty shelves</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><rect x="2" y="4" width="30" height="14" rx="3" fill="#5a4c79" stroke="#f56200" stroke-width="2.5"/></svg><span>works at this step</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><rect x="2" y="4" width="30" height="14" rx="3" fill="#1e1828" stroke="#f56200" stroke-width="2" stroke-dasharray="4 3"/></svg><span>removed: temporary records remain only in git, and in flow 2 the prototype itself is switched off</span></li></ul></section>
+    <section><h3>People, questions, and returns</h3><ul>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="3" width="32" height="16" rx="8" fill="#fff" stroke="#1e1828" stroke-width="1.5"/><circle cx="10" cy="11" r="5" fill="#1e1828"/></svg><span>a wide figure is one human: the icon moves to what they are doing now, and the arrows are shared by all their activities</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><circle cx="17" cy="11" r="10" fill="#9c8ac4"/><circle cx="17" cy="8.500" r="3.600" fill="#fff"/><path d="M10.500 18.200a6.600 5.600 0 0 1 13 0" fill="#fff"/></svg><span>lilac: this human or this block does not take part in this step</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><rect width="34" height="22" rx="3" fill="#1e1828"/><circle cx="17" cy="11" r="8.500" fill="#fff"/><circle cx="17" cy="8.800" r="3" fill="#1e1828"/><path d="M11.600 17a5.500 4.600 0 0 1 10.800 0a8.500 8.500 0 0 1-10.800 0z" fill="#1e1828"/></svg><span>a human returned the change or an individual block, or turned down the finished change. Consent to records and the choice of a reference are not counted, and neither are returns from the verifiers</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><rect width="34" height="22" rx="3" fill="#1e1828"/><path d="M9 2.500H25V16H18L14 19.500V16H9Z" fill="#fff"/><path d="M14 7.300c0-3.500 6-3.500 6 0 0 2.200-3 1.800-3 3.900M17 13.600v.1" fill="none" stroke="#1e1828" stroke-width="2" stroke-linecap="round"/></svg><span>the agent asked a human</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><rect width="34" height="22" rx="3" fill="#1e1828"/><path d="M9 2.500H25V16H18L14 19.500V16H9Z" fill="#fff"/><path d="M17 5.200v4.800M17 13.300v.1" fill="none" stroke="#1e1828" stroke-width="2.4" stroke-linecap="round"/></svg><span>the agent stopped by itself and named the reason. In the counter this is a question too</span></li>
+      <li class="row"><span><svg class="in" viewBox="-9 -9 18 18" aria-hidden="true"><path d="M-6 0l4 4 7-8" fill="none" stroke="#1ea583" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>finished</span><span><svg class="in" viewBox="-9 -9 18 18" aria-hidden="true"><path d="M-7 0H6M1-5l5 5-5 5" fill="none" stroke="#7a68a6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>passed to flow 1</span><span><svg class="in" viewBox="-9 -9 18 18" aria-hidden="true"><path d="M-5-5l10 10M5-5l-10 10" fill="none" stroke="#7a68a6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>ticket rejected</span><span><svg class="in" viewBox="-9 -9 18 18" aria-hidden="true"><path d="M-6 0H6" fill="none" stroke="#f56200" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>still in progress</span><span>a lilac column without a number is another task between the ones shown</span></li></ul></section>
+    <section><h3>The path to N+K′ in flow 1</h3><ul>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><rect width="34" height="22" rx="3" fill="#1e1828"/><g transform="translate(17,11)"><circle r="9" fill="#fff"/><path d="M2 2l3.600 3.600" stroke="#1e1828" stroke-width="2.400" stroke-linecap="round"/><circle cx="-1.200" cy="-1.200" r="3.900" fill="none" stroke="#1e1828" stroke-width="1.900"/></g></svg><span>an exploratory spike: the developer asks for it to deepen the mental model and understand what the criteria should be. It is also the developer who judges it, because there is nothing to check against yet</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M1 4H33" stroke="#1ea583" stroke-width="3"/><path d="M6 4Q17 4 17 9" fill="none" stroke="#8c82a0" stroke-width="2"/><circle cx="17" cy="14" r="6.500" fill="#5a4c79"/><path d="M14.800 11.800l4.400 4.400M19.200 11.800l-4.400 4.400" stroke="#fff" stroke-width="1.6"/></svg><span>a dead end: the task cannot be solved this way, even if individual spikes reached their local goals. The agent writes down the reason and goes back to where the paths split. A green line means the agent goes on by itself, a lilac one means a human takes part</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M1 11H33" stroke="#1ea583" stroke-width="3"/><circle cx="17" cy="11" r="7.500" fill="#5a4c79"/><path d="M15.500 7.700l3.300 3.300-3.300 3.300" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>an intermediate attempt: the checks of the whole task are not passed yet, but the path is right, and the agent goes on</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><path d="M1 11H17" stroke="#1ea583" stroke-width="3"/><circle cx="17" cy="11" r="8.500" fill="#1ea583"/><path d="M13.200 11.200l2.700 2.700 4.800-5.600" fill="none" stroke="#1e1828" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>the agent has reached N+K′, although the checks may still not see something. An attempt or a spike in the counter is a version the agent has already made by this moment: shown to the developer or submitted for checking</span></li></ul></section>
+    <section><h3>Darkness and steps</h3><ul>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><defs><linearGradient id="dusk"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#b9afcd"/><stop offset="1" stop-color="#1e1828"/></linearGradient></defs><rect x=".5" y="8" width="33" height="6" rx="3" fill="url(#dusk)" stroke="#8c82a0"/><circle cx="21" cy="11" r="5.500" fill="#f56200" stroke="#fff" stroke-width="1.5"/></svg><span>how dark the work can be: the further to the right, the less human attention the implementation needs</span></li>
+      <li><svg viewBox="0 0 34 22" aria-hidden="true"><rect x="1" y="7" width="15" height="8" rx="2" fill="#fff" stroke="#1e1828" stroke-width="1.5"/><rect x="18" y="7" width="15" height="8" rx="2" fill="#7565a0"/></svg><span>the bar of steps at the bottom: a white segment is a step where a human decides or is asked, dark ones are the rest. This is human participation, not the darkness of the flow: flow 2 has many white steps because the author works with the prototype all the time, but usually nobody looks into the code there</span></li></ul></section>
+    <section class="terms"><h3>System state</h3><ul>
+      <li><b>P</b> - the problem to be solved.</li>
+      <li><b>N</b> - the stable base of the system, <b>K</b> - an increment to it. After the merge, N+K becomes the new base, that is, N for the next task. It is stable only if a human understands how it is now built, at least in everything fundamental.</li>
+      <li><b>K′</b> - a trial version of the increment. If the change is non-critical, simple, or people already understand how the system works together with it, this version, with the fixes, can become the final one too. <b>N+K′</b> - the system with it.</li>
+      <li><b>T1, T2…</b> - spikes, short trial implementations on the way to K′. The first ones are often exploratory: from them the developer understands how things should be, and only then sets the criteria. After that the agent looks for the path, and the last spike gives K′. A spike differs from a prototype in its goal: to understand how the system works and how things should be, not whether the idea itself is worth it.</li>
+      <li><b>v1, v2…</b> - versions of the prototype in flow 2. A new one appears when the author refines the idea, while a repeated attempt after a bounce stays the same version.</li>
+      <li><b>Reference</b> - a working example to rely on. In flow 1 it is N+K′ (once fixed, N+K″) that has passed all the checks: it is relied on for details, but its structure is not copied, otherwise both the comprehension debt and the structural flaws would remain. In flow 2 it is the prototype. Even one built on the real system does not take into account the negative consequences for it, so it shows what to do but not how.</li></ul></section>
+    <section class="terms words"><h3>Terms</h3><ul>
+      <li><b>Agent</b> - an AI model that performs the steps itself: reads, writes code, runs tools.</li>
+      <li><b>Verifiers</b> - checks of the result. Deterministic ones (tests, types, lint) should give the same answer for the same code, although flaky tests do occur. An AI evaluation is done by AI in a separate context, without access to how the agent worked, and it may differ from run to run. A flaw that is found is returned to the agent, and so on in a loop until the checks pass: this is ping-pong without a human. The number of attempts is limited, and once they are used up, the agent calls a human. In flow 2 only fast checks and an AI evaluation against the goal run: they do not guarantee quality but filter out the obviously broken, so that good versions make up a larger share of those that remain. The “Agent's attempts” list shows which attempt was bounced without people and which one went to them.</li>
+      <li><b>Specification</b> - a living document that accumulates decisions, rules, and examples. The agent reads it before working: it is the agent's knowledge of the project. A rule can escape the agent's attention, so what is easy to check also gets a check. The acceptance criteria are part of the specification too, but in the diagram they are shown among the checks. In flow 2 the agent only reads the specification: it is context, not law, so deviating is allowed, but with a record in the journal of intents.</li>
+      <li><b>Harness</b> - all the scaffolding around the model: sandbox, tools, memory, checks.</li>
+      <li><b>Flow</b> - the path a task takes through the factory.</li>
+      <li><b>Product maintainer</b> - the person who, in flow 3, checks tickets built from user reports and logs, rejects suspicious ones, answers the agent, and accepts finished texts: content, length, translations. They have to know the product and the signs of a suspicious ticket. It can be an engineer too, but engineering skills are not required here: technical decisions, code review, and where the task goes stay with the engineer.</li>
+      <li><b>Developer, reviewer, engineer</b> - roles, not job titles. In flow 1 the developer leads the task and is the first to judge the change, and the reviewer is another developer who looks at it after them. In flow 3 the engineer is primarily a reviewer.</li>
+      <li><b>Approval</b> - a human's consent to accept a finished change they have looked at. In flow 1 the reviewer gives it, in flow 3 the engineer for code and the product maintainer for text. Approval statistics show how often similar changes were accepted without comments.</li>
+      <li><b>Compliance</b> - requirements that are mandatory for the company: laws, industry rules, contracts. They may require human review whatever the statistics.</li>
+      <li><b>Assumptions journal</b> - records of cheap and reversible decisions the agent made on its own, so as not to ask about every small thing. A human looks through them later: what is confirmed becomes a record in the specification, what is rejected becomes a fix and a record of the right decision. The diagram shows only the questions that need a human.</li>
+      <li><b>Journal of intents</b> - records in flow 2 of why each change to the prototype was made, where it deviates from the specification, and which options are still open, and if the idea was rejected, why.</li>
+      <li><b>Merge</b> - accepting a change into the main branch of the code.</li>
+      <li><b>Critical</b> - something where an error is expensive or on which the rest of the system rests. Whether a change is complex and critical is sometimes visible only when K′ already exists. What is complex and critical is built anew if people do not yet understand how the system works together with it: such a change leaves room for nonlocal problems, when each part is correct but together they work wrongly. A complex non-critical change can be accepted with a superficial mental model too, deliberately treating the rest as implementation details.</li>
+      <li><b>Essential complexity</b> comes from the task itself. <b>Accidental</b> complexity is added by tools, languages, infrastructure, and processes. This division was proposed by Fred Brooks in “No Silver Bullet”. The factory primarily removes accidental complexity, and with essential complexity the agent helps the human: does spikes, tries options.</li>
+      <li><b>Mental model</b> - how a person pictures the structure of the system. At the start of a task there is often only the base of this model, and exploratory spikes deepen it. To judge a change, understanding the system before it, that is, N, is necessary but not sufficient: you have to picture how it works together with K′. It is enough for the developer to have such a model: they will pass it on to the reviewer in a conversation. A simple change can be understood by reading the code. A complex one cannot be reliably understood by looking at it as a whole: there are too many connections, so a complex critical solution is composed anew from one's own blocks.</li>
+      <li><b>Comprehension debt</b> - the gap between how much code there is in the system and how much of it people understand. The larger it is, the higher the chance of missing a serious error in this or the next increment.</li>
+      <li><b>Prompt injection</b> - instructions for the agent in external text, often hidden.</li></ul></section>
+  </div>
+  <div class="end"><span>More about the flows is in article 9: <a href="https://github.com/K1vs/swe-ai-guide/blob/main/en/ai_9.md">ai_9.md</a>.</span><button id="shut">Got it</button></div>
+</dialog>
+<noscript><p style="position:fixed;inset:auto 0 0;margin:0;padding:16px;background:#fff;color:#1e1828">The diagram runs on JavaScript. Enable it or read article 9 (ai_9.md).</p></noscript>
+
+<script>
+{
+const $=id=>document.getElementById(id), H=32, SLOT=24, DUSK=146;
+const WHO={human:"Human",agent:"Agent",check:"Verifiers",env:"Harness",in:"Input"};
+const AGES=["early","growing","mature"];
+const ICON={
+ agent:'<path d="M20 12a8 8 0 1 1-2.6-5.9M20.5 2.5v5h-5"/><circle cx="12" cy="12" r="1.8"/>',
+ check:'<path d="M12 2.5l8 3v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6zM8.3 12l2.6 2.6 4.8-5"/>',
+ repo:'<circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 7.5v9M18 10.5c0 4-7 3-10.5 6.5"/>',
+ screen:'<path d="M3 4h18v12H3zM8 20h8M12 16v4"/>',
+ chart:'<path d="M3 3v18h18M7 15l4-5 3 3 6-8"/>',
+ exit:'<path d="M4 12h15M13 6l6 6-6 6"/>',
+ stop:'<path d="M5 5l14 14M19 5L5 19"/>'};
+const bust=(x,o=1)=>`<g transform="translate(${x})" opacity="${o}"><circle cy="-5" r="7"/><ellipse cy="17" rx="13" ry="12"/></g>`;
+const FACE={human:bust(0),people:bust(9,.55)+bust(-5)};
+
+/* The common core of the factory: the agent and the specification it reads, the verifiers and their checks, the main branch */
+const CORE={A:[720,226,"Agent","writes the change","agent",0,116],V:[1030,226,"Verifiers","","check",0,116],M:[1350,226,"Main branch","","repo",0,100]};
+const WIRES={AV:[836,208,914,208],VA:[914,228,836,228],AJ:[786,194,786,102],JA:[812,102,812,194],VJ:[934,194,934,102],JM:[972,70,1350,70,1350,194]};
+const SHELF={know:{x:720,w:116,y:434,n:6,t:"Specification",in:[804,258,804,286]},checks:{x:1030,w:116,y:434,n:6,t:"Checks",in:[836,248,872,248,872,360,912,360]}};
+const YOUNG={checks:["tests","types and lint"],know:["project README"],vs:"only basic so far"}, MIDDLE="basic and learned", BOTH="with AI evaluation";
+const DIGIT="The number 1 on a shelf marks a record from the first task; the rest were there from the start or came from other tasks.";
+/* A record for a shelf. Without ok it is dashed until a human's step with ok:1 confirms it */
+const CHECK=(item,o={})=>({path:["A"],shelf:"checks",tok:"new check",item,...o});
+const KNOW=(item,o={})=>({path:["A"],shelf:"know",tok:"new record",item,...o});
+const GIVEN={ok:1,after:1};
+/* The agent builds a check from the criteria, shows it to the developer, and works on only after consent */
+const SHOWN={via:["A","C"],to:"A",was:"criteria",turn:"A",tok:"check",set:[,,,"in progress"]};
+const TEMP=(item,tok="record",after=1)=>({path:["A"],shelf:"temp",tok,item,after});
+/* The subject of the conversation stays on the diagram: the card is at S, its path and the journal are highlighted */
+const TALK={about:"v3 with intents",keep:["LH","HD","TD","DT","H","T"],use:"log"};
+const LOG=item=>({path:["A"],shelf:"log",tok:"intent",item,after:1});
+
+/* ---------- Flow 1 ---------- */
+/* Each scenario is three similar tasks in a row through the same factory: early, growing, mature.
+   ask - the agent asked a human, ret - a human returned the change. A record [text, n] is left from task n.
+   hist - previous tasks: [questions, returns, task number]; without a number - other tasks between them.
+   was and turn: up to the node turn the card is named was, after it - tok */
+const GONE="Temporary records stay in git, for example as a separate branch, but by default they stay out of the agent's context.";
+const deadend={to:"A",who:"agent",tok:"T3 result",also:TEMP("dead end T3"),t:"The reason for the dead end is recorded",d:"The reservation was kept only in the shop's own database, but the stock is shared: another system sold the last item. Most paths lead to a dead end, and this is the first. The record helps avoid coming back."};
+const ask=(t,d)=>({to:"C",who:"human",ask:1,tok:"question",t,d});
+const answer=(item,t,d)=>({to:"A",who:"human",actor:"developer",tok:"answer",also:KNOW(item,{after:1}),t,d});
+const refer=(d,o={})=>({to:"J",who:"human",tok:"N+K′",also:{path:["J","A"],shelf:"temp",tok:"reference",item:"reference N+K′",after:1},t:"N+K′ becomes a reference, not a merge",d,set:["N, with N+K′","lags behind K′"],...o});
+const own=b=>({to:"J",who:"human",now:"none",tok:"block 1",t:"The developer defines their own blocks",d:`Reading a complex K′ will not give a reliable mental model. I recommend building anew; it is surprisingly fast. Use your own blocks, not pieces of the reference: here, ${b}.`});
+const build={to:"A",use:"temp",who:"human",actor:"developer",tok:"block 1",t:"The developer delegates the block",d:"The developer defines the block's form and connections: system correctness depends on them. The routine details need no close look: the agent writes them from the reference, the verifiers check them.",set:[,"grows with N+K"]};
+/* In the second and third tasks choosing blocks and delegating is one step: how it happens is shown in the first */
+const compose=d=>({...build,t:"The developer delegates the first block",d});
+const wipe=(d,o={})=>({to:"M",who:"env",tok:"N+K",clear:1,say:"merged the change",t:"Temporary goes, accumulated stays",d,...o});
+const peer=(t,d)=>({via:["J"],to:"W",who:"human",actor:"developer and reviewer",tok:"N+K",set:[,"up to date for N+K"],t,d});
+const inMain={via:["J"],to:"M",who:"human",actor:"reviewer and developer",done:1,say:"merges the change",tok:"N+K",was:"approval",turn:"J",t:"After review, the developer merges N+K",set:["N+K","up to date for N+K"]};
+const START=["N","only a base",,"not started yet"],NEXT=["N, the new base","up to date for N",,"not started yet"];
+/* Exploratory spikes before the criteria: the developer asks for a trial, looks at it, and deepens the mental model. The verifiers are not involved yet */
+const PROBE={via:["C"],to:"A",who:"human",actor:"developer",say:"explores",turn:"C",tok:"what to try"};
+const probe=(t,d,o={})=>({...PROBE,was:"P",t,d,...o});
+/* The autonomous stretch: the verifiers return the result, the agent takes on the next spike by itself */
+const again=(tok,o)=>({via:["A"],to:"V",who:"agent",was:"result",turn:"A",tok,use:"checks",...o});
+const crit=[
+ {...YOUNG,hist:[],at:12,note:"Task 1 of 3, all about reservations. The change is critical: money taken, no item. And complex: stock, reservation, and payment are interdependent.",steps:[
+  {to:"P",who:"human",tok:"P",t:"First task: problem P",d:"Customers order items that are already gone. The system is stable in state N. A change is needed, increment K, so that N+K solves P. Work on a flow 2 prototype or a flow 3 ticket starts the same way.",set:START},
+  probe("Not criteria first, but exploration","The developer knows stock and payment only in general: this is the base of a mental model. To deepen it and see how things should be, they ask for an exploratory spike, a short trial implementation."),
+  {...PROBE,was:"spike T1",way:"r",set:[,"deepening",,"1 spike"],t:"The first spike deepens the mental model",d:"The agent quickly added a stock check, and it turned out that a separate warehouse service, shared by several systems, keeps the stock. Next: what happens to an item while the customer is paying?"},
+  {to:"C",who:"human",tok:"spike T2",way:"r",set:[,"enough for criteria",,"2 spikes"],t:"Now the developer sets the criteria",d:"T2 shows: payment takes minutes, and someone else can buy the item. Hence an acceptance criterion, a condition for solving P: while one customer pays, nobody else gets the item. Criteria will grow later."},
+  {to:"A",who:"agent",tok:"criteria",also:CHECK("criteria for task 1",{after:1}),t:"The agent proposes a check based on the criteria",d:"On the shelf it has a dashed outline: until a human confirms it, the check is not in effect."},
+  {via:["C"],to:"A",who:"human",actor:"developer",tok:"task",was:"check",turn:"C",ok:1,set:[,,,"2 spikes"],t:"The developer confirms the check",d:"The agent can no longer change it on its own: otherwise it could fit the check to its own code."},
+  {to:"V",who:"check",tok:"spike T3",res:"no",use:"checks",hit:["criteria for task 1"],way:"x",set:[,,,"3 spikes"],t:"The check: the spike does not solve P",d:"Now the agent uses spikes to look for a path to K′, a trial version of K. The criteria exist, so a check, not the developer, judges the spike, and the answer is immediate: the problem is not solved."},
+  deadend,
+  {...ask("This is not in the specification, so the agent asks","What if the warehouse service is unavailable: stop sales or risk overselling? The developer answers on their own or first checks with the business."),way:"q",set:[,,,"3 spikes, 1 question"]},
+  {...answer("no stock data - stop","Answer applies now, record waits","The decision is not to sell. The developer extends the criteria and approves the updated check. As for the specification, the agent only proposes a record for now, so as not to ask twice."),grow:"criteria for task 1"},
+  {via:["C"],to:"A",who:"human",actor:"developer and business",ask:1,tok:"answer",was:"question",turn:"C",with:["P"],also:KNOW("reservation lasts 15 min",{after:1}),grow:"criteria for task 1",way:"q",set:[,,,"3 spikes, 2 questions"],t:"One more question, one more record",d:"How long to hold a reservation while the customer pays? The business answers: 15 minutes, no later payments. The developer again extends the criteria and approves the check, so the answer is not lost."},
+  {to:"V",who:"check",tok:"N+K′",res:"ok",way:"xpv",also:TEMP("dead end T4","record on T4",0),set:[,,,"6 spikes, 2 questions"],t:"N+K′ passes verification",d:"One more path is a dead end, and the next led to K′, a trial version of K: during payment the warehouse service itself reserves the item. The extended criteria are met too, so P can be solved this way."},
+  refer("The developer understands N but not how K′ works in it. Complex critical changes are not merged like this: comprehension debt would raise the chance of missing a serious error now or in the next increment.",{ok:1}),
+  own("“reservation” and “payment”"),build,
+  {via:["V"],to:"J",who:"human",tok:"block 1",res:"q",t:"The developer notices a gap",d:"The customer canceled the payment, but the item stays unavailable to others for up to 15 minutes. Question mark: this block's checks are green, but neither they nor the criteria cover this case."},
+  {to:"A",who:"human",actor:"developer",ret:1,tok:"comment",t:"First return: what exactly is wrong",d:"The payment is canceled, but the reservation remained. The agent will fix this and propose a check. The reference has the same gap, and the next block will rely on it, so it is fixed too: this is N+K″."},
+  {to:"V",who:"agent",tok:"fix",res:"q",also:CHECK("no leftover reservations"),swap:["reference N+K′","reference N+K″"],set:["N, with N+K″"],t:"One comment: a fix and a new check",d:"The check: if a purchase is canceled or impossible, the reservation is released at once, not after 15 minutes. The reference is fixed too: it is now N+K″. Question mark: the check is not approved yet."},
+  {via:["J"],to:"A",who:"human",actor:"developer",tok:"block 2",was:"block 1",turn:"J",ok:1,now:"ok",grow:"criteria for task 1",use:"temp",t:"The developer confirms the check and builds on",d:"The developer extends the criteria and approves the check: from now on the verifier itself looks for leftover reservations, both in the blocks and in the reference. The next block is “payment”."},
+  {via:["V","J"],to:"A",who:"human",actor:"developer",ret:1,tok:"comment",was:"block 2",turn:"J",res:"q",t:"Second return: a broken block boundary",d:"“Payment” also changes the stock, the job of “reservation”. Each block alone is correct, checks are green, but stock figures will someday diverge. The developer sees this nonlocal problem: they set the connections."},
+  {to:"V",who:"agent",tok:"fix",res:"q",also:KNOW("payment: no stock changes"),t:"Second comment: a fix and a record",d:"This is a rule about structure: the agent will read it before it writes code. Such a boundary is not always easy to check automatically, so the developer checks it by eye. Hence the question mark."},
+  {via:["J","A"],to:"V",who:"human",actor:"developer",tok:"N+K",was:"block 2",turn:"J",res:"ok",ok:1,set:["N, with N+K″ and N+K"],t:"N+K is composed from blocks",d:"N+K passes all current checks. They do not see the boundary between blocks, but the developer inspected it, hence the tick. N+K need not work the same way as the reference, but must pass the same checks."},
+  peer("Peer review starts with a conversation","The developer explains the blocks and connections, and the two quickly sync the mental model. This is already review: the one explaining may spot a gap too. The reviewer then reads the change: no comments."),
+  {...inMain,at:20,d:"Two questions and two returns, but the answers stayed in the factory. And two people now understand the solution: the developer, who composed it from blocks, and the reviewer."},
+  wipe(GONE+" Two checks and three records in the specification keep working.",{next:1})]},
+ {checks:["tests","types and lint",["criteria for task 1",1],["no leftover reservations",1]],know:["project README",["no stock data - stop",1],["reservation lasts 15 min",1],["payment: no stock changes",1],"domain glossary"],vs:MIDDLE,hist:[[2,2,1],[1,2],[1,2]],at:24,note:"Task 2, also complex and critical. The agent already has some answers, verifiers catch some flaws. New things go to a human and are remembered.",steps:[
+  {to:"P",who:"human",tok:"P",t:"Second task, similar to the first",d:"Items are now stored in several warehouses, and one has to choose where to reserve them. "+DIGIT,set:[NEXT[0],"a good base",...NEXT.slice(2)]},
+  probe("One exploratory spike is enough","The developer knows reservation and payment from the first task. One thing is new: how stock and reservations behave with several warehouses. This is what they ask the agent to try in a spike."),
+  {to:"C",who:"human",tok:"spike T1",way:"r",set:[,"enough for criteria",,"1 spike"],t:"The developer sets the criteria",d:"The spike showed: each warehouse keeps its own stock and reservations. Hence the criterion: an item is reserved where it ships from. Setting criteria is a human's job, however much the factory knows."},
+  {...SHOWN,who:"agent",use:"know",hit:["no stock data - stop","reservation lasts 15 min"],also:CHECK("criteria for task 2",GIVEN),set:[,,,"1 spike"],t:"The agent already has some answers",d:"The first task showed how long to hold a reservation. The warehouse service is shared, so the rule about its outage fits too. The developer sees which records the agent relied on and can object."},
+  {...ask("The agent notices something new and asks","Only two warehouses together have enough of the item. Should the order be split into two parcels? The factory does not know this yet."),way:"q",set:[,,,"1 spike, 1 question"]},
+  {...answer("orders are not split","The agent offers to record this too","The decision is not to split, a second delivery costs too much: if no warehouse has everything, the order is not accepted. The developer extends the criteria and approves the updated check."),grow:"criteria for task 2"},
+  {to:"V",who:"check",tok:"spike T2",res:"no",use:"checks",hit:["criteria for task 1"],way:"x",set:[,,,"2 spikes, 1 question"],t:"After the answer, the agent works alone",d:"The new spike picks a warehouse but ignores other people's reservations, so two could buy the same item. A check from the first task rejects this. The developer is free meanwhile: one answer was enough."},
+  again("N+K′",{res:"ok",also:{...TEMP("dead end T2","records"),plus:["dead end T3"]},way:"xpv",set:[,,,"5 spikes, 1 question"],t:"A few more spikes, and N+K′ passes verification",d:"K′ is a trial version of increment K. In the first task, questions stopped the path to it twice; here, once. The reasons for the dead ends are written on the temporary shelf."}),
+  refer("Locally the code is usually good. But whoever cannot picture the system together with K′ will not catch nonlocal problems: the chance of missing a serious error now or in the next increment grows.",{ok:1}),
+  compose("The developer again defines the blocks: changes in “reservation” and “payment” and a new “warehouse choice”. If they pick a path that already hit a dead end, the agent will warn: the reason is recorded."),
+  {to:"V",who:"check",tok:"block 1",res:"no",use:"checks",hit:["no leftover reservations"],t:"A verifier catches a stuck reservation",d:"The first block is “reservation”. It is built differently from the reference, and the agent left out releasing unneeded reservations. In task 1 the developer saw this; now a check based on their comment does."},
+  {via:["A"],to:"V",who:"agent",was:"flaw",turn:"A",tok:"block 1",res:"ok",t:"The agent fixes it by itself",d:"All checks that concern this block are passed, and the developer was not needed. They will look at the block's form and connections later."},
+  {via:["J","A"],to:"V",who:"human",actor:"developer",tok:"N+K",was:"block 1",turn:"J",res:"ok",use:"all",hit:["payment: no stock changes","orders are not split","reference N+K′"],set:["N, with N+K′ and N+K"],t:"The other blocks are added, N+K is ready",d:"The developer reviews the first block, sets the form and connections of the rest, and checks that they are kept. The agent respected the “payment” boundary: it had the rule. The mental model grows."},
+  {via:["J"],to:"W",who:"human",actor:"developer and reviewer",tok:"N+K",now:"q",t:"The reviewer spots duplicated code",d:"The developer explains the blocks, and the reviewer notices: “warehouse choice” calculates shipping costs itself, but the system already has a module for that. Neither the developer nor the checks knew."},
+  {via:["J"],to:"A",who:"human",actor:"reviewer and developer",ret:1,tok:"comment",t:"The reviewer returns the change to the developer",d:"The developer decides how to fix it: the block must use the existing module. The code, as before, is written by the agent."},
+  {to:"V",who:"agent",tok:"fix",res:"q",also:CHECK("AI evaluation: duplicates"),t:"The agent proposes a new kind of check",d:"The change is fixed, the check awaits consent. A code analyzer mostly misses semantic duplicates, so this is an AI evaluation: AI does it in a separate context, without seeing how the agent worked."},
+  {via:["J"],to:"W",who:"human",actor:"developer and reviewer",tok:"N+K",was:"fix",turn:"J",ok:1,now:"ok",set:[,"up to date for N+K"],t:"Check confirmed, review passed",d:"AI does not always answer the same, so the check was run several times: it finds the duplicate and lets the fixed version through. The developer confirms it, and the reviewer has no more comments."},
+  {...inMain,at:30,d:"One question and one return instead of two and two. The specification and the checks handled the familiar. The agent itself asked about one new thing, the reviewer saw the other."},
+  wipe(GONE+" And two new checks and a record in the specification stay in the factory.",{next:2})]},
+ {checks:["tests","types and lint","criteria of past tasks",["no leftover reservations",1],["AI evaluation: duplicates",2]],know:["project README",["no stock data - stop",1],["reservation lasts 15 min",1],["payment: no stock changes",1],"domain glossary",["orders are not split",2]],vs:BOTH,hist:[[2,2,1],[1,2],[1,2],[1,1,2],[1,0],[0,1],[0,0]],at:34,note:"Task 3, again complex and critical. The factory is mature: the agent reaches N+K′ without a human. Criteria, structure, review, and merge stay with people.",steps:[
+  {to:"P",who:"human",tok:"P",t:"Third similar task",d:"Items are now sold in bundles too, so everything in a bundle must be reserved. There are fewer checks on the shelf: with the developer's consent, the criteria of past tasks were merged into one record.",set:NEXT},
+  {to:"C",who:"human",tok:"P",t:"The developer sets the criteria at once",d:"The developer already knows stock, reservation, and payment well, so no exploratory spikes are needed. They foresee the new case themselves: if even one item is missing, the bundle is not sold."},
+  {...SHOWN,who:"agent",use:"know",hit:["no stock data - stop","reservation lasts 15 min","orders are not split"],also:CHECK("criteria for task 3",GIVEN),t:"The agent asks no questions at all",d:"The agent does not ask whether a bundle may come from several warehouses: the second task settled that orders are not split. The developer also judges if the records fit. They confirmed the new check."},
+  {to:"V",who:"check",tok:"spike T1",res:"no",use:"checks",hit:["criteria for task 3"],way:"x",set:[,,,"1 spike, no questions"],t:"Ping-pong without a human: the first spike",d:"The developer is free meanwhile. The first spike reserves a bundle as a separate item. The criteria check rejects this: the components have no reservation, and someone else can buy them."},
+  again("spike T2",{res:"no",hit:["no leftover reservations"],also:TEMP("dead end T1","record on T1",0),way:"x",set:[,,,"2 spikes, no questions"],t:"A check from task 1 rejects spike T2",d:"The components are reserved one by one: if one is missing, the rest stay reserved, and a check catches it. Releasing them later is not enough: until then others cannot buy them. A dead end."}),
+  again("spike T3",{res:"no",hit:["criteria for task 3"],also:TEMP("dead end T2","record on T2",0),way:"p",set:[,,,"3 spikes, no questions"],t:"The third spike takes the right path",d:"Now the components are reserved only all together. P is not solved yet: once a bundle is paid for, the reservation does not become a sale. But no need to go back: the agent continues on this path."}),
+  again("N+K′",{res:"ok",way:"v",set:[,,,"4 spikes, no questions"],t:"N+K′ is ready without a single question",d:"In the first task, questions stopped this path twice. Here verifiers returned a spike three times, and the agent went on by itself. But people cannot yet picture the system with K′, so it is not final."}),
+  refer("",{d:"Here too, comprehension debt would raise the chance of missing a serious error now or in the next increment. The first results of building anew are good, but I do not have statistical evidence yet."}),
+  compose("Here the blocks are a new “bundle” and changes in “reservation” and “payment”. Even in a mature factory a human defines their form and connections, and the agent writes details from the reference."),
+  {to:"V",who:"check",tok:"block 1",res:"no",use:"checks",hit:["AI evaluation: duplicates"],t:"A verifier catches duplication",d:"The first block is “bundle”. It is built differently from the reference, and the agent repeated what the system already has. In task 2 the reviewer saw this; now an AI evaluation based on their comment does."},
+  {via:["A"],to:"V",who:"agent",was:"flaw",turn:"A",tok:"block 1",res:"ok",t:"The agent fixes it by itself",d:"All checks that concern this block are passed, and the developer was not needed. They will look at the block's form and connections later."},
+  {via:["J","A"],to:"V",who:"human",actor:"developer",tok:"N+K",was:"block 1",turn:"J",res:"ok",use:"all",hit:["payment: no stock changes","reference N+K′"],set:["N, with N+K′ and N+K"],t:"The other blocks are added, N+K is ready",d:"The developer designs each block and checks its form and connections; the agent writes the code. So the mental model grows together with N+K. N+K passes the same checks that the reference passed."},
+  peer("The reviewer has no comments","Peer review stays in a mature factory too: someone else must understand the structure of critical things. In a conversation the two sync the mental model and may notice what the checks do not know yet."),
+  {...inMain,d:"No questions: the developer foresaw the new case, the agent took the rest from the records. No returns from people: the checks caught known flaws. Two understand the solution: developer and reviewer."},
+  wipe(GONE+" And what has accumulated will work in the next tasks.",{on:[1,0,"flow 2"]})]}];
+
+const reused=d=>({to:"C",who:"human",tok:"P",t:"The developer sets the criteria",d});
+const merged={via:["J"],to:"M",who:"human",actor:"reviewer and developer",done:1,say:"merges the change",tok:"N+K′",was:"approval",turn:"J",t:"After review, the developer merges N+K′",set:["N+K′","up to date for N+K′"]};
+const easy=[
+ {...YOUNG,hist:[],at:20,note:"Task 1 of 3, all about the cart. The factory is early, so it distracts people most often. Human answers and comments grow the specification and the checks.",steps:[
+  {to:"P",who:"human",tok:"P",t:"First task: problem P",d:"Customers want to put a whole past order into the cart in one click. The change needed, increment K, is non-critical: errors show before payment. But there are things to decide, so it is not maintenance.",set:START},
+  probe("Not criteria first, but exploration","The developer knows the structure of stable system N only in general: the base of a mental model. To deepen it and see how things should be, they ask the agent for an exploratory spike, a short trial."),
+  {...PROBE,was:"spike T1",way:"r",set:[,"deepening",,"1 spike"],t:"The first spike shows the unexpected",d:"T1 wiped what was already in the cart: it turned out the cart is always saved as a whole. So new items must be added to the existing ones. And where will the prices come from? That needs one more spike."},
+  {to:"C",who:"human",tok:"spike T2",way:"r",set:[,"enough for criteria",,"2 spikes"],t:"Now the developer sets the criteria",d:"T2 took old prices: an order keeps those of the purchase day, but current ones are needed. Now the developer can set criteria, the conditions for solving P. The spike code is not needed, the insight stays."},
+  {...SHOWN,who:"agent",also:CHECK("criteria for task 1",GIVEN),set:[,,,"2 spikes"],t:"A check from the criteria, then K′",d:"The agent built the check, the developer confirmed it. K′ is the final spike, a trial version of K; it may become final too. For a complex, critical change not yet understood, N+K′ would be only a reference."},
+  {...ask("This is not in the specification, so the agent asks","What if some of the items are no longer on sale? The README says nothing about it."),way:"q",set:[,,,"2 spikes, 1 question"]},
+  {...answer("skip unavailable items","Answer applies now, record waits","The decision: do not add unavailable items and tell the customer so. The developer extends the criteria and approves the updated check. Dashed outline: the record awaits a human's consent."),grow:"criteria for task 1"},
+  {to:"V",who:"check",tok:"N+K′",res:"q",way:"v",set:[,,,"3 spikes, 1 question"],t:"The checks are green, but that is not enough",d:"By the criteria P is solved, and the tests found nothing broken. Question mark: some of the team's conventions are not in the checks yet, so a human decides."},
+  {to:"J",who:"human",tok:"N+K′",ok:1,set:["N, with N+K′","catching up with K′"],t:"The developer sees a broken convention",d:"The developer is the first to look at what the agent did, and approves the record. By convention, error messages say what to do next, but here a network failure shows only “Error”."},
+  {to:"A",who:"human",actor:"developer",ret:1,tok:"comment",t:"First return: the error message",d:"From the comment the agent will make both a fix and a record for the future."},
+  {to:"V",who:"agent",tok:"fix",res:"q",also:KNOW("error message style"),t:"One comment: a fix and a record",d:"Style is hard to test but easy to write down, so that the agent knows it in advance. Whether it turned out well, the developer will judge."},
+  {via:["J"],to:"W",who:"human",tok:"N+K′",was:"fix",turn:"J",now:"q",actor:"developer and reviewer",ok:1,t:"The reviewer sees more: API field names",d:"The developer approved the record and sent the change for review. The reviewer, another developer on the team, sees: the agent wrote order_id, but this project uses orderId. The developer missed it."},
+  {via:["J"],to:"A",who:"human",actor:"reviewer and developer",ret:1,tok:"comment",t:"Second return: API field names",d:"The reviewer returns the change to the developer, who delegates the fix to the agent. Field naming is not written down anywhere, so the agent did not know it."},
+  {to:"A",who:"agent",tok:"comment",also:KNOW("API naming convention"),t:"The convention enters the specification",d:"API fields are named like orderId. Next time the agent will know this before it writes code. The record awaits the developer's consent."},
+  {to:"V",who:"agent",tok:"fix",res:"q",also:CHECK("API field names"),t:"A fix and a check for the same convention",d:"Knowing a rule does not mean following it: among many instructions it can escape the agent's attention. A check, though, works every time. It also awaits consent."},
+  {via:["J"],to:"W",who:"human",actor:"developer and reviewer",tok:"N+K′",was:"fix",turn:"J",ok:1,now:"ok",set:[,"up to date for N+K′"],t:"Records confirmed, review passed",d:"The developer approves both the convention and the check. The check finds the flaw in the previous version but not in the fixed one. The reviewer understood the change and has no more comments."},
+  {...merged,at:26,d:"The developer and the reviewer understand the change, so no need to build anew, and an error here is cheap. People were distracted three times, but the answers stayed in the factory.",next:1}]},
+ {checks:["tests","types and lint",["criteria for task 1",1],["API field names",1]],know:["project README",["skip unavailable items",1],["error message style",1],["API naming convention",1],"domain glossary"],vs:MIDDLE,hist:[[1,2,1],[1,1],[0,2]],at:32,note:"Task 2, similar to the first. The agent already has some answers, verifiers catch some flaws. The reviewer sees new things, and they are remembered.",steps:[
+  {to:"P",who:"human",tok:"P",t:"Second task, similar to the first",d:"Customers want to put their whole wish list into the cart in one click. "+DIGIT,set:NEXT},
+  {...reused("No exploratory spikes this time: after the first task the developer knows the cart well. The change is again simple and non-critical, so building from a reference is not required."),t:"The developer sets the criteria at once"},
+  {...SHOWN,who:"agent",use:"know",hit:["skip unavailable items","error message style","API naming convention"],also:CHECK("criteria for task 2",GIVEN),t:"The agent already has some answers",d:"What to do when an item is no longer on sale is known from the first task. So are the style of error messages and API field names. The developer confirmed the check for the new criteria."},
+  {to:"V",who:"check",tok:"N+K′",res:"no",use:"checks",hit:["API field names"],way:"p",set:[,,,"1 attempt, no questions"],t:"Convention overlooked, verifier noticed",d:"The agent had an instruction on naming fields but got it wrong again. In the first task the reviewer saw this; now, a check created from their comment does."},
+  {via:["A"],to:"V",who:"agent",was:"flaw",turn:"A",tok:"fix",res:"ok",way:"v",set:[,,,"2 attempts, no questions"],t:"The agent fixes it by itself",d:"Neither the developer nor the reviewer was distracted. Tick: everything noticed before is already in the checks or in the specification. Something new may still slip past them."},
+  {via:["J"],to:"W",who:"human",actor:"developer and reviewer",tok:"N+K′",was:"fix",turn:"J",now:"q",set:["N, with N+K′","catching up with K′"],t:"The reviewer spots duplicated code",d:"The developer had no comments and sent the change for review. But the reviewer sees: the new code repeats what the cart can already do. The checks do not know about this yet."},
+  {via:["J"],to:"A",who:"human",actor:"reviewer and developer",ret:1,tok:"comment",t:"The reviewer returns the change to the developer",d:"The developer agrees: the code already in the cart should be used. They delegate the fix to the agent."},
+  {to:"V",who:"agent",tok:"fix",res:"q",also:CHECK("AI evaluation: duplicates"),t:"The agent proposes a new kind of check",d:"The change is fixed, the check awaits consent. A code analyzer mostly misses semantic duplicates, so this is an AI evaluation: AI does it in a separate context, without seeing how the agent worked."},
+  {via:["J"],to:"W",who:"human",actor:"developer and reviewer",tok:"N+K′",was:"fix",turn:"J",ok:1,now:"ok",set:[,"up to date for N+K′"],t:"Check confirmed, review passed",d:"AI does not always answer the same, so the check was run several times: it finds the duplicate and passes the fixed version. The developer confirms it. The reviewer understood the change: no comments."},
+  {...merged,at:38,d:"No questions and one return. Next time, the AI evaluation should notice the duplication.",next:2}]},
+ {checks:["tests","types and lint","criteria of past tasks",["API field names",1],["AI evaluation: duplicates",2]],know:["project README",["skip unavailable items",1],["error message style",1],["API naming convention",1],"domain glossary","solution examples"],vs:BOTH,hist:[[1,2,1],[1,1],[0,2],[0,1,2],[1,0],[0,0],[0,0]],at:46,note:"Task 3, similar again. The factory is mature: the agent and the verifiers remove known flaws themselves. The reviewer is left to understand the change and spot anything new.",steps:[
+  {to:"P",who:"human",tok:"P",t:"Third similar task",d:"Customers want to put a ready-made collection into the cart. With the developer's consent, past criteria were merged into one record, and the specification got solution examples: samples of good code.",set:NEXT},
+  {...reused("The criteria stay with a human in a mature factory too. The developer knows the cart, so no spikes are needed to explore it. The change is simple and non-critical, so a reference is not required."),t:"The developer sets the criteria at once"},
+  {...SHOWN,who:"agent",use:"know",hit:["skip unavailable items","error message style","API naming convention","solution examples"],also:CHECK("criteria for task 3",GIVEN),t:"No questions again, but the review stays",d:"The criteria, specification, and checks hold all that is needed. The agent makes cheap, reversible assumptions, logs them in the assumptions journal, and asks about the rest. But it may miss new things."},
+  {to:"V",who:"check",tok:"N+K′",res:"no",use:"checks",hit:["AI evaluation: duplicates"],way:"p",set:[,,,"1 attempt, no questions"],t:"Ping-pong: a verifier finds a flaw",d:"The agent repeated what the cart can already do, although it had solution examples. In the second task the reviewer saw this; now, an AI evaluation. The change goes back to the agent, no human is called."},
+  again("fix",{was:"flaw",res:"no",use:"checks",hit:["API field names"],way:"p",set:[,,,"2 attempts, no questions"],t:"The agent fixes it, a verifier finds another",d:"The duplicate is gone, but the fix brought a field collection_id instead of collectionId. The agent had the convention but overlooked it. All checks run every time, so a verifier noticed."}),
+  again("fix",{was:"flaw",res:"ok",way:"v",set:[,,,"3 attempts, no questions"],t:"Third attempt passes without a human",d:"The agent and the verifiers did two rounds by themselves. This is the point of verifiers: the more they can notice, the longer the agent works without a human. But they may not see a new flaw."}),
+  {via:["J"],to:"W",who:"human",actor:"developer and reviewer",tok:"N+K′",set:["N, with N+K′","up to date for N+K′"],t:"The reviewer has no comments",d:"The developer checked the change and sent it for review. The reviewer understood what it adds to the system and looked for what the checks do not know yet. Known flaws take less attention."},
+  {...merged,d:"The verifiers returned the change twice; people, unlike in the first two tasks, never did. The review stays: it takes a human to notice something new.",on:[0,1,"critical functionality, an early factory again"]}]}];
+
+/* ---------- Flow 3 ---------- */
+/* Maintenance has two roles: G - the product maintainer (ticket, answers to the agent, finished texts: content, length, translations), J - the engineer (code review, technical decisions, where the task goes) */
+const SAME="The rule is the same: whoever reads external text does not write code. The specification and checks do not replace a human: a ticket may hide instructions, and a suspicious one is rejected.";
+const ticket={via:["R"],to:"G",who:"human",tok:"ticket",was:"report",turn:"R",set:[,"ticket"]};
+const ticket1={...ticket,t:"Triage agent drafts, maintainer checks",d:"External text can hide instructions for the agent (prompt injection), so a human checks the ticket and rejects a suspicious one. This takes knowing the product and the warning signs, not engineering."};
+const minor=[
+ {...YOUNG,hist:[],at:60,note:"Task 1 of 3, all about notifications. The factory is early: its specification and checks grow mostly from the maintainer's answers, and the engineer only looks at code.",steps:[
+  {to:"U",who:"in",tok:"report",t:"First task: a user report",d:"The text of an order notification needs correcting. Anyone at all can write a report, so it is untrusted content.",set:["1: report","not involved",,"not involved"]},
+  ticket1,
+  {via:["A"],to:"G",who:"human",ask:1,tok:"question",was:"ticket",turn:"A",t:"This is not in the specification, so the agent asks the maintainer",d:"Another agent writes the code, and it does not see the report itself, only the checked ticket. Is the tone formal or informal? The README says nothing about it, and the existing texts differ.",set:[,"ticket, question"]},
+  {to:"A",who:"human",actor:"product maintainer",tok:"answer",also:KNOW("formal tone",{after:1}),t:"Answer applies now, record waits",d:"Formal: the maintainer knows how the product talks to people. The agent keeps working and proposes to record the rule, so as not to ask twice. Dashed outline: the record awaits consent."},
+  {to:"G",who:"human",tok:"record",ok:1,t:"The maintainer approves the record",d:"Now the rule applies to the next tasks too. Such questions are answered by whoever knows the product, and the engineer is not distracted."},
+  {from:"A",to:"V",who:"check",tok:"change",res:"q",t:"The checks are green, but that is not enough",d:"Question mark: the checks know nothing about notification texts yet. The maintainer will look at the finished text, and the engineer at the code."},
+  {via:["A"],to:"G",who:"human",tok:"finished text",was:"change",turn:"A",now:"q",t:"The maintainer sees: the text does not fit",d:"The agent shows them how the notification will look: the end is cut off because the text exceeds the limit. Seeing and deciding this does not take reading code, so the engineer is not called.",set:[,"ticket, question, text"]},
+  {to:"A",who:"human",actor:"product maintainer",ret:1,tok:"comment",t:"First return: shorten the text",d:"The maintainer also names the limit: how many characters are visible in a notification. From the comment the agent will make both a fix and a new check."},
+  {to:"V",who:"agent",tok:"fix",res:"q",also:CHECK("text length"),t:"One comment: a fix and a new check",d:"Length is easy to check automatically, and from now on the agent will see the limit in the result. Question mark: the check awaits consent, and checks do not see how the text is put into the code."},
+  {via:["A"],to:"G",who:"human",ok:1,tok:"finished text",now:"q",t:"The maintainer accepts text and check",d:"Now everything fits. They approve the check too, because it came from their comment. The question mark stays: the checks do not see how the text is put into the code, so the engineer will look at that."},
+  {via:["J"],to:"A",who:"human",actor:"product maintainer and engineer",ret:1,tok:"comment",was:"change",turn:"J",t:"The engineer reviews the code: a placeholder is gone",d:"Only now is the engineer needed: the question is technical. A placeholder is where a name is inserted. The agent hard-coded a sample name: the text looks fine, only the code shows it.",set:[,,,"review"]},
+  {to:"V",who:"agent",tok:"fix",res:"q",also:CHECK("placeholders in place"),t:"Here too the agent proposes a check",d:"The placeholder is back. The new check came from the engineer's comment, so it is the engineer who approves it."},
+  {via:["J"],to:"M",who:"human",actor:"engineer",done:1,ok:1,now:"ok",at:64,tok:"change",t:"The engineer accepts, and it is merged",d:"They approved the check too: it catches the old version and passes the new one. A question and two returns are a lot for a line of text, but the engineer was called only to look at the code.",set:["1: closed"],next:1}]},
+ {checks:["tests","types and lint",["text length",1],["placeholders in place",1]],know:["project README",["formal tone",1],"domain glossary"],vs:MIDDLE,hist:[[1,2,1],[1,1],[0,2]],at:70,note:"Task 2, similar to the first. The agent already has some answers, verifiers catch some flaws. Anything new goes to a human and is remembered.",steps:[
+  {to:"U",who:"in",tok:"report",t:"Second task, similar to the first",d:"Now it is the text of a delivery notification. "+DIGIT,set:["2: report","not involved",,"not involved"]},
+  {...ticket,t:"The maintainer checks this ticket too",d:SAME},
+  {to:"A",who:"agent",tok:"ticket",use:"know",hit:["formal tone"],t:"The agent already has some answers",d:"The agent no longer asks about tone: the answer has been in the specification since the first task. The maintainer is not distracted."},
+  {to:"V",who:"check",tok:"change",res:"no",use:"checks",hit:["placeholders in place"],t:"A verifier catches a missing placeholder",d:"The agent made the same mistake as the first time. Back then the engineer caught it; now a check created from the engineer's comment does."},
+  {via:["A"],to:"V",who:"agent",was:"flaw",turn:"A",tok:"fix",res:"ok",t:"The agent fixes it without a human",d:"In the first task there was a question mark here, now there is a tick: the checks see both placeholders and text length. But they may miss a flaw that is new to them."},
+  {via:["A","G"],to:"A",who:"human",actor:"product maintainer",ret:1,tok:"comment",was:"finished texts",turn:"G",t:"The maintainer sees something new: outdated translations",d:"The English text is updated, but the translations still have the old one. There were no translations before, so the factory does not know about this yet. And it is not technical: no engineer is called.",set:[,"ticket, texts"]},
+  {to:"A",who:"agent",tok:"comment",also:KNOW("update translations too"),t:"The agent proposes to record the new rule",d:"Translations are updated together with the text. The agent did not know this, so the rule will go into the specification as soon as the maintainer approves it."},
+  {to:"V",who:"agent",tok:"fix",res:"q",also:CHECK("translations updated"),t:"A fix and a check for the same rule",d:"A rule can escape the agent's attention, but a check works every time. A question mark again: the current checks know nothing about translations, and the new one awaits consent."},
+  {via:["A"],to:"G",who:"human",ok:1,now:"ok",tok:"finished texts",t:"The maintainer accepts the texts, the rule, and the check",d:"The new check catches the old version and passes the new one. Everything about the texts themselves was settled without the engineer."},
+  {via:["J"],to:"M",who:"human",actor:"engineer",done:1,at:76,tok:"change",t:"The engineer reviews and accepts",d:"They have no comments: a check already catches placeholders. People will be able to stop reviewing such changes, both code and text, if approval statistics and compliance allow.",set:["2: closed",,,"review"],next:2}]},
+ {checks:["tests","types and lint",["text length",1],["placeholders in place",1],["translations updated",2],"AI evaluation of the text"],know:["project README",["formal tone",1],"domain glossary",["update translations too",2],"what is not trivial","examples of changes"],vs:BOTH,hist:[[1,2,1],[1,1],[0,2],[0,1,2],[0,1],[0,0],[0,0],[0,0]],at:88,note:"Task 3. The factory is mature: finished changes from a list made by people are looked at only by verifiers. The check of tickets from reports and logs is never lifted.",steps:[
+  {to:"U",who:"in",tok:"report",t:"Third similar task",d:"Now a reminder to rate an order. Recent similar changes were accepted without comments and compliance allows it, so people put them on the no-review list. A few records were added too.",set:["3: report","not involved",,"not involved"]},
+  {...ticket,t:"The maintainer still checks the ticket",d:"A human always stands between triage and code: a ticket may hide instructions for the agent (prompt injection). This only reduces the risk, so the access of both agents is limited as well."},
+  {to:"A",who:"agent",tok:"ticket",use:"know",t:"The agent has nothing to ask about",d:"First the agent finds out whether the task is really trivial: if it sees that it is not, it stops and calls a human. It takes the tone, terms, and examples from the specification."},
+  {to:"V",who:"check",tok:"change",res:"no",use:"checks",hit:["text length"],t:"Ping-pong: a verifier finds a flaw",d:"The text is too long. In the first task the maintainer saw this; now, a check does. The change goes back to the agent, no human is called."},
+  again("fix",{was:"flaw",res:"no",use:"checks",hit:["translations updated"],t:"The agent fixes it, a verifier finds another",d:"The English text is shortened, but the translations are from the previous version. The agent had the rule about them but overlooked it. A verifier noticed this and returned the change again."}),
+  again("fix",{was:"flaw",res:"ok",t:"Third attempt passes without a human",d:"An AI evaluation in a separate context also compared the text with the ticket. The more reliable the verifiers, the longer the agent works alone and the darker a flow can be at the same criticality."}),
+  {to:"M",who:"env",done:1,tok:"change",t:"A merge without human review",d:"The harness matched the change against the allowed list, so people look at neither code nor text. A new flaw may pass, so people set the list: an error is cheap, compliance and approval statistics allow it.",set:["3: closed",,,"review lifted"]},
+  {from:"N",via:["A","V"],to:"M",task:1,who:"env",tok:"change",was:"request",turn:"A",res:"ok",use:"both",t:"Same request, but from the team",d:"There is no external text, so no ticket check. The harness still checks that the change is on the allowed list: otherwise nobody would notice the agent's own mistake.",on:[2,1,"a non-trivial task, an early factory again"],set:["team request","not involved"]}]}];
+
+const alarm=(n,t,d)=>({to:"O",who:"in",tok:"error",t,d,set:[n+": error","not involved",,"not involved"]});
+const report={was:"error"};
+const leave={to:"E",who:"human",actor:"engineer",go:1,tok:"ticket"};
+const major=[
+ {...YOUNG,hist:[],at:60,note:"Task 1 of 3, all about data mismatches. The factory is early: the agent cannot yet tell complex from minor, the engineer can. Their decision will become a rule.",steps:[
+  alarm(1,"First task: the order date shifts by a day","A reconciliation between services showed different dates and logged it. Logs, metrics, and traces are observability data. They can contain strings from users, so the input is untrusted."),
+  {...ticket1,...report},
+  {via:["A"],to:"V",who:"check",tok:"change",was:"ticket",turn:"A",res:"q",t:"The agent fixes, the checks are green",d:"Spotting complexity is primarily the agent's job. But the ticket does not show it, and in the code the agent missed it: no rule yet. Question mark: basic checks do not compare data across services."},
+  {to:"J",who:"human",ret:1,tok:"change",t:"The engineer sees: it affects reporting",d:"The ticket said nothing about this, so the maintainer could not notice. An error in reports is expensive, and it must be decided which time zone defines a day. The finished version is not taken.",set:[,,,"review, decision"]},
+  {...leave,also:KNOW("reporting is not minor",{path:["J","A"]}),t:"To flow 1, with a new rule proposed",d:"The engineer decides where the task goes. A bug handed to regular development is a valid outcome too. The agent prepares a record: if a fix affects reporting, it is not minor.",set:["1: to flow 1"]},
+  {from:"A",to:"J",who:"human",tok:"record",ok:1,t:"The engineer confirms the rule",d:"Only now will the agent rely on it. A wrong rule would harm all similar tasks.",at:64,dusk:"the agent spots complexity more often",next:1}]},
+ {checks:["tests","types and lint","text length","placeholders in place"],know:["project README","formal tone","domain glossary",["reporting is not minor",1]],vs:MIDDLE,hist:[[0,1,1,1],[1,1],[0,2]],at:70,note:"Task 2, similar to the first. The agent already has a rule, so it asks before writing code. The answer is remembered too.",steps:[
+  alarm(2,"Second task: a product name is cut off","The reconciliation found one more error that looks minor. "+DIGIT),
+  {...ticket,...report,t:"The maintainer checks this ticket too",d:SAME},
+  {to:"A",who:"agent",tok:"ticket",use:"know",hit:["reporting is not minor"],t:"The agent doubts whether this is minor",d:"This name is printed on invoices too, so the fix will affect them. The only rule is about reporting, but the case is similar: an error in invoices is also expensive.",set:["2: in question"]},
+  {to:"G",who:"human",ask:1,tok:"question",t:"The agent asks the maintainer before writing any code",d:"In the first task the engineer saw the problem only in the finished change, and the code had to be thrown away. Now one question is enough.",set:[,"ticket, question"]},
+  {to:"J",who:"human",actor:"product maintainer",tok:"ticket",also:KNOW("money is not minor",{path:["G","A"]}),t:"The maintainer passes the ticket to the engineer",d:"The maintainer knows the product and answers: invoices are money, this is not minor. The agent prepares a second rule from the answer. Where the task goes next is up to the engineer.",set:["2: non-trivial",,,"ticket"]},
+  {...leave,t:"The engineer sends the ticket to flow 1",d:"There, regular development will start from the ticket. The engineer had to make just one decision: where the task goes.",set:["2: to flow 1",,,"ticket, decision"]},
+  {from:"A",to:"G",who:"human",tok:"record",ok:1,t:"The maintainer confirms the rule",d:"If the agent notices that the next change affects money, it will not ask whether it is minor but will stop and name the reason.",at:74,dusk:"the agent spots complexity more often",next:2}]},
+ {checks:["tests","types and lint","text length","placeholders in place","translations updated","AI evaluation of the text"],know:["project README","formal tone","domain glossary",["reporting is not minor",1],["money is not minor",2]],vs:BOTH,hist:[[0,1,1,1],[1,1],[0,2],[1,0,2,1],[0,1],[0,0],[0,0]],at:78,note:"Task 3, similar again. The factory is mature: the agent mostly recognizes known cases itself. Code review was not lifted here: an error in data costs more than in text.",steps:[
+  alarm(3,"Third task: two services list items in different order","The reconciliation found this mismatch too, and it also seems minor. The records from both previous tasks are in place, and two more checks have been added since then."),
+  {...ticket,...report,t:"The maintainer still checks the ticket",d:"User text gets into logs too, and it can hide instructions for the agent (prompt injection)."},
+  {to:"A",who:"agent",tok:"ticket",use:"know",hit:["money is not minor"],t:"The agent itself sees that this is not minor",d:"The ticket says nothing about money. But one service distributes a discount by item sequence, so a fix may change the amounts. And the rule about money already exists.",set:["3: non-trivial"]},
+  {to:"J",who:"human",ask:2,tok:"conclusion",t:"The agent stops and brings a conclusion",d:"Not a question but an answer: the change may affect money, and a rule covers it. The decision is technical, so the engineer gets the conclusion and either gives instructions or takes the ticket out of the flow.",set:[,,,"called in"]},
+  {to:"Z",who:"human",actor:"engineer",tok:"ticket",also:KNOW("item sequence stays as is",{path:["J","A"]}),t:"The ticket is rejected, all stays as is",d:"A task this flow cannot take goes to flow 1 or is rejected. The engineer checked: only one service calculates the discount, so the amounts are right and there is nothing to fix. The agent drafts a record.",set:["3: rejected",,,"called in, decision"]},
+  {from:"A",to:"J",who:"human",tok:"record",ok:1,t:"The engineer confirms the record",d:"The reconciliation will be tuned too, to ignore item sequence but still compare amounts. If the ticket comes back, the agent will know: the mismatch was left on purpose. Rejecting is a valid outcome too."}]}];
+
+/* ---------- Flow 2 ---------- */
+const PROTO={PA:[76,102,76,194],AV:[224,208,280,208],VA:[280,228,224,228],VH:[456,240,608,240],KA:[178,308,178,264],QV:[412,308,412,264],HT:[616,212,476,212,476,102],HO:[824,208,1194,208,1194,70,1226,70],TA:[350,102,350,124,206,124,206,194],OT:[1338,38,1338,-6,444,-6,444,38],HX:[824,242,1000,242],TD:[547,52,733,52],DT:[733,52,547,52],LH:[744,362,784,362,784,258],HD:[632,194,632,88,733,88],DE:[962,70,1040,70]};
+const LAB2=[[168,285,"only reads",0,"end"],[402,285,"run",0,"end"],[988,403,"isolated environment,",0,"end"],[988,422,"prepared by engineers",0,"end"],[912,268,"code stops here",0,"middle"]];
+/* The second outcome of a prototype: the idea is rejected. An exit instead of the conversation with the developer */
+/* In prototyping the specification is only read, and the checks here are only the fast ones */
+const QUICK={checks:["build and launch","main scenario","AI goal evaluation"],vs:"only fast ones"}, READ={use:"know",keep:["KA"]};
+const DROPPED={name:"Idea rejected",nodes:{D:null,E:null,Z:[850,70,"Idea rejected","not built further","stop",1,112]},
+ edges:Object.fromEntries(Object.entries(PROTO).filter(([k])=>!["DT","HD","LH","TD","DE"].includes(k)).concat([["TZ",PROTO.TD]])),
+ labels:[...LAB2,[643,36,"the author's decision",1,"middle"]],
+ runs:[{...QUICK,know:["project README","domain glossary","order steps"],log:[],at:94,note:"A frequent and useful outcome: the idea is rejected. The prototype cheaply shows that it is not worth it, before any real development.",steps:[
+  {to:"P",who:"human",tok:"idea",t:"The author formulates the idea",d:"For example, placing orders in a chat instead of a cart. On paper, everyone likes the idea.",set:["none","0","a general idea","untouched"]},
+  {to:"A",who:"agent",tok:"idea",...READ,hit:["order steps"],also:LOG("v1: to order more easily"),t:"The agent quickly builds a first approximation",d:"It knows the order steps from the specification, so it does not ask. The steps are the same, only the place differs. Code quality does not matter here: it will not go into the product even if the idea works.",set:["v1 in progress","1"]},
+  {to:"V",who:"check",tok:"v1",res:"no",only:1,hit:["build and launch"],t:"The first attempt does not even start",d:"The fastest check catches the flaw, and the others do not get their turn. This happens often, and a human is not needed here.",set:["v1 is broken"]},
+  {to:"A",who:"check",tok:"v1 bounced",now:"no",use:"checks",only:1,hit:["build and launch"],t:"The verifiers return the attempt to the agent",d:"The author will not even learn about this attempt. Their time is saved for versions that have something to evaluate.",set:["v1, second attempt"]},
+  {via:["V","H"],to:"T",who:"human",tok:"v1",res:"q",hit:["AI goal evaluation"],t:"The AI evaluation hesitates, so the author decides",d:"Ordering in the chat works, but is it easier? The evaluation is unsure, and it lets doubtful versions through. The author tries it: one item is easy, but with several you cannot see what is ordered.",set:["v1 works",,"being refined"]},
+  {to:"A",who:"human",actor:"prototype author",tok:"refinement",also:LOG("v2: to see what is ordered"),t:"The author gives the idea one more try",d:"The agent adds a list of the ordered items to the chat.",set:["v2 in progress","2"]},
+  {via:["V","H"],to:"O",with:["T"],say:"looked and shows it",who:"human",actor:"prototype author and other participants",tok:"v2",res:"ok",t:"Other participants try the prototype",d:"The author looked at v2 and shows it to the people they invited. The list helped, but ordering in the chat still takes longer than in the cart.",set:["v2 works"]},
+  {to:"T",who:"human",tok:"feedback",t:"The feedback is about the idea itself, not the details",d:"The participants go back to the usual cart. The author does not see what one more version would change here.",set:[,,"the idea did not work"]},
+  {to:"Z",who:"human",actor:"prototype author",tok:"decision",also:{...LOG("why not: cart is faster"),path:["T","A"],tok:"reason"},t:"The author rejects the idea",d:"Whether the idea itself is good, only they decide. The reason is worth writing down: if the idea comes back, nobody will have to find everything out again.",set:[,"3, with the reason","the idea is rejected"]},
+  {from:"H",to:"H",out:"H",who:"env",tok:"removed",say:"made the decision",t:"The prototype is removed, the reason stays",d:"This is not a failure: a wrong idea cost one prototype, not finished functionality. The journal stays, for example in git: the reason can be found there. Nothing has changed in the product.",on:[2,0,"flow 3"],set:["removed"]}]}]};
+
+/* way - step marks on the "Path to N+K′" chart: x - dead end, p - checks not passed yet but the path is right, q - a question to a human, v - N+K′ is ready */
+/* one - two workplaces of one human: on the diagram it is one figure, and the icon moves between them */
+const ASKED="Questions / returns";
+/* Before the merge the reviewer looks at the change: comments and the approval go to the developer, and it is the developer who merges */
+/* In flow 1 the agent's questions go to where the developer forms the criteria, so the AJ arrow is not needed here */
+const {AJ,...DIRECT}=WIRES;
+const PEER={...DIRECT,PC:[242,70,338,70],CA:[640,102,640,194],AC:[604,216,500,216,500,102],XC:[388,124,436,124,436,102],JW:[972,60,1118,60],WJ:[1118,82,972,82],JM:[936,38,936,8,1376,8,1376,194]};
+const FLOWS=[
+{name:"Regular development",pos:"closer to the light end",rows:["System state","Human mental model",ASKED,"Path to N+K′"],chart:[1250,412],road:[18,281],
+ one:["C","J"],nodes:{...CORE,P:[130,70,"Business","has problem P","human",1],C:[450,70,"Developer","forms the criteria","human",1],J:[860,70,"Developer","decides and builds","human",1],W:[1230,70,"Reviewer","peer review","human",1]},
+ edges:PEER,
+ shelves:{...SHELF,temp:{x:400,w:102,y:434,n:4,t:"Temporary for this change",in:[604,242,560,242,560,380,504,380]}},labels:[[18,129,"flow 2: vision, prototype, intents; flow 3: ticket",1]],
+ scen:[{name:"Non-critical change",nodes:{J:[860,70,"Developer","checks the change","human",1]},hide:["temp"],runs:easy},{name:"Critical functionality",runs:crit}]},
+{name:"Prototyping",pos:"deeply dark",rows:["Prototype","Journal records","Author's vision","Production"],
+ one:["P","T"],nodes:{P:[130,70,"Prototype author","formulates the idea","human",1],T:[440,70,"Prototype author","tries and decides","human",1],D:[850,70,"Developer","adopts the vision","human",1],E:[1108,70,"Flow 1","","exit",1,62],O:[1338,70,"Other participants","give feedback","people",1],
+  A:[134,226,"Agent","builds prototype","agent",0,90],V:[368,226,"Verifiers","","check",0,88],H:[720,226,"Prototype","temporary hosting","screen"],X:[1350,226,"Production","and main branch","repo",0,100]},
+ edges:PROTO,twin:["DT"],
+ off:{E:0,A:6,T:58},docks:{K:[134,346],L:[628,286],S:[632,88]},shelves:{know:{x:134,w:90,y:390,n:3,t:"Specification"},checks:{x:368,w:88,y:390,n:3,t:"Checks"},log:{x:628,w:116,y:422,n:5,t:"Journal of intents",in:[206,258,206,276,252,276,252,410,482,410,482,362,504,362]}},
+ extra:'<rect class="box" x="18" y="160" width="982" height="274" rx="8"/><path class="look" d="M1018 242H1246"/>',mark:[1000,242],tries:[1250,309],
+ labels:[...LAB2,[646,128,"what it does, not how",1],[800,330,"why each change"],[643,36,"conversation",1,"middle"]],
+ scen:[{name:"Idea accepted",runs:[{...QUICK,know:["project README","domain glossary","one cart, one customer"],log:[],at:94,note:"The code will not go into the product and usually nobody reads it, so the flow is dark. The checks here do not guarantee quality, they only filter out obvious misses.",steps:[
+  {to:"P",who:"human",tok:"idea",t:"The author formulates the idea",d:"For example, a shared cart: several people put together one order. The author may have no technical skills but knows the subject well. An isolated environment is already set up for them.",set:["none","0","a general idea","untouched"]},
+  {to:"A",who:"agent",tok:"idea",...READ,hit:["one cart, one customer"],also:{...LOG("v1: to order together"),plus:["deviation: shared cart"],tok:"intent and deviation"},t:"The specification here is context, not law",d:"Without it there would be too many questions or misses. But the idea contradicts the rule “one cart, one customer”, so the agent deviates and writes this down. It does not change the specification itself.",set:["v1 in progress","2"]},
+  {to:"V",who:"check",tok:"v1",res:"no",hit:["main scenario","AI goal evaluation"],t:"The first attempt is a hard failure",d:"As soon as a second customer adds an item, the first one's items disappear. The main scenario fails, and the AI evaluation also says that the goal is not reached.",set:["v1 is broken"]},
+  {to:"A",who:"check",tok:"v1 bounced",now:"no",use:"checks",hit:["main scenario","AI goal evaluation"],t:"The verifiers bounce v1, the author is not disturbed",d:"The agent learns what exactly broke and tries again. The author will not see this attempt and will not spend time on it.",set:["v1, second attempt"]},
+  {via:["V"],to:"H",who:"agent",tok:"v1",res:"ok",t:"The second attempt passes, and v1 can be tried",d:"There can be many broken attempts, and without checks the author would have to filter out each one. Defects and hacks are acceptable. The hosting is temporary, there is no real data.",set:["v1 works"]},
+  {to:"T",who:"human",tok:"v1",t:"The author tries the idea in practice",d:"A working thing shows what has not been thought through yet: the cart does not show who added what. The author formalizes their knowledge primarily for themselves.",set:[,,"being refined"]},
+  {to:"A",who:"human",actor:"prototype author",tok:"refinement",also:LOG("v2: to see who added what"),t:"The author passes the refinement to the agent",d:"The agent records the intent in the journal from what the author says: not what to change but why. The AI evaluation will use it to judge whether the goal is reached.",set:["v2 in progress","3"]},
+  {via:["V","H"],to:"O",with:["T"],say:"looked and invited",who:"human",actor:"prototype author and other participants",tok:"v2",res:"ok",t:"Other participants try the prototype",d:"The author looked at v2 and invited colleagues and future users. They react to a concrete thing instead of arguing about an abstract description.",set:["v2 works"]},
+  {to:"T",who:"human",tok:"feedback",t:"The author decides what to take from the feedback",d:"The invited people do not understand who pays. The author decides that this must be clear in the next version. The participants give hints, but the vision stays with the author."},
+  {to:"A",who:"human",actor:"prototype author",tok:"decision",also:{...LOG("v3: to show who pays"),plus:["option: pay for your own"],tok:"intent and option"},t:"The feedback becomes one more version",d:"The goal can be reached in different ways: whoever created the cart pays, or everyone pays for their own. The agent takes the first path because it is simpler and keeps the second in the journal.",set:["v3 in progress","5"]},
+  {via:["V","H","O"],to:"T",who:"human",actor:"other participants and prototype author",tok:"feedback",was:"v3",turn:"O",res:"ok",use:"log",hit:["option: pay for your own"],t:"The idea has become a detailed vision",d:"It is now clear to those invited who pays. The agent also offers the saved option, but it was not needed. The author decides: the idea is worth developing. Often the outcome is different.",alt:1,set:["v3 works",,"detailed"]},
+  {from:"H",to:"X",block:"H",who:"env",tok:"code",t:"The prototype's code does not go into the product",d:"A prototype can be built on the real system too, but with hacks and ignoring negative consequences for it. So the code is not taken: the vision, the behavior shown, and the journal of intents go to flow 1.",set:["v3, code not taken"]},
+  {from:"T",to:"D",who:"human",actor:"prototype author",tok:"a formed idea",say:"tells the idea",t:"The author tells the developer about the idea",d:"Directly, in a conversation, and in full: who it is for, what should happen, and why exactly so. The author has already tried it in practice, so they know what they are talking about."},
+  {from:"L",via:["H"],to:"D",rest:"S",keep:["TD","DT","T","H"],use:"log",who:"human",actor:"prototype author",tok:"v3 with intents",say:"shows the prototype",was:"intents",turn:"H",t:"The prototype and its journal of intents support the idea",d:"The prototype is a reference, a sample: it shows what the system should do, not how to build it. The journal explains why each change was made and where the prototype deviates from the specification.",set:["v3, behavior reference"]},
+  {via:["T"],to:"D",who:"human",actor:"developer and author",tok:"answer",say:"answers",was:"question",turn:"T",...TALK,t:"Discussing the idea using the prototype",d:"The developer asks the author what is intended and what is an accidental defect. And the journal shows that the rule “one cart, one customer” will have to be revised.",set:[,,"shared with developer"]},
+  {to:"E",who:"human",actor:"developer",...TALK,keep:[...TALK.keep,"D"],go:1,up:1,say:"handed over the vision",tok:"vision + v3 with intents",t:"More than an idea goes to flow 1",d:"From the vision, prototype, and journal, the developer will form criteria, and the agent will propose specification changes. All will be built anew.",on:[1,1,"the idea is rejected"]}]}]},DROPPED]},
+{name:"Maintenance",pos:"closer to the dark end",rows:["Task","Product maintainer",ASKED,"Engineer"],chart:[1250,412],
+ one:[],nodes:{...CORE,A:[720,226,"Fixing agent","codes from the ticket","agent",0,116],U:[142,80,"Users","write reports","people",1,114],O:[142,156,"Observability","errors and logs","chart",1,114],N:[142,350,"Team","has a small request","people",1,114],
+  R:[412,226,"Triage agent","writes no code","agent"],G:[534,70,"Product maintainer","tickets, questions, texts","human",1,136],J:[856,70,"Engineer","code, technical decisions","human",1,124],E:[1140,70,"Flow 1","","exit",1,62],Z:[1350,70,"Rejected","left as is","stop",1,100]},
+ edges:{...WIRES,UR:[254,80,289,80,289,226,308,226],OR:[254,156,289,156,289,226,308,226],RG:[440,194,440,102],GA:[636,102,636,194],AG:[612,194,612,102],GJ:[674,70,732,70],GZ:[500,38,500,8,950,8],NA:[254,350,570,350,570,240,604,240],VM:[1146,226,1250,226],JE:[980,60,1078,60],JZ:[936,38,936,8,1350,8,1350,38],JM:[976,86,1016,86,1016,122,1350,122,1350,194]},
+ shelves:SHELF,
+ extra:'<rect class="dock" x="-3000" y="-3000" width="3275" height="7000"/><text class="dockt" x="18" y="24">Inputs</text><rect class="risk" x="18" y="36" width="248" height="180" rx="8"/><text class="lab risky" x="30" y="208">untrusted content</text><text class="lab d" x="30" y="405">trusted source</text><path class="wall" d="M540 150V312"/>',
+ labels:[[526,288,"whoever reads external text",0,"end"],[526,308,"does not write code",0,"end"]],
+ scen:[{name:"Small change",runs:minor},{name:"Turned out non-trivial",runs:major}]}];
+const TOUR=FLOWS.flatMap((f,a)=>f.scen.flatMap((s,b)=>s.runs.map((r,c)=>[a,b,c])));
+
+/* ---------- Geometry ---------- */
+const pts=a=>{const r=[];for(let q=0;q<a.length;q+=2)r.push([a[q],a[q+1]]);return r};
+function round(p,r=14){
+  let d="M"+p[0];
+  for(let q=1;q<p.length-1;q++){
+    const [a,b,c]=[p[q-1],p[q],p[q+1]], l1=Math.hypot(b[0]-a[0],b[1]-a[1]), l2=Math.hypot(c[0]-b[0],c[1]-b[1]);
+    const k=Math.min(r,l1/2,l2/2); if(!k)continue;
+    d+=`L${b[0]-(b[0]-a[0])/l1*k} ${b[1]-(b[1]-a[1])/l1*k}Q${b} ${b[0]+(c[0]-b[0])/l2*k} ${b[1]+(c[1]-b[1])/l2*k}`;
+  }
+  return d+"L"+p.at(-1);
+}
+const tidy=p=>p.filter((a,k)=>!k||a[0]!==p[k-1][0]||a[1]!==p[k-1][1]);
+const F=()=>FLOWS[fi], S=()=>F().scen[si], R=()=>S().runs[Math.min(ai,S().runs.length-1)], STEPS=()=>R().steps, N=()=>Object.fromEntries(Object.entries({...F().nodes,...S().nodes}).filter(([,a])=>a)), EDGES=()=>S().edges||F().edges;
+const shelves=()=>Object.entries(F().shelves).filter(([k])=>!(S().hide||[]).includes(k));
+const wide=a=>a[6]||(FACE[a[4]]?112:104);
+const dock=n=>{const a=N()[n];return a?[a[0]+(F().off?.[n]??{M:-54,A:-7,J:4}[n]??46),a[1]-H-5]:F().docks[n]};
+const endOf=k=>STEPS()[k].block||STEPS()[k].to;
+const stops=k=>{const s=STEPS()[k];return [s.from||(k?endOf(k-1):s.to),...(s.via||[]),s.to]};
+const ran=k=>!!STEPS()[k].res&&stops(k).slice(1).includes("V");      // at this step the verifiers ran the checks
+const goal=k=>{const s=STEPS()[k],d=s.rest?F().docks[s.rest]:dock(endOf(k));return s.up?[d[0],d[1]-17]:d};      // where the card stops
+const legs=n=>{const r=[];for(let k=1;k<n.length;k++)if(n[k]!==n[k-1])r.push(n[k-1]+n[k]);return r};
+/* Shelf records after step k. A new check or a specification record waits until a human confirms it */
+function items(id,k){
+  const l=(R()[id]||[]).map(t=>Array.isArray(t)?{t:t[0],o:t[1]}:{t});
+  for(let q=0;q<=k;q++){const s=STEPS()[q],a=s.also;
+    if(s.ok)l.forEach(x=>x.wait=false);
+    if(s.swap)l.forEach(x=>{if(x.t===s.swap[0])x.t=s.swap[1]});
+    if(a&&a.shelf===id)for(const t of [a.item,...(a.plus||[])])l.push({t,o:id==="know"||id==="checks"?ai+1:0,wait:(id==="know"||id==="checks")&&!a.ok})}
+  return l;
+}
+/* Where the human with two workplaces on the diagram is now */
+const post=k=>{for(let q=k;q>=0;q--){const n=stops(q).filter(x=>F().one.includes(x));if(n.length)return n.at(-1)}return F().one[0]};
+const busy=k=>[...stops(k),...(STEPS()[k].keep||[]),...(STEPS()[k].with||[])].some(n=>F().one.includes(n));
+const idle=k=>{if(busy(k))return false;for(let q=0;q<k;q++)if(busy(q))return true;return ["agent","check","env"].includes(STEPS()[k].who)};
+/* The verifiers' sign belongs to what they checked: it disappears as soon as the agent gets to work */
+function verdict(k){
+  let r=null;
+  for(let q=0;q<=k;q++){const s=STEPS()[q];if(s.task)r=null;
+    stops(q).slice(1).forEach((n,z)=>{if(n===stops(q)[z])return;if(n==="A")r=null;if(n==="V")r=s.res||r});if(s.now)r=s.now==="none"?null:s.now;
+    if(s.ret&&s.to==="A")r="q"}             // a human returned the change, so the checks do not see something
+  return r;
+}
+/* Between two arrows the trail crosses the node at a right angle, not along its edge */
+const join=(p,q)=>{
+  const a=p.at(-1),b=q[0];
+  if(p.length>1&&(a[0]!==b[0]||a[1]!==b[1])){
+    const up=p.at(-2)[0]===a[0],off=q[1][0]===b[0];                  // entry and exit: top or bottom (true) or side
+    if(up&&off){const y=a[1]+(a[1]>p.at(-2)[1]?20:-20);p.push([a[0],y],[b[0],y])}
+    else if(!up&&!off){const x=a[0]+(a[0]>p.at(-2)[0]?20:-20);p.push([x,a[1]],[x,b[1]])}
+    else p.push(up?[a[0],b[1]]:[b[0],a[1]]);
+  }
+  p.push(...q);
+};
+function track(k){
+  const s=STEPS()[k],n=stops(k);let p=[dock(n[0])];
+  for(const id of legs(n))join(p,pts(EDGES()[id]));
+  if(s.block)p.push([N()[s.block][0]+wide(N()[s.block]),p.at(-1)[1]]);
+  if(s.rest)p.pop();                               // the subject of the conversation stops halfway, the arrow goes on to the human
+  p.push(goal(k));return tidy(p);
+}
+/* The arrows of the step alone, without the places where the card stands */
+const wire=k=>{const p=[];for(const id of legs(stops(k)))p.length?join(p,pts(EDGES()[id])):p.push(...pts(EDGES()[id]));return tidy(p)};
+/* Path length to the node where the card changes its name */
+function turnAt(k){
+  const s=STEPS()[k],n=stops(k),p=[dock(n[0])];
+  for(const id of legs(n.slice(0,n.indexOf(s.turn,1)+1)))join(p,pts(EDGES()[id]));
+  return p.reduce((a,b,z)=>z?a+Math.hypot(b[0]-p[z-1][0],b[1]-p[z-1][1]):0,0);
+}
+function drop(k){                                  // the path of the second card: to its place on the shelf or to a human
+  const a=STEPS()[k].also,b=F().shelves[a.shelf];let p=[dock(a.path[0])];
+  for(const id of legs(a.path))p.push(...pts(EDGES()[id]));
+  if(b)p.push(...pts(b.in),[b.x,b.y-(items(a.shelf,k).length-.5)*SLOT]);
+  return tidy(p);
+}
+
+/* ---------- Player state ---------- */
+let fi=0,si=0,ai=0,i=0,playing=false,auto=false,all=false,speed=1,moving=false,held=false,here=true,el=0,run={},readT=0,last=null,raf=0,shown="",drawn="";
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const BADGE={ok:'<title>Checks passed</title><circle r="14" fill="#1ea583"/><path d="M-5 0l4 4 7-8"/>',no:'<title>Checks found a flaw</title><circle r="14" fill="#ff4d77"/><path d="M-4.5-4.5l9 9M4.5-4.5l-9 9"/>',q:'<title>Checks are green, but they do not see something important in this change</title><circle r="14" fill="#ffd34d"/><path d="M-4-3.5c0-5 8-5 8 0 0 3-4 2.5-4 6M0 7v.1"/>'};
+const DOUBT=BADGE.q.replace(/<title>.*?<\/title>/,"<title>The AI evaluation hesitates, so the author decides</title>");
+const STOP=BADGE.no.replace(/<title>.*?<\/title>/,"<title>The prototype's code goes no further</title>");
+const set=(b,k,v)=>{if(b.getAttribute(k)!==String(v))b.setAttribute(k,v)};
+const fit=(x,room)=>{if(x.getComputedTextLength()>room){x.setAttribute("textLength",room);x.setAttribute("lengthAdjust","spacingAndGlyphs")}};
+
+/* Speech bubble: the agent asked, or stopped by itself and named the reason */
+const SAY=["M-4-3.5c0-5 8-5 8 0 0 3-4 2.5-4 6M0 7v.1","M0-7V2M0 7v.1"].map(d=>`<path class="say" d="M-9-9H9V6H1L-4 10V6H-9Z"/><path class="qm" d="${d}" transform="translate(0-1.5) scale(.62)"/>`);
+/* A dead end branches down off the line, the right path goes on along it */
+const MARK={q:SAY[0],r:'<circle r="8.4" fill="#fff"/><path d="M2 2l3.600 3.600" stroke="#1e1828" stroke-width="2.400" stroke-linecap="round"/><circle cx="-1.200" cy="-1.200" r="3.900" fill="none" stroke="#1e1828" stroke-width="1.900"/>',v:'<circle class="got" r="10"/><path class="tick" d="M-4.500 0l3.500 3.500 5.500-6.500"/>',p:'<circle class="half" r="8"/><path class="tick" d="M-1.500-3.500l3.500 3.500-3.500 3.500"/>',x:'<path class="stub" d="M-12 0Q0 0 0 6"/><g transform="translate(0,12)"><circle class="try" r="7"/><path class="tick" d="M-2.600-2.600l5.200 5.200M2.600-2.600l-5.200 5.200"/></g>'};
+function belt(id,a,cls=""){
+  const p=pts(a),[u,v]=p.slice(-2),g=Math.atan2(v[1]-u[1],v[0]-u[0])*180/Math.PI,d=round(p);
+  const twin=(F().twin||[]).includes(id);   // the reverse side of the same arrow: only the head is drawn
+  return `<g class="edge${cls}${twin?" twin":""}" data-e="${id}">${twin?"":`<path class="belt" d="${d}"/><path class="roll" d="${d}"/>`}<path class="tip" d="${id==="HX"||id==="GZ"?"":"M-10-7L-2 0L-10 7"}" transform="translate(${v}) rotate(${g})"/></g>`;
+}
+/* One human in two places: a shared figure, one icon, and the names of both activities */
+function pair(a,b){
+  const l=a[0]-wide(a),r=b[0]+wide(b),y=a[1],tx=l+66;
+  return `<g class="node day man pair" data-n="${F().one[0]}"><rect class="sh" x="${l+5}" y="${y-H+5}" width="${r-l}" height="${H*2}" rx="5"/><rect class="body" x="${l}" y="${y-H}" width="${r-l}" height="${H*2}" rx="32"/>`+
+    [a,b].map((q,k)=>`<text class="s role" data-n="${F().one[k]}" x="${q[0]-wide(q)+(k?66:30)}" y="${y+5}">${q[3]}</text>`).join("")+
+    `<path class="track" d="M${l+240} ${y}H${b[0]-wide(b)-6}"/>`+
+    `<g class="self"><g class="av" transform="translate(${l+34},${y})"><circle class="bg" r="25"/><g class="me" clip-path="url(#face)">${FACE[a[4]]}</g></g><text class="nm" x="${tx}" y="${y-2}">${a[2]}</text><text class="s now" x="${tx}" y="${y+17}"></text></g></g>`;
+}
+function scene(){
+  const f=F();
+  $("belts").innerHTML=(f.extra||"")+Object.entries(EDGES()).map(([id,a])=>belt(id,a)).join("")+shelves().filter(([,b])=>b.in).map(([id,b])=>belt("+"+id,b.in," gain")).join("");
+  let h=(S().labels||f.labels).map(([x,y,t,day,mid])=>`<text class="lab${day?" d":""}" x="${x}" y="${y}"${mid?` text-anchor="${mid}"`:""}>${t}</text>`).join("");
+  for(const [id] of shelves())h+=`<g class="shelf" data-s="${id}"></g>`;
+  for(const [id,a] of Object.entries(N())){
+    if(id===f.one[1])continue;
+    if(id===f.one[0]){h+=pair(a,N()[f.one[1]]);continue}
+    const [x,y,t,sub,ic,day]=a,s=id==="V"?R().vs:sub,w=wide(a),face=FACE[ic],tx=x-w+(face?66:46);
+    h+=`<g class="node${day?" day":""}${face?" man":""}" data-n="${id}"><rect class="sh" x="${x-w+5}" y="${y-H+5}" width="${w*2}" height="${H*2}" rx="5"/><rect class="body" x="${x-w}" y="${y-H}" width="${w*2}" height="${H*2}" rx="${face?32:5}"/>`+
+      (face?`<g class="av" transform="translate(${x-w+34},${y})"><circle class="bg" r="25"/><g class="me" clip-path="url(#face)">${face}</g></g>`:`<g class="ic" transform="translate(${x-w+12},${y-12})">${ICON[ic]}</g>`)+
+      `<text x="${tx}" y="${s?y-2:y+6}">${t}</text>${s?`<text class="s" x="${tx}" y="${y+17}">${s}</text>`:""}<g class="badge" transform="translate(${x-w+50},${y-H-4})"></g></g>`;
+  }
+  if(f.mark)h+=`<g class="badge" id="stopmark" transform="translate(${f.mark})"></g>`;
+  if(f.tries)h+=`<g id="tries" transform="translate(${f.tries})"></g>`;
+  if(f.road)h+=`<g id="road" transform="translate(${f.road})"></g>`;
+  if(f.chart)h+=`<g id="chart" transform="translate(${f.chart})"></g>`;
+  $("scene").innerHTML=h;
+  document.querySelectorAll("#scene .node:not(.pair)").forEach(g=>{const b=g.querySelector(".body"),r=+b.getAttribute("x")+ +b.getAttribute("width");g.querySelectorAll("text").forEach(x=>fit(x,r-x.getAttribute("x")-8))});
+}
+/* The buttons are created once, after that only attributes change: this way keyboard focus is not lost */
+$("tabs").innerHTML=FLOWS.map((f,k)=>`<button id="tab${k}" data-k="${k}"><b><span class="nn">${k+1}. </span>${f.name}</b><small>${f.pos}</small><span class="dial" aria-hidden="true"><i></i></span></button>`).join("");
+$("age").innerHTML=AGES.map((n,k)=>`<button data-k="${k}"><b>Task ${k+1}</b><small>${n}</small></button>`).join("");
+$("spd").innerHTML=[.5,1,2].map(v=>`<button data-v="${v}">${v}×</button>`).join("");
+const cards=[...document.querySelectorAll(".pickf>div")];cards.forEach((d,k)=>d.querySelector("b").insertAdjacentHTML("afterend",`<small>${FLOWS[k].pos}</small><span class="dial" aria-hidden="true"><i></i></span>`));
+const atOf=(f,k)=>f.scen[0].runs[Math.min(k,f.scen[0].runs.length-1)].at;
+/* The intro is the page state without a flow address. The place in the diagram you came from is not lost */
+const page=document.querySelector("main"),atHome=()=>page.classList.contains("home");let seen=false;
+const base=document.title;
+const marks=()=>{document.title=atHome()?base:`${fi+1}. ${F().name} - ${base}`;FLOWS.forEach((f,k)=>set($("tab"+k),"aria-pressed",!atHome()&&k===fi));if(atHome()){$("top").setAttribute("aria-current","page");$("top").removeAttribute("title");dials(0)}else{$("top").removeAttribute("aria-current");$("top").title="To the intro"}};
+/* On the intro the dials are at their start: a flow gets darker only from task to task */
+const dials=k=>FLOWS.forEach((f,q)=>{for(const x of [$("tab"+q),cards[q]])x.querySelector(".dial i").style.left=atOf(f,atHome()||x===$("tab"+q)?k:0)+"%"});
+/* There is more text under the button panel - separate it with a line */
+const edge=()=>document.querySelector(".begin").classList.toggle("over",atHome()&&scrollY+innerHeight<document.documentElement.scrollHeight-4);addEventListener("scroll",edge,{passive:true});addEventListener("resize",edge);
+const url=(hash,push)=>{try{history[push?"pushState":"replaceState"](null,"",location.href.split("#")[0]+hash)}catch{}};
+function home(push=true){
+  if(atHome()&&(seen||push))return push&&scrollTo(0,0);
+  document.querySelectorAll("dialog[open]").forEach(d=>d.close());
+  const f=!push&&document.activeElement!==document.body;pause();page.classList.add("home");page.classList.toggle("been",seen);marks();
+  $("back").hidden=!seen;if(seen)$("back").textContent=`Return: flow ${fi+1}, ${runs()>1?`task ${ai+1}, `:""}step ${i+1}`;
+  if(push)url("",true);if(f)$("top").focus({preventScroll:true});scrollTo(0,0);edge();
+}
+/* The buttons at the edges of the diagram are visible only when there really is more there */
+const more=()=>{const w=$("wide"),r=w.scrollWidth-w.clientWidth;if(r>2){const m=$("map").getScreenCTM();$("more").style.setProperty("--cut",m.d*DUSK+m.f-w.getBoundingClientRect().top+"px")}[...$("more").children].forEach((b,k)=>b.hidden=r<3||(k?w.scrollLeft>r-9:w.scrollLeft<9))};
+const enter=()=>{const was=atHome(),f=$("home").contains(document.activeElement);page.classList.remove("home");seen=true;marks();reach();if(was)scrollTo(0,0);if(f)$("play").focus({preventScroll:true});return was};
+const here2=()=>`#flow${fi+1}-${ai+1}${si||i?"-"+(si+1):""}${i?"-"+(i+1):""}`;
+/* While the diagram is hidden, the card name width cannot be measured, so the cards are drawn again on return */
+function back(push=true){enter();for(const id of ["tok","tok2","tok3"])card($(id),$(id).lastElementChild.textContent);dials(ai);show();if(push)url(here2(),true);if(!moving)look(rest());if(innerWidth<=720)$("wide").scrollIntoView()}
+function head(){
+  const fixed=S().runs.length<2;
+  marks();if(!atHome())dials(ai);
+  [...$("age").children].forEach((b,k)=>{set(b,"aria-pressed",!fixed&&k===ai);b.disabled=fixed});
+  $("ageb").classList.toggle("off",fixed);
+  if(drawn!==String(fi))$("scen").innerHTML=F().scen.length>1?F().scen.map((s,k)=>`<button data-k="${k}">${s.name}</button>`).join(""):"";
+  drawn=String(fi);
+  [...$("scen").children].forEach((b,k)=>set(b,"aria-pressed",k===si));
+  $("note").textContent=$("note2").textContent=glue(R().note);
+  $("line").innerHTML=STEPS().map((s,k)=>`<button data-k="${k}" class="${s.also&&s.also.ok?"human":s.who}" aria-label="Step ${k+1}: ${s.t}" title="${s.t}"><i><u></u></i></button>`).join("");
+  $("map").setAttribute("aria-label",`Diagram of the flow “${F().name}”${S().name?`, scenario “${S().name}”`:""}${fixed?"":`, task ${ai+1}, factory: ${AGES[ai]}`}`);
+}
+/* The article and a number are not left at the end of a line */
+function glue(t){return t.replace(/(^|[\s(“])([AaI]) (?=\S)/g,"$1$2\u00a0").replace(/ - /g,"\u00a0- ").replace(/([Ff]low|[Tt]ask) (\d)/g,"$1\u00a0$2")}
+{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),l=[];while(w.nextNode())if(w.currentNode.parentNode.closest("#home,#help"))l.push(w.currentNode);l.forEach(n=>{const t=glue(n.data);if(t!==n.data)n.data=t})}
+const upto=(key,k,base)=>{for(let q=k;q>=0;q--)if(STEPS()[q][key]!==undefined)return STEPS()[q][key];return base};
+function tasks(k){
+  const c=(R().hist||[]).map(([a,r,tag,gone])=>({a,r,tag,gone,old:1,done:1})),t={a:0,r:0,tag:ai+1};
+  for(let q=0;q<=k;q++){const s=STEPS()[q];if(s.ask)t.a++;if(s.ask===2)t.stop=1;if(s.ret)t.r++;if(s.done||s.to==="E"||s.to==="Z")t.done=1;if(s.to==="E")t.gone=1;if(s.to==="Z")t.gone=2}
+  c.push(t);
+  return c;
+}
+function values(k,came=k,done=k){
+  const v=[],due=c=>F().shelves.log&&c===1?done:came;               // a row changes when the card has arrived, and the journal counter when the record has
+  for(let q=0;q<=k;q++)(STEPS()[q].set||[]).forEach((x,c)=>{if(x!==undefined&&q<=due(c))v[c]=x});
+  if(F().chart){const t=tasks(came).at(-1);v[2]=`${t.a} / ${t.r}`;}
+  return v;
+}
+
+function show(){                                   // everything except card movement is derived from the step number
+  const f=F(),s=STEPS()[i],used=new Set(),done=moving?i-1:i,came=here?i:i-1;
+  for(let k=STEPS().slice(0,i+1).reduce((a,x,q)=>x.task?q:a,0);k<i;k++){[...legs(stops(k)),...(STEPS()[k].keep||[]),...(ran(k)?["QV"]:[])].forEach(e=>used.add(e));const a=STEPS()[k].also;if(a){legs(a.path).forEach(e=>used.add(e));if(a.shelf)used.add("+"+a.shelf)}}
+  const keep=new Set([...(s.keep||[]),...(ran(i)?["QV"]:[])]),now=new Set(legs(stops(i))),gain=new Set(s.also?[...legs(s.also.path),...(s.also.shelf?["+"+s.also.shelf]:[])]:[]);if(s.grow)gain.add("+checks");if(s.swap)gain.add("+temp");
+  document.querySelectorAll("#belts .edge").forEach(g=>{const e=g.dataset.e;g.classList.toggle("used",used.has(e));g.classList.toggle("now",now.has(e));g.classList.toggle("add",gain.has(e)&&!now.has(e));g.classList.toggle("kept",keep.has(e)&&!now.has(e));g.classList.toggle("fed",!!(s.swap&&e==="+temp"||s.grow&&e==="+checks"))});
+  const out=upto("out",i),pass=stops(i).slice(1),res=here?verdict(i):s.now==="no"?"no":s.ret||s.ok?verdict(i-1):now.size&&(pass.includes("A")||pass.includes("V"))||s.task?null:verdict(i-1);
+  document.querySelectorAll("#scene .node").forEach(g=>{
+    const n=g.dataset.n,both=g.classList.contains("pair"),is=x=>both?f.one.includes(x):x===n;
+    g.classList.toggle("out",n===out);g.classList.toggle("on",here&&is(endOf(i))&&n!==out&&!s.clear);
+    g.classList.toggle("src",!here&&is(stops(i)[0]));g.classList.toggle("gave",here&&!s.clear&&n!==out&&!is(endOf(i))&&[...stops(i),...(s.also?s.also.path:[])].some(is));g.classList.toggle("kept",[...keep].some(is)&&!(here&&is(endOf(i))));
+    if(g.classList.contains("day"))g.classList.toggle("idle",![...stops(i),...keep,...(s.with||[])].some(is));   // everything that does not take part in this step is lilac
+    if(both){
+      const p=post(i),[a,b]=f.one.map(x=>N()[x]),off=idle(i);
+      g.querySelector(".self").style.transform=`translateX(${p===f.one[1]?b[0]-wide(b)-a[0]+wide(a):0}px)`;
+      g.classList.toggle("free",off);g.querySelector(".now").textContent=s.say?s.say:off?"free meanwhile":f.chart&&(s.ask||s.tok==="answer")?"answers the agent":N()[p][3];
+      g.querySelectorAll(".role").forEach(r=>r.classList.toggle("off",r.dataset.n!==p));
+    }
+    if(n==="A"){const w=here&&!!s.ask&&!!FACE[N()[endOf(i)][4]];g.classList.toggle("wait",w);g.querySelector(".s").textContent=w?"awaits a human":N().A[3]}
+    if(n==="H")g.querySelector(".s").textContent=n===out?"removed":N().H[3];
+    if(n==="V")g.querySelector(".badge").innerHTML=res?f.shelves.log&&res==="q"?DOUBT:BADGE[res]:"";
+  });
+  document.querySelectorAll("#scene .shelf").forEach(g=>{
+    const id=g.dataset.s,b=f.shelves[id],l=items(id,done),was=items(id,i-1),gone=s.clear&&id==="temp",use=s.use===id||s.use==="both"&&id!=="temp"||s.use==="all"||id==="checks"&&ran(i),x=b.x-b.w;
+    const fresh=k=>!moving&&(k>=was.length||was[k].t!==l[k].t||was[k].wait&&!l[k].wait||s.grow===l[k].t),mine=l.some((_,k)=>fresh(k));
+    g.setAttribute("class","shelf"+(gone?" gone":"")+(use?" use"+(s.hit&&(id!=="checks"||s.only)?" pick":""):"")+(mine?" fresh":""));
+    let h=`<text class="cap" x="${x}" y="${b.y-b.n*SLOT-9}">${gone?"Only in git now":b.t}${gone?"":`: ${l.filter(t=>!t.wait).length}`}</text><path class="floor" d="M${x} ${b.y+1}H${b.x+b.w}"/>`;
+    for(let k=0;k<b.n;k++){const y=b.y-(k+1)*SLOT,t=l[k];h+=`<g class="slot${t?" full":""}${t&&t.wait?" wait":t&&fresh(k)?" new"+(id==="checks"&&s.res&&use?" ran":""):""}${use&&t&&(s.hit||[]).includes(t.t)?" hit"+(id==="checks"&&here?s.res==="q"?" doubt":" bad":""):""}"><rect x="${x}" y="${y+1.5}" width="${b.w*2}" height="${SLOT-3}" rx="3"/>${t?`<text x="${x+9}" y="${y+17}">${t.t}</text>`+(t.o?`<text class="o" x="${x+b.w*2-8}" y="${y+17}" text-anchor="end">${t.o}</text>`:""):""}</g>`}
+    if(id==="checks"){const v=document.querySelector('#scene [data-n="V"] .s'),own=l.filter(t=>t.o&&!t.wait);if(v&&ai===0)v.textContent=own.some(t=>!t.t.startsWith("criteria"))?MIDDLE:own.length?"basic and criteria":R().vs}
+    g.innerHTML=h;g.querySelectorAll(".slot text:not(.o)").forEach(t=>fit(t,b.w*2-(t.nextSibling?28:16)));
+  });
+  const at=upto("at",done,R().at);
+  document.querySelector(`#tab${fi} .dial i`).style.left=at+"%";
+  if(f.chart){
+    const c=tasks(came),w=Math.min(40,196/c.length);
+    $("chart").innerHTML=`<text class="cap" x="0" y="-131">Questions and returns</text><path class="floor" d="M0 3H200"/>`+c.map((t,k)=>`<g class="col${t.tag?"":" old"}" transform="translate(${k*w-w/2+10},0)">${Array.from({length:t.a+t.r},(_,q)=>`<g transform="translate(${w/2-1},${-32-q*21})">${q<t.a?t.stop&&q===t.a-1?SAY[1]:SAY[0]:`<circle r="9"/><g class="me" clip-path="url(#pip)" transform="scale(.42)">${bust(0)}</g>`}</g>`).join("")}<path class="${t.gone?"moved":t.done?"fin":"wip"}" d="${t.gone===2?`M${w/2-6}-13l10 10m0-10l-10 10`:t.gone?`M${w/2-8}-8h13m-5-5l5 5l-5 5`:t.done?`M${w/2-6}-9l4 4 7-8`:`M${w/2-6}-7h10`}"/>${t.tag?`<text class="lab" x="${w/2-(c.length<3?10:1)}" y="20" text-anchor="${c.length<3?"start":"middle"}">${c.length<3?"task ":""}${t.tag}</text>`:""}</g>`).join("");
+  }
+  if(f.tries){                                     // what the verifiers said about each attempt: the bounced ones do not reach people
+    const l=STEPS().slice(0,came+1).flatMap((q,k)=>ran(k)?[[/v\d/.exec((q.was||"")+q.tok)[0],q.res]]:[]);
+    $("tries").innerHTML=l.length?`<text class="cap" x="0" y="0">Agent's attempts: ${l.length}</text>`+l.map(([v,r],k)=>`<g class="path${k===l.length-1?" cur":""}" transform="translate(0,${28+k*28})"><text class="lab" x="0" y="5">${v}</text><g class="badge" transform="translate(36,0) scale(.68)">${r==="q"?DOUBT:BADGE[r]}</g><text class="lab" x="54" y="5">${r==="no"?"bounced by checks":"goes to people"}</text></g>`).join(""):"";
+  }
+  const gap=f.road&&S().runs.some(r=>r.steps.map(q=>q.way||"").join("").length>6)?20:23;   // the longest path must fit before its caption
+  if(f.road)document.querySelector('#scene [data-n="A"] .s').textContent=STEPS()[i].say==="explores"||STEPS()[i].way==="r"?"does a spike":N().A[3];
+  if(f.road)$("road").innerHTML=!ai&&!STEPS().slice(0,came+1).some(q=>q.way)?"":`<text class="cap" x="0" y="0">Path to N+K′</text>`+S().runs.slice(0,ai+1).map((r,k)=>{
+    const m=[...r.steps.slice(0,k<ai?undefined:came+1).map(q=>q.way||"").join("")],x=q=>28+q*gap,a=m.filter(c=>c==="q").length,man=c=>c==="q"||c==="r";
+    return `<g class="path${k===ai?" cur":""}" transform="translate(0,${32+k*36})"><text class="lab" x="0" y="5">${k+1}</text>${m.at(-1)==="v"?`<text class="lab" x="${gap<23?184:164}" y="5">${a?a+(a>1?" questions":" question"):"no questions"}</text>`:""}`+
+      (m.length>1?`<path class="base" d="M${x(0)} 0H${x(m.at(-1)==="x"?m.length-2:m.length-1)}"/>`:"")+
+      m.map((c,q)=>!man(c)&&(c!=="x"||m[q+1]&&!man(m[q+1]))&&!man(m[q-1])?`<path class="solo" d="M${q?x(q-1):x(0)-12} 0H${x(q)}"/>`:"").join("")+
+      m.map((c,q)=>`<g transform="translate(${x(q)},0)">${MARK[c]}</g>`).join("")+`</g>`}).join("");
+  const v=values(i,came,done),o=i?values(i-1):v,h=f.rows.map((r,k)=>`<div><dt>${r}</dt><dd${v[k]!==o[k]?' class="new"':""}>${v[k]}</dd></div>`).join("");
+  if(h!==shown)$("rows").innerHTML=shown=h;
+  const m=$("stopmark");if(m)m.innerHTML=STEPS().slice(0,came+1).some(q=>q.block)?STOP:"";
+  document.querySelectorAll("#line button").forEach((b,k)=>{k===i?b.setAttribute("aria-current","step"):b.removeAttribute("aria-current");b.querySelector("u").style.width="0"});
+  const l=$("line"),b=l.children[i];if(b&&l.scrollWidth>l.clientWidth+2)l.scrollLeft=b.offsetLeft+b.offsetWidth/2-l.clientWidth/2;
+}
+function card(g,t){const x=g.lastElementChild,r=g.firstElementChild,d=g.style.display;x.textContent=t;g.style.display="";const w=Math.max(40,x.getComputedTextLength()+24);g.style.display=d;r.setAttribute("width",w);r.setAttribute("x",-w/2)}
+const title=n=>n==="L"?"Journal of intents":n==="K"?"Specification":N()[n][2];
+function text(){
+  const s=STEPS()[i],a=N()[endOf(i)],role=s.actor||(FACE[a[4]]||s.who==="in"?a[2]:"");
+  const many=s.who==="human"&&(/ and /.test(role)||!s.actor&&a[4]==="people");
+  $("who").textContent=(many?"People":WHO[s.who])+((s.who==="human"||s.who==="in")&&role?": "+(role==="Observability"?role:role.toLowerCase()):"");
+  if(s.also&&s.also.ok)$("who").textContent="Agent and human: developer";else if(s.who==="agent"&&endOf(i)==="V")$("who").textContent="Agent and verifiers";$("who").className="who "+(s.also&&s.also.ok?"human":s.who);
+  const way=stops(i).filter((n,k,l)=>!k||n!==l[k-1]),yes=s.ok?["know","checks"].flatMap(id=>items(id,i-1).filter(x=>x.wait).map(x=>x.t)):[];
+  const z=s.was?way.indexOf(s.turn,1):0,leg=(name,a)=>`<span><b>${name}</b>${a.map(title).join(" → ")}${s.block?": does not pass":""}</span>`;
+  $("pass").innerHTML=(way.length<2?"":z?leg(s.was,way.slice(0,z+1))+leg(s.tok,way.slice(z)):leg(s.tok,way))+(s.also&&!s.also.ok?`<span class="gain"><b>${s.also.tok}</b>${s.also.path.map(title).join(" → ")}${s.also.shelf?" → "+F().shelves[s.also.shelf].t:""}</span>`:"")+(yes.length?`<span class="gain"><b>human consent</b>${yes.length>1?yes.length+" records":yes[0]}${s.grow&&s.ok?", "+s.grow:""}</span>`:"")+(s.also&&s.also.ok?`<span class="gain"><b>human consent</b>${s.also.item} → ${F().shelves[s.also.shelf].t}</span>`:"")+(s.grow&&!s.ok?`<span class="gain"><b>extended</b>${s.grow}</span>`:"")+(s.swap?`<span class="gain"><b>extended</b>${s.swap[1]}</span>`:"")+(s.at?`<span class="gain"><b>darker</b>${s.dusk||(ai?"checks catch flaws more often":"checks catch more flaws")}</span>`:"")+(s.about?`<span class="about"><b>${s.about}</b>subject of the conversation</span>`:"");
+  const lost=$("txt").contains(document.activeElement);
+  $("ttl").textContent=glue(s.t);$("txt").textContent=glue(s.d);
+  const jump=(t,fn)=>{const b=document.createElement("button");b.className="jump";b.textContent=t;b.onclick=fn;$("txt").append(" ",b)};
+  if(s.next!==undefined)jump(`Next: task ${s.next+1}`,()=>open(fi,si,s.next,auto));
+  if(s.on)jump(`Next: ${s.on[2]}`,()=>open(s.on[0],s.on[1],0,auto));
+  if(s.go!==undefined)jump("Flow 1, another example",()=>open(0,s.go,0,auto));
+  if(s.alt!==undefined)jump("View this case",()=>open(fi,s.alt,ai,auto));
+  if(lost)$("play").focus();
+  $("num").innerHTML=(runs()>1?`<span>Task ${ai+1},</span> step `:"Step ")+`${i+1} of ${STEPS().length}`;
+  card($("tok"),s.tok);if(s.also)card($("tok2"),s.also.tok);
+  $("tok").style.display=s.clear||s.out?"none":"";         // something is being removed: there is no moving card here
+  if(s.about){card($("tok3"),s.about);place("tok3",...F().docks.S)}$("tok3").style.display=s.about?"":"none";
+}
+let eye=0,free=false,mine=0;                                         // on a narrow screen the diagram follows the cards that are moving now
+function look(xs,ease=1){
+  const w=$("wide");if(free||w.scrollWidth<=w.clientWidth+2)return;
+  const far=(Math.max(...xs)-Math.min(...xs))*$("map").getScreenCTM().a>w.clientWidth-150;   // both do not fit - show the one that is moving or going to a shelf
+  const x=far?xs.at(-1):xs.reduce((a,b)=>a+b,0)/xs.length;eye+=(x-eye)*ease;const m=$("map").getScreenCTM();w.scrollLeft+=eye*m.a+m.e-w.getBoundingClientRect().left-w.clientWidth/2;mine=w.scrollLeft;
+}
+const place=(id,x,y)=>$(id).setAttribute("transform",`translate(${x},${y})`);
+const ICO={pause:'<svg viewBox="0 0 18 18"><path d="M3 2h4v14H3zM11 2h4v14h-4z"/></svg>Pause',again:'<svg viewBox="0 0 18 18"><path d="M9 2a7 7 0 1 0 7 7h-2.2A4.8 4.8 0 1 1 9 4.2V7l5-4-5-4z" transform="translate(0 1)"/></svg>Again',play:'<svg viewBox="0 0 18 18"><path d="M4 1.5v15L16 9z"/></svg>Autoplay'};
+let face="";
+/* Three tasks are one row: "Next" from the last step leads to the next one, "Back" from the first to the previous one */
+const runs=()=>S().runs.length,atEnd=()=>i===STEPS().length-1&&ai>=runs()-1,atStart=()=>!i&&(!ai||runs()<2);
+function buttons(){
+  const m=playing?"pause":atEnd()&&!moving&&!all?"again":"play";
+  if(m!==face)$("play").innerHTML=ICO[face=m];
+  const a=document.activeElement;
+  set($("prev"),"aria-disabled",atStart());set($("next"),"aria-disabled",atEnd());   // not disabled: focus stays on the button, and an extra Enter does nothing
+  if(a&&a.disabled)$("play").focus();
+  set($("all"),"aria-pressed",all);
+  [...$("spd").children].forEach(b=>set(b,"aria-pressed",+b.dataset.v===speed));
+  $("map").classList.toggle("go",moving);$("map").classList.toggle("held",held);
+}
+const rail=document.createElementNS("http://www.w3.org/2000/svg","path");
+function lane(id,p,tail,all){                         // the card travels the whole path p, and the trail stays only on the arrows
+  const w=$(id),q=rail.cloneNode(),v=all||p.slice(1,p.length-tail);q.setAttribute("d",round(p,10));
+  w.setAttribute("d",v.length>1?round(v):"M0 0");
+  const len=q.getTotalLength(),own=w.getTotalLength(),skip=p[1]?Math.hypot(p[1][0]-p[0][0],p[1][1]-p[0][1]):0;
+  w.setAttribute("stroke-dasharray",own+" "+(own+20));
+  return {w,q,len,own,skip,dur:Math.min(4600,Math.max(1300,len*3.4))};
+}
+const trail=(r,e)=>r.w.setAttribute("stroke-dashoffset",r.own-Math.max(0,Math.min(r.own,e===1?r.own:r.len*e-r.skip)));
+const rest=()=>{const s=STEPS()[i],x=[goal(i)[0]];if(s.about)x.unshift(F().docks.S[0]);if(s.block)x.push(F().mark[0]);if(s.also)x.push(run.b.q.getPointAtLength(run.b.len).x);return x};
+function step(k,animate=true,note=true){
+  i=Math.max(0,Math.min(STEPS().length-1,k));el=0;held=false;
+  if(free){const w=$("wide");free=false;const m=$("map").getScreenCTM();eye=(w.getBoundingClientRect().left+w.clientWidth/2-m.e)/m.a}
+  const s=STEPS()[i],go=animate&&!calm,main=legs(stops(i)).length>0;
+  run={a:lane("way",track(i),s.block?2:1,s.rest&&wire(i))};run.a.end=main?run.a.dur:0;run.a.at=0;
+  $("way").style.display=main?"":"none";$("way2").style.display=s.also?"":"none";
+  if(s.also){run.b=lane("way2",drop(i),s.also.shelf?1:0);run.b.at=s.also.after?run.a.end+250:0;run.b.end=run.b.at+run.b.dur}
+  run.end=Math.max(run.a.end,run.b?run.b.end:0);
+  moving=go&&run.end>0;here=!moving||!main;if(!moving)run.end=0;
+  trail(run.a,here?1:0);if(run.b)trail(run.b,moving?0:1);
+  $("tok2").style.display="none";
+  text();show();buttons();
+  if(moving&&main&&s.was){card($("tok"),s.was);run.a.turn=turnAt(i)}
+  /* About 16 characters per second including movement, and at least 1.8 s of quiet after it */
+  readT=Math.max(1800,900+60*(s.t.length+s.d.length)+12*$("pass").textContent.length-run.end);
+  if(here)place("tok",...goal(i));else place("tok",...dock(stops(i)[0]));
+  if(!moving)look(rest());
+  if(note)url(here2());
+  wake();
+}
+function open(f,s=0,a=ai,go=playing,k=0,push=true){
+  const was=enter(),from=fi,at=["line","scen"].find(id=>$(id).contains(document.activeElement));fi=f;si=s;ai=a;playing=auto=go;head();scene();step(k,false,false);url(here2(),push&&(was||f!==from));
+  if(at&&!$(at).contains(document.activeElement))(at==="line"?$(at).children[i]:$(at).children[si]||$("play")).focus({preventScroll:true});   // the buttons were created anew - focus stays in the same place
+}
+function finish(){
+  if(i<STEPS().length-1)return step(i+1);
+  if(!atEnd())return open(fi,si,ai+1,true);
+  if(all){const k=TOUR.findIndex(t=>t[0]===fi&&t[1]===si&&t[2]===Math.min(ai,S().runs.length-1));return open(...TOUR[(k+1)%TOUR.length],true,0,false)}
+  playing=false;buttons();
+}
+function spot(r){const x=Math.max(0,Math.min(1,(el-r.at)/r.dur)),e=x<.5?2*x*x:1-(2-2*x)**2/2;trail(r,e);return [r.q.getPointAtLength(r.len*e),x,r.len*e]}
+const wake=()=>{if(!raf&&(moving&&!held||playing)){last=null;raf=requestAnimationFrame(tick)}};
+function tick(t){
+  raf=0;
+  const real=last===null?0:Math.min(500,t-last),dt=real*speed;last=t;
+  if(moving&&!held){
+    el+=dt;const xs=[];
+    if(!here){const [q,x,way]=spot(run.a);place("tok",q.x,q.y);xs.push(q.x);
+      if(run.a.turn&&(way>=run.a.turn||x===1)){run.a.turn=0;card($("tok"),STEPS()[i].tok)}
+      if(STEPS()[i].block&&x>.5&&!$("stopmark").innerHTML)$("stopmark").innerHTML=STOP;
+      if(x===1){here=true;if(el<run.end)show()}}
+    if(run.b&&el>=run.b.at){const [q,x]=spot(run.b);$("tok2").style.display=x<1?"":"none";place("tok2",q.x,q.y);xs.push(q.x)}
+    if(xs.length&&STEPS()[i].about)xs.unshift(F().docks.S[0]);if(xs.length&&STEPS()[i].block)xs.unshift(F().mark[0]);
+    if(xs.length)look(xs,Math.min(1,real/160));
+    if(el>=run.end){moving=false;here=true;show();buttons()}
+  }else if(playing){
+    el+=dt;const x=Math.min(1,(el-run.end)/readT),u=$("line").children[i]?.querySelector("u");
+    if(u)u.style.width=x*100+"%";
+    if(x===1)finish();
+  }
+  if(!raf&&(moving&&!held||playing))raf=requestAnimationFrame(tick);
+}
+
+/* ---------- Controls ---------- */
+const pause=()=>{if(playing){playing=auto=false;held=moving;buttons()}};
+const toggle=()=>{
+  if(playing)return pause();
+  playing=auto=true;held=false;
+  if(atEnd()&&!moving)return all?finish():open(fi,si,0,true);
+  buttons();wake();
+};
+const by=n=>{
+  if(n>0?atEnd():atStart())return;
+  playing=auto=false;
+  if(n>0&&i===STEPS().length-1)return open(fi,si,ai+1,false);
+  if(n<0&&!i)return open(fi,si,ai-1,false,FLOWS[fi].scen[si].runs[ai-1].steps.length-1);
+  step(i+n,n>0);
+};
+const pick=(id,fn)=>$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(b&&!b.disabled)fn(b.dataset)});
+pick("tabs",d=>go(+d.k));
+pick("age",d=>open(fi,si,+d.k));
+pick("scen",d=>open(fi,+d.k,0));
+pick("line",d=>{playing=auto=false;step(+d.k,+d.k===i+1)});
+pick("spd",d=>{speed=+d.v;buttons()});
+$("play").onclick=toggle;$("prev").onclick=()=>by(-1);$("next").onclick=()=>by(1);
+$("all").onclick=()=>{all=!all;buttons()};
+const modal=id=>{pause();document.querySelectorAll("dialog[open]").forEach(d=>d.close());if(id)$(id).showModal()};
+$("how").onclick=$("how2").onclick=()=>modal("help");$("top").onclick=()=>home();$("back").onclick=()=>back();
+$("shut").onclick=$("shutx").onclick=()=>modal();
+/* A tab, a card, and the button on it do the same: open the flow at its first step and do not start playback themselves */
+cards.forEach((d,k)=>d.onclick=e=>{if(e.target.closest("button")||!String(getSelection()))go(k)});
+/* On a phone the diagram is below the first screen, so scroll to it */
+function go(k){const h=atHome();open(k,0,0);if(h&&innerWidth<=720)$("wide").scrollIntoView()}
+/* A click on the backdrop closes the window. A press that started inside, for example while selecting text, does not */
+for(const d of document.querySelectorAll("dialog")){let out=false;const off=e=>{const r=d.getBoundingClientRect();return e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)};d.onpointerdown=e=>{out=off(e)};d.onclick=e=>{if(out&&off(e))d.close()}}
+/* The diagram was scrolled by hand - it does not follow the card until the next step */
+$("wide").addEventListener("scroll",()=>{if(Math.abs($("wide").scrollLeft-mine)>6)free=true;more()},{passive:true});
+[...$("more").children].forEach((b,k)=>b.onclick=()=>$("wide").scrollBy({left:(k?.7:-.7)*$("wide").clientWidth,behavior:calm?"auto":"smooth"}));
+const reach=()=>{const w=$("wide");if(w.scrollWidth>w.clientWidth+2){w.tabIndex=0;w.setAttribute("role","region");w.setAttribute("aria-label","Diagram, scrolls sideways")}else for(const a of ["tabindex","role","aria-label"])w.removeAttribute(a);more()};
+document.addEventListener("click",e=>{if(e.detail&&!document.querySelector("dialog[open]"))document.activeElement?.blur()});
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector("dialog[open]"))return;
+  const k=e.key;
+  if(atHome()){if(k==="Escape"&&seen)back();else if(/^[1-3]$/.test(k))open(+k-1,0,0);else return;return e.preventDefault()}
+  if(k===" "){if(e.target.closest?.("button,a"))return;if(!e.repeat)toggle()}
+  else if(/^Arrow(Left|Right)$/.test(k)&&e.target===$("wide")){free=true;return}
+  else if(k==="ArrowRight")by(1);
+  else if(k==="ArrowLeft")by(-1);
+  else if(k==="Home"){playing=auto=false;step(0,false)}
+  else if(/^[1-3]$/.test(k))open(+k-1,0,0);
+  else if(/^[4-6]$/.test(k)){if(S().runs.length>1)open(fi,si,+k-4)}
+  else return;
+  e.preventDefault();
+});
+/* Address: #flow3-2-2-4 - third flow, second task, second scenario, fourth step */
+const fromHash=()=>{const m=/^#flow([1-3])(?:-([1-3]))?(?:-([1-2]))?(?:-(\d+))?$/.exec(location.hash);return m&&[m[1]-1,Math.min((m[3]||1)-1,FLOWS[m[1]-1].scen.length-1),(m[2]||1)-1,Math.max(0,(m[4]||1)-1)]};
+addEventListener("hashchange",()=>{
+  document.querySelectorAll("dialog[open]").forEach(d=>d.close());
+  const to=fromHash();if(!to)return home(false);
+  if(atHome()&&seen&&location.hash===here2())return back(false);
+  open(to[0],to[1],to[2],false,to[3],false);
+});
+addEventListener("resize",()=>{reach();if(!atHome()&&!moving)look(rest())});
+/* Without a flow address in the bar the page opens with the intro */
+const start=fromHash();if(start)open(start[0],start[1],start[2],false,start[3],false);else{head();home(false)}
+}
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 _This article was updated as of December 2026. Claims that are no longer current are collected at the end, with an explanation of what changed._
 
-Modern AI in development is a jump beyond a “better IDE”: it adds speed, reduces routine to near zero, and raises quality by freeing human time that can be used for well‑known quality practices that never had time. Used correctly, AI does not replace thinking; it amplifies it, turning ideas into results much faster and more reliably.
+Modern AI in development is a jump beyond a “better IDE”: it adds speed, reduces routine to zero, and raises quality by freeing human time that can be used for well‑known quality practices that never had time. Used correctly, AI does not replace thinking; it amplifies it, turning ideas into results much faster and more reliably.
 
 ## Why now
 
@@ -44,7 +44,7 @@ Result: fast and high‑quality implementation of business logic.
 
 ### 4) Work by analogy and spread solutions
 
-- **Create an example**: create the example manually or with assistance that you need to spread.
+- **Create an example**: create the example you need to spread, manually or with AI assistance.
 - **Add to context**: add the example to context and describe what to pay attention to in it.
 - **Spread**: specify where to apply the example, and AI will do it for you.
 
@@ -75,7 +75,7 @@ Today, starting to use AI in development is more important than the switch from 
 
 The switch “Notepad → IDE” gave autocompletion, refactoring, and debugging. Adding an AI agent gives:
 
-- **Artifact creation**: tests, mocks, built‑in documentation, telemetry, method implementations, mappings, validations - not just “helps write,” but “writes itself” from your task description.
+- **Artifact creation**: tests, mocks, built‑in documentation, telemetry, method implementations, mappings, validations - not just “helps you write,” but “does the writing itself” from your task description.
 - **Structured transformations**: complex refactoring by example or by a description across a large volume of code.
 - **Code behavior analysis**: answers to how the code works, what problems are possible, what solutions exist; explanations of the cause of an already found problem.
 
@@ -106,13 +106,13 @@ Together: TDD makes requirements clearer for AI, and AI removes the cost barrier
 ### Anti‑patterns to avoid
 
 - Tasks without a completion criterion and a way to verify. Task size by itself is no longer a problem, but a task for which it is impossible to tell whether it is done still is.
-- Unclear names and no contracts. Introduce a glossary and fix interfaces before code generation.
+- Unclear names and no contracts. Introduce a glossary and lock down the interfaces before code generation.
 - Complex and non-typical tasks without preparation. Trying to solve such a task directly through an AI agent, without a specification and means of verification, usually only wastes time and tokens.
 - Accepting the result based on the agent's report. You need evidence: the results of checks, run logs, a journal of the assumptions made.
 
 ## In closing
 
-The most important synergy is between the human brain and AI. LLMs generate many simple, trivial things instantly, confidently solve complex tasks with a clear goal, and analyze well locally: they find the cause of a defect, a contradiction in requirements, a mismatch between code and specification. The weak spot of AI is system integrity: in complex systems it often misses the transitive effects of elements on one another. Humans remain irreplaceable where one needs to keep the system as a whole in mind, define the goal and the criteria, choose a trade-off, and make a decision for which the knowledge is not in the context. Together this lets you move faster and more reliably: the machine executes and checks, and the human directs and defines what counts as a result. AI is tool #2, and because of that it turns a strong developer’s mind into a team able to build a quality product significantly faster.
+The most important synergy is between the human brain and AI. LLMs generate many simple, trivial things instantly, confidently solve complex tasks with a clear goal, and analyze well locally: they find the cause of a defect, a contradiction in requirements, a mismatch between code and specification. The weak spot of AI is the coherence of the system as a whole: in complex systems it often misses the transitive effects of elements on one another. Humans remain irreplaceable where one needs to keep the system as a whole in mind, define the goal and the criteria, choose a trade-off, and make a decision for which the knowledge is not in the context. Together this lets you move faster and more reliably: the machine executes and checks, and the human directs and defines what counts as a result. AI is tool #2, and because of that it turns a strong developer’s mind into a team able to build a quality product significantly faster.
 
 ## What is no longer current
 
@@ -124,7 +124,7 @@ _For those who read earlier editions. The date is the last edition in which the 
 - _Was current as of spring 2026:_ ~~For new code, rely on autocomplete which adds the needed log by context in seconds.~~ Writing code by hand with autocomplete is now rarely the main mode of work.
 - _Was current as of spring 2026:_ ~~One task atom must be small enough to fully fit into the model's working context.~~ Agents decompose on their own; the boundary of a task is determined by how easy it is to verify.
 - _Was current as of spring 2026:_ ~~Overloaded "do everything at once" prompts. Better: small, sequential tasks with clear artifacts at each step.~~ A large task with a clear goal and a check is done as a whole.
-- _Was current as of spring 2026:_ ~~Humans remain unmatched where there is uncertainty: they form hypotheses, choose trade-offs.~~ Only the part about hypotheses is outdated: the model forms local hypotheses well. Choosing trade-offs, system integrity, and decisions for which the knowledge is not in the context stay with the human.
+- _Was current as of spring 2026:_ ~~Humans remain unmatched where there is uncertainty: they form hypotheses, choose trade-offs.~~ Only the part about hypotheses is outdated: the model forms local hypotheses well. Choosing trade-offs, the coherence of the system as a whole, and decisions for which the knowledge is not in the context stay with the human.
 
 ## Recommended links
 

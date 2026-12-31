@@ -2,7 +2,7 @@
 
 _This article was updated as of December 2026. Claims that are no longer current are collected at the end, with an explanation of what changed._
 
-Although modern agents include the most needed tools, more specialized tools are usually not available “out of the box.” For developers these can be integrations with ALM systems (Jira, Azure DevOps), design prototyping (Figma), API contract schemas, or databases. Since these integrations are often complex and vendors offer different capabilities, baking all of them directly into an agent is not practical. So even early generations of popular agents provided extension mechanisms that allowed adding separate modules with extra functionality.
+Although modern agents include the most needed tools, more specialized tools are usually not available “out of the box.” For developers these can be integrations with ALM systems (Application Lifecycle Management - Jira, Azure DevOps), design prototyping (Figma), API contract schemas, or databases. Since these integrations are often complex and vendors offer different capabilities, baking all of them directly into an agent is not practical. So even early generations of popular agents provided extension mechanisms that allowed adding separate modules with extra functionality.
 
 A typical and very useful example from practice is the PostgreSQL extension for VS Code with Copilot. It lets the agent run queries against PostgreSQL, quickly create seed or test data, check current data state, and draw useful conclusions. The advantage is that the extension is “perfectly fitted” to a specific client (editor/agent). The drawback is duplicated effort: maintaining separate extensions for each agent and each tool is very costly.
 
@@ -93,7 +93,7 @@ All this needs security discipline: least privilege, narrow access, restricted o
 _For those who read earlier editions. The date is the last edition in which the claim was still presented as current. The struck-through text is the old claim; what follows it is what changed. "Correction" marks a claim that was inaccurate already at the time of writing._
 
 - _Correction:_ ~~Pipes/stdio: local connection via standard streams or named pipes (on Windows).~~ The local MCP transport is the standard streams of a child process; named pipes are not part of it.
-- _Was current as of spring 2026:_ ~~Prompt-injection defense: normalize content, isolate unknown HTML/scripts, apply heuristics to detect instructions that change agent behavior.~~ Filtering content does not give reliable protection. Deterministic restrictions on access and channels have become the basis, and risk assessment by models only an additional layer.
+- _Was current as of spring 2026:_ ~~Prompt-injection defense: always normalize content, isolate unknown HTML/scripts, apply heuristics to detect instructions that change agent behavior.~~ Filtering content does not give reliable protection. Deterministic restrictions on access and channels have become the basis, and risk assessment by models only an additional layer.
 - _Was current as of spring 2026:_ ~~The mechanism of "skills" is becoming more or less standardized.~~ Skills have become an open format supported by the major agent tools.
 
 ## Sources

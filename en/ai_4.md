@@ -8,11 +8,11 @@ There are fundamental limits that are far from fully solved: long‑term memory 
 
 ## Current fundamental limitations
 
-- **Context length and attention complexity**: the basic attention mechanism has quadratic complexity in sequence length (O(n^2)). Even with optimizations, throughput and latency get worse as the window grows. Extending context is a compromise: the model “does not crash,” but reasoning quality, stability, and speed degrade, and inference cost grows disproportionately.
-- **Information dilution and relevance**: in a large window, relevant fragments are lost in noise. The model is prone to positional and recency biases (over‑weighting last or first information), overvalues the last hints and undervalues early ones. So selection mechanisms are needed - context routing and knowledge retrieval - but they have their own errors (false positives/negatives - may pick the wrong things or miss the important ones).
-- **Long‑term memory as external state**: a pure LLM has no stable memory between sessions and practically does not learn while working. Any “memory” requires external stores (files, databases, vectors, notes) and access policies. Problems: addressing (how to find), relevance (what exactly to load), consistency (how to update without conflicts), and privacy.
-- **Degradation on long chains of reasoning**: errors accumulate in a cascade. There is a growing risk of instruction drift, loss of intermediate assumptions, and contradictions between steps. Positional encoding and limited internal state do not guarantee reliable “tracing” of long proofs.
-- **Reproducibility and sensitivity to the problem statement**: the stochastic nature of sampling leads to variable answers. Sensitivity to the form of the request (structure, roles, "magic" wording) has dropped dramatically in recent years. A different problem remains: the model does not ask to clarify an unclear statement but silently picks one of the interpretations, so a single ambiguity in the goal or the criteria gives a different result even on a simple task (see the example in [ai_3.md](ai_3.md)). Full determinization does not remove this problem: it only locks in one of the interpretations, and quality may drop along the way.
+- **Context length and attention complexity**: the basic attention mechanism has quadratic complexity in sequence length (O(n^2)). Even with optimizations, throughput and latency get worse as the window grows. Extending context is a compromise: the model “does not crash,” but reasoning quality, stability, and speed degrade, and the cost of inference (computing the model's response) grows disproportionately.
+- **Information dilution and relevance**: in a large window, relevant fragments are lost in noise. The model is prone to positional and recency biases (over‑weighting last or first information), overvalues the most recent prompts and undervalues early ones. So selection mechanisms are needed - context routing and knowledge retrieval - but they have their own errors (false positives/negatives - may pick the wrong things or miss the important ones).
+- **Long‑term memory as external state**: a pure LLM has no persistent memory between sessions and practically does not learn while working. Any “memory” requires external stores (files, databases, vectors, notes) and access policies. Problems: addressing (how to find), relevance (what exactly to load), consistency (how to update without conflicts), and privacy.
+- **Degradation on long chains of reasoning**: errors accumulate in a cascade. There is a growing risk of instruction drift, loss of intermediate assumptions, and contradictions between steps. Positional encoding (the way word order is remembered) and limited internal state do not guarantee reliable “tracing” of long proofs.
+- **Reproducibility and sensitivity to the problem statement**: the stochastic nature of sampling (randomness in choosing words) leads to variable answers. Sensitivity to the form of the request (structure, roles, "magic" wording) has dropped dramatically in recent years. A different problem remains: the model does not ask to clarify an unclear statement but silently picks one of the interpretations, so a single ambiguity in the goal or the criteria gives a different result even on a simple task (see the example in [ai_3.md](ai_3.md)). Full determinization does not remove this problem: it only locks in one of the interpretations, and quality may drop along the way.
 - **Cost and latency**: long contexts and large models need significant compute (memory, bandwidth, time). This limits interactive scenarios and production scale, forcing trade‑offs among quality, speed, and price.
 
 ## Using chat only exposes common difficulties
@@ -25,7 +25,7 @@ There are fundamental limits that are far from fully solved: long‑term memory 
 
 From here the idea of an **LLM agent** grows naturally. An agent is not just a chat, but a system that creates sub‑tasks, plans steps, calls tools (memory, file system, repositories, execution environment), evaluates intermediate results, and corrects the course.
 
-Key properties of an agent: task decomposition, use of tools, iterative checking, stable state/memory, and controlled context routing (selecting needed information) and knowledge retrieval for the task.
+Key properties of an agent: task decomposition, use of tools, iterative checking, persistent state/memory, and controlled context routing (selecting needed information) and knowledge retrieval for the task.
 
 The agent’s goal is not “generate an answer to a prompt,” but to organize execution of a process with constraints, acceptance criteria, and checks.
 
@@ -58,8 +58,8 @@ The main ideas of this article not only stayed relevant, but became even more im
 
 _For those who read earlier editions. The date is the last edition in which the claim was still presented as current. The struck-through text is the old claim; what follows it is what changed._
 
-- _Was current as of spring 2026:_ ~~The time of miracles is over; LLMs keep improving steadily.~~ There were indeed no architectural breakthroughs, but the pace of improvement has grown noticeably since the end of 2025.
-- _Was current as of spring 2026:_ ~~High prompting demands: you must build chains of hints.~~ Prompting techniques are built into agents; what remains demanding is stating the task and the criteria.
+- _Was current as of spring 2026:_ ~~The time of miracles is over for now; LLMs keep improving steadily.~~ There were indeed no architectural breakthroughs, but the pace of improvement has grown noticeably since the end of 2025.
+- _Was current as of spring 2026:_ ~~High prompting demands: you need to know how to build prompt chains.~~ Prompting techniques are built into agents; what remains demanding is stating the task and the criteria.
 - _Was current as of spring 2026:_ ~~High sensitivity to wording: small changes in order or form of facts yield different conclusions.~~ Sensitivity to the form of a request has dropped dramatically. What remains is sensitivity to the content: the model silently interprets an unclear statement in its own way.
 
 ## Further reading

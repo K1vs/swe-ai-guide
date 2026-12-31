@@ -6,7 +6,7 @@ _This article was rewritten as of December 2026. Claims that are no longer curre
 
 Specification Driven Development (SDD) is an approach in which the main artifact of the work is the specification: a text that describes the problem, the solution, the acceptance criteria, and the ways to verify them. Code becomes derivative: an agent generates it, while the human works at a higher level of abstraction, where knowledge is compressed to its essence.
 
-The idea can be described in one paragraph, but there are many practical details and they change dynamically: what mattered for models half a year ago may already be losing relevance now. It is a philosophy that each team adapts to its own structure and process. The approach is not tied to one specific tool.
+The idea can be described in one paragraph, but there are many practical details and they change dynamically: what mattered for models half a year ago is now losing relevance. It is a philosophy that each team adapts to its own structure and process. The approach is not tied to one specific tool.
 
 In its light form, as a plan before code, the approach has become generally accepted: a planning mode is built into practically every agent tool. In its heavy form, with the specification as the source of truth for a large system, it remains very important, but over the year it has also accumulated substantive criticism.
 
@@ -115,7 +115,7 @@ There are no magic prompts - this is no longer relevant for modern AI and agents
 
 ## Verifying the Result
 
-Highly autonomous agents produce a lot of code, and direct reading of artifacts by a human has become the bottleneck. Besides, the errors that remain in such code are hard to notice by reading: locally every fragment is coherent, and there is nothing for the eye to catch on. The error profile here is different from that of human code, so reading diffs catches them poorly.
+Highly autonomous agents produce a lot of code, and direct reading of artifacts by a human has become the bottleneck. Besides, the errors that remain in such code are hard to notice by reading: locally every fragment is coherent, and there is nothing for the eye to catch on. The error profile here is different from that of human code: the weak point is nonlocal problems, and without a formed mental model of the system together with this change, reading diffs catches them poorly.
 
 Because of this, verification should be mostly automated and combined:
 
@@ -127,7 +127,7 @@ Two caveats:
 - An agent that writes both the code and the tests for it is checking itself. Acceptance criteria must be protected from changes by the author, otherwise instead of a solution you may get something fitted to the check.
 - Models of the same class share blind spots, so an independent context lowers the probability of the author and the checker making the same errors but does not remove it.
 
-The human does not disappear from the process but shifts: they review the criteria, the verifiers, and the evidence of the work, and read the code selectively, by risk.
+The human does not disappear from the process but shifts: they review the criteria, the verifiers, and the evidence of the work, and read the code selectively, by risk. For a complex critical change this is not enough: it takes a mental model of the system together with that change (see [ai_9.md](ai_9.md)).
 
 ## Results
 
@@ -141,7 +141,7 @@ The important distinction is this: agent autonomy without a clear goal and a way
 
 A clarification: this is a result the approach makes achievable, not a guarantee. It rests on the means of verification. Where checks are weak, or can be changed by the author of the code, an agent is quite capable of both cutting corners and fitting the tests to the implementation (see the section "Verifying the Result"). Full test coverage also proves nothing if nobody has checked the tests themselves.
 
-Reviewing such code needs no more effort than reviewing the code of an average developer on the project, and often less, provided the specification is clear. At the level of a single fragment, AI writes good code and follows conventions and practices no worse than a developer does. Review became the bottleneck not because of difficulty but because of volume: there is catastrophically more code, and a human does not have time to read all of it (see the section "Verifying the Result").
+Reviewing such code needs no more effort than reviewing the code of an average developer on the project, and possibly even less, provided the specification is clear and the reviewer has a formed mental model of the system, including how this change works in it. The second condition is very important: without a mental model, a review comes down to looking for local problems, and those are not the weak point of agent artifacts anyway. A reviewer without such a model will not catch nonlocal problems; what to do about this is described in [ai_9.md](ai_9.md). At the level of a single fragment, AI writes good code and follows conventions and practices no worse than a developer does. For a reviewer with such a model, the bottleneck is not the difficulty of the code itself but its volume: there is catastrophically more code, and a human does not have time to read all of it (see the section "Verifying the Result").
 
 ## Compatibility
 
@@ -165,7 +165,7 @@ _For those who read earlier editions. The date is the last edition in which the 
 - _Was current as of spring 2026:_ ~~Your system prompt should state firmly that the model must **never** make assumptions and must ask questions instead.~~ Such a ban kills autonomy. Instead of it: an assumptions journal with an audit, and a strict ban only in critical areas.
 - _Was current as of spring 2026:_ ~~Modern AI is an excellent translator, but an unreliable analyst and decision-maker.~~ Within a single fragment the model analyzes well. It is unreliable in system effects and in decisions for which the knowledge is not in the context.
 - _Was current as of spring 2026:_ ~~Models: Opus 4.6, Gemini 3.1 Pro, GPT 5.3 Codex.~~ Several generations of models have changed since then; the article no longer keeps a list of versions.
-- _Correction:_ ~~The first well-known ready-made tool for SDD is spec-kit from GitHub.~~ spec-kit was not the first: BMAD and Kiro appeared earlier, and there are now many more tools.
+- _Correction:_ ~~The pioneer among ready-made tools for SDD is spec-kit from GitHub.~~ spec-kit was not the first: BMAD and Kiro appeared earlier, and there are now many more tools.
 
 ## Sources
 

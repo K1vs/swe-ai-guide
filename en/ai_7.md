@@ -59,7 +59,7 @@ A stronger tool does not remove the need for control. The closer an agent gets t
 
 ## Access to model APIs
 
-A subscription to an agent tool does not provide “free” API keys to models. If you need integration into internal services or backends, buy APIs directly from providers like OpenAI, Google, or Anthropic (Claude) or through aggregators like OpenRouter, which provide access to different models under one contract.
+A subscription to an agent tool does not provide “free” API keys to models. If you need integration into internal services or backends, API access is bought separately - directly from providers like OpenAI, Google, or Anthropic (Claude) or through aggregators like OpenRouter, which provide access to different models under one contract.
 
 API keys are useful to developers to build their own agents, create internal tools and bots, integrate checks into CI, and for automated migrations and refactoring. For building your own agents, vendors offer SDKs that give you the ready harness of their agent tool. If the infrastructure is in the cloud, Microsoft Foundry (formerly Azure AI Foundry) and AWS Bedrock let you connect external keys or buy models directly, providing enterprise‑level access control, monitoring, and billing.
 

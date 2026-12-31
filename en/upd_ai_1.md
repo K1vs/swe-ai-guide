@@ -2,7 +2,7 @@
 
 _This is a one-time snapshot of the state at publication time (November 2025). This text is not updated; the current state is reflected in the main articles of the series, which receive regular updates._
 
-In general, my predictions and expectations regarding models and their capabilities have not changed significantly. As I said before, the capabilities of the transformer architecture are almost exhausted, and now we only see quantitative improvements. Such quantitative improvements do not change the approaches to using AI in development described by me in previous articles, but significantly increase the performance gain and comfort from their use. If back in the summer, even those tasks that AI solves well were not always profitable to entrust to it due to unreliability and slow speed, now entrusting a suitable task to AI almost always brings more benefits than losses. The idea that AI is the main tool of a developer has now been fully confirmed (but one should not forget about the rest of the tools).
+In general, my predictions and expectations regarding models and their capabilities have not changed significantly. As I said before, the capabilities of the transformer architecture are almost exhausted, and now we only see quantitative improvements. Such quantitative improvements do not change the approaches to using AI in development described by me in previous articles, but noticeably increase the productivity gain and comfort from their use. If back in the summer, even those tasks that AI solves well were not always profitable to entrust to it due to unreliability and slow speed, now entrusting a suitable task to AI almost always brings more benefits than losses. The idea that AI is the main tool of a developer has now been fully confirmed (but one should not forget about the rest of the tools).
 
 ## Models
 
@@ -33,7 +33,7 @@ Still lags behind the leaders in capabilities and speed. But it still leads in e
 
 ### 2. Cursor
 
-Still leads in capabilities and speed. It has the best autocomplete, which is fast and of very high quality. And it still has certain problems and limitations for some development stacks, which depend on licensed components and extensions for VS Code. The possibilities for working with asynchronous agents have grown significantly, and there is a convenient interface for controlling them. New, more powerful models increase the range of effective application of the approach with asynchronous agents, but so far there are few tasks where this is really justified.
+Still leads in capabilities and speed. It has the best autocomplete, which is fast and of very high quality. And it still has certain problems and limitations for some development stacks, which depend on proprietary, license-restricted components and extensions for VS Code. The possibilities for working with asynchronous agents have grown significantly, and there is a convenient interface for controlling them. New, more powerful models increase the range of effective application of the approach with asynchronous agents, but so far there are few tasks where this is really justified.
 
 ### 3. Windsurf
 
@@ -41,7 +41,7 @@ Also a great option for transition if the developer uses an IDE with Windsurf pl
 
 ### 4. Claude Code from Anthropic or Codex Cli from OpenAI or Gemini CLI from Google
 
-Purely console tools tailored to the models of their vendor. They are the first to receive many interesting features, but still, on their own, they are suitable only for agent development. And banal AI autocomplete is often more optimal for many tasks. I still cannot recommend it as a main tool, but if there is an opportunity to try it as an addition to other tools, it can be useful, as the agent approach to development becomes increasingly viable.
+Purely console tools tailored to the models of their vendor. They are the first to receive many interesting features, but still, on their own, they are suitable only for agent-based development. And banal AI autocomplete is often more optimal for many tasks. I still cannot recommend it as a main tool, but if there is an opportunity to try it as an addition to other tools, it can be useful, as the agent approach to development becomes increasingly viable.
 
 ### 5. Google Antigravity
 

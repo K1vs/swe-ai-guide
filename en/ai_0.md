@@ -4,7 +4,7 @@
 
 This series is meant to inform and discuss the use of AI in software development. The field is very dynamic, and many developers find it hard to follow news and technologies.
 
-Marketing often raises expectations about AI in programming, which leads to two extremes: either developers consider AI unusable, or they expect AI to do everything for them. The truth is somewhere in the middle.
+Marketing often inflates expectations of AI in programming, which leads to two extremes: either developers consider AI unusable, or they expect AI to do everything for them. The truth is somewhere in the middle.
 
 The goal of this series is to give a realistic picture of the capabilities and ways to use modern AI in software development, based on practical experience rather than marketing promises.
 
