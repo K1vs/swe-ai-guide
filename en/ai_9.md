@@ -4,7 +4,7 @@ _This article was written as of December 2026._
 
 The previous articles describe separate components: the agent ([ai_5.md](ai_5.md)), stating the task ([ai_3.md](ai_3.md)), specification and verification ([ai_8.md](ai_8.md)), adoption in team processes ([ai_7.md](ai_7.md)). A software factory is what you get when they are assembled into a reproducible process. The development of the scaffolding around the model now matters for the result about as much as the development of the models themselves (see [ai_4.md](ai_4.md)).
 
-The three flows (a flow is the order in which a task passes through the factory) described below are shown step by step in an interactive diagram, [ai_9_flows.html](ai_9_flows.html): download it and open it in a browser.
+The three flows (a flow is the order in which a task passes through the factory) described below are shown step by step in an [interactive diagram](https://htmlpreview.github.io/?https://github.com/K1vs/swe-ai-guide/blob/main/en/ai_9_flows.html). If the link does not open, download the file [ai_9_flows.html](ai_9_flows.html) and open it in a browser.
 
 ## What a software factory is
 
@@ -116,7 +116,7 @@ In one respect these reports differ from what is described above. What stands be
 
 ## A strategy of stable development: first a reference, then a solution
 
-_From the author's practice. The first results are good, but I do not have statistical evidence yet. The strategy is worth trying for those who, despite a developed harness, suffer from comprehension debt (the code works, but people no longer have a picture of how) or from a review that is long and yet leaky - leaky exactly where the complexity is not accidental. In the [diagram](ai_9_flows.html) it is shown in flow 1, the "Critical functionality" example._
+_From the author's practice. The first results are good, but I do not have statistical evidence yet. The strategy is worth trying for those who, despite a developed harness, suffer from comprehension debt (the code works, but people no longer have a picture of how) or from a review that is long and yet leaky - leaky exactly where the complexity is not accidental. In the [diagram](https://htmlpreview.github.io/?https://github.com/K1vs/swe-ai-guide/blob/main/en/ai_9_flows.html) it is shown in flow 1, the "Critical functionality" example._
 
 ### The problem
 
